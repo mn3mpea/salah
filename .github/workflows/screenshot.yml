@@ -24,6 +24,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Check prayer times for Maadi and Alexandria
+        run: |
+          mkdir -p /tmp/tc
+          javac -encoding UTF-8 -d /tmp/tc app/src/main/java/com/mn3mpea/salah/PrayerTimes.java tools/TimeCheck.java
+          java -cp /tmp/tc TimeCheck
+
       - name: Install and screenshot on emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
@@ -36,17 +42,31 @@ jobs:
             adb shell settings put global auto_time_zone 0 || true
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm list packages | grep com.mn3mpea.salah
+            adb shell pm grant com.mn3mpea.salah android.permission.POST_NOTIFICATIONS || true
+            adb shell pm grant com.mn3mpea.salah android.permission.ACCESS_FINE_LOCATION || true
             adb shell am start -n com.mn3mpea.salah/.MainActivity
-            sleep 10
+            sleep 8
+            adb exec-out screencap -p > welcome.png
+            adb shell input keyevent 4
+            sleep 3
             adb exec-out screencap -p > main.png
+            adb shell am broadcast -a com.mn3mpea.salah.TEST -n com.mn3mpea.salah/.AlarmReceiver
+            sleep 3
+            adb shell cmd statusbar expand-notifications
+            sleep 3
+            adb exec-out screencap -p > notif.png
+            adb shell cmd statusbar collapse || true
             adb shell am start -n com.mn3mpea.salah/.DuasActivity
-            sleep 6
+            sleep 5
             adb exec-out screencap -p > duas.png
+            adb logcat -d -s AlarmManager:* | tail -30 || true
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: |
+            welcome.png
             main.png
+            notif.png
             duas.png

@@ -6,6 +6,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
@@ -22,15 +23,17 @@ public class MainActivity extends Activity {
 
     private static final String PREFS = "salah";
     private static final String[] PRAYER_NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
-    /** الفجر والظهر والعصر والمغرب والعشاء (الشروق ليس صلاة) */
     private static final int[] PRAYERS = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
 
     private final Handler handler = new Handler();
     private int cityIndex = 0;
     private int methodIndex = 0;
+    private double lat = Cities.LAT[0];
+    private double lng = Cities.LNG[0];
+    private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowCity, rowMethod;
+    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus;
     private LinearLayout timesContainer;
     private final TextView[] timeViews = new TextView[6];
     private final TextView[] nameViews = new TextView[6];
@@ -51,23 +54,24 @@ public class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         cityIndex = prefs.getInt("city", 0);
         methodIndex = prefs.getInt("method", 0);
-        if (cityIndex < 0 || cityIndex >= Cities.NAMES.length) cityIndex = 0;
+        if (cityIndex >= Cities.NAMES.length) cityIndex = 0;
         if (methodIndex < 0 || methodIndex >= PrayerTimes.METHOD_NAMES.length) methodIndex = 0;
 
         tvDate = findViewById(R.id.tvDate);
         tvNextName = findViewById(R.id.tvNextName);
         tvNextTime = findViewById(R.id.tvNextTime);
         tvCountdown = findViewById(R.id.tvCountdown);
-        rowCity = findViewById(R.id.rowCity);
+        rowPlace = findViewById(R.id.rowCity);
         rowMethod = findViewById(R.id.rowMethod);
+        rowStatus = findViewById(R.id.rowStatus);
         timesContainer = findViewById(R.id.timesContainer);
 
         buildTimeRows();
 
-        rowCity.setOnClickListener(new View.OnClickListener() {
+        rowPlace.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                chooseCity();
+                choosePlace();
             }
         });
         rowMethod.setOnClickListener(new View.OnClickListener() {
@@ -76,12 +80,22 @@ public class MainActivity extends Activity {
                 chooseMethod();
             }
         });
+        rowStatus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, NotifySetupActivity.class));
+            }
+        });
         findViewById(R.id.btnDuas).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, DuasActivity.class));
             }
         });
+
+        if (!prefs.getBoolean("onboarded", false)) {
+            startActivity(new Intent(this, WelcomeActivity.class));
+        }
     }
 
     private void buildTimeRows() {
@@ -96,9 +110,7 @@ public class MainActivity extends Activity {
             name.setText(PRAYER_NAMES[i]);
             name.setTextSize(18);
             name.setTextColor(getColor(R.color.fg));
-            LinearLayout.LayoutParams nameParams =
-                    new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            row.addView(name, nameParams);
+            row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView time = new TextView(this);
             time.setTextSize(18);
@@ -119,23 +131,58 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void useSavedPlace() {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (cityIndex >= 0) {
+            lat = Cities.LAT[cityIndex];
+            lng = Cities.LNG[cityIndex];
+            placeLabel = Cities.NAMES[cityIndex];
+        } else {
+            lat = prefs.getFloat("lat", (float) Cities.LAT[0]);
+            lng = prefs.getFloat("lng", (float) Cities.LNG[0]);
+            placeLabel = prefs.getBoolean("has_fix", false) ? "موقعي الحالي" : "موقعي الحالي (مش متاح — المعادي)";
+        }
+    }
+
+    private void requestLocationIfNeeded() {
+        if (cityIndex != -1) return;
+        if (!LocationHelper.hasPermission(this)) {
+            if (Build.VERSION.SDK_INT >= 23) {
+                requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION",
+                        "android.permission.ACCESS_COARSE_LOCATION"}, 22);
+            }
+            return;
+        }
+        LocationHelper.request(this, new LocationHelper.Callback() {
+            @Override
+            public void onLocation(double la, double lo) {
+                lat = la;
+                lng = lo;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putFloat("lat", (float) la).putFloat("lng", (float) lo)
+                        .putBoolean("has_fix", true).apply();
+                placeLabel = "موقعي الحالي";
+                render();
+                PrayerAlarm.schedule(MainActivity.this, lat, lng, methodIndex);
+            }
+        });
+    }
+
     private void render() {
         Calendar now = Calendar.getInstance();
         int year = now.get(Calendar.YEAR);
         int month = now.get(Calendar.MONTH) + 1;
         int day = now.get(Calendar.DAY_OF_MONTH);
         double tz = TimeZone.getDefault().getOffset(now.getTimeInMillis()) / 3600000.0;
-        double lat = Cities.LAT[cityIndex];
-        double lng = Cities.LNG[cityIndex];
 
         double[] t = PrayerTimes.times(year, month, day, lat, lng, tz, methodIndex);
         double cur = now.get(Calendar.HOUR_OF_DAY) + now.get(Calendar.MINUTE) / 60.0
                 + now.get(Calendar.SECOND) / 3600.0;
 
-        String date = new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar")).format(now.getTime());
-        tvDate.setText(date);
-        rowCity.setText("المدينة: " + Cities.NAMES[cityIndex] + "  ▾");
+        tvDate.setText(new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar")).format(now.getTime()));
+        rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
+        rowStatus.setText(statusLine());
 
         for (int i = 0; i < 6; i++) {
             timeViews[i].setText(formatTime(t[i]));
@@ -162,11 +209,7 @@ public class MainActivity extends Activity {
 
         tvNextName.setText(PRAYER_NAMES[next]);
         tvNextTime.setText(formatTime(nextTime));
-        if (Double.isNaN(nextTime)) {
-            tvCountdown.setText("");
-        } else {
-            tvCountdown.setText("باقي " + remaining(nextTime - cur));
-        }
+        tvCountdown.setText(Double.isNaN(nextTime) ? "" : "باقي " + remaining(nextTime - cur));
 
         for (int i = 0; i < 6; i++) {
             boolean isNext = (i == next);
@@ -177,7 +220,20 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static String formatTime(double hours) {
+    private String statusLine() {
+        if (!Notify.allowed(this)) {
+            return "الإشعارات: مش مسموح — دوس هنا عشان تفتحها";
+        }
+        if (!PrayerAlarm.canExact(this)) {
+            return "الإشعارات: مسموحة بس من غير دقة — دوس هنا";
+        }
+        if (!PrayerAlarm.batteryUnrestricted(this)) {
+            return "الإشعارات: شغالة، بس البطارية ممكن تأخرها — دوس هنا";
+        }
+        return "الإشعارات: مضبوطة ✓";
+    }
+
+    static String formatTime(double hours) {
         if (Double.isNaN(hours)) return "--:--";
         int total = (int) Math.round(hours * 60.0);
         int h = (total / 60) % 24;
@@ -199,16 +255,23 @@ public class MainActivity extends Activity {
         return m + " د";
     }
 
-    private void chooseCity() {
+    private void choosePlace() {
+        final String[] items = new String[Cities.NAMES.length + 1];
+        items[0] = "موقعي الحالي (تلقائي)";
+        System.arraycopy(Cities.NAMES, 0, items, 1, Cities.NAMES.length);
+
         new AlertDialog.Builder(this)
-                .setTitle("المدينة")
-                .setSingleChoiceItems(Cities.NAMES, cityIndex, new DialogInterface.OnClickListener() {
+                .setTitle("المكان")
+                .setSingleChoiceItems(items, cityIndex + 1, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        cityIndex = which;
-                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("city", which).apply();
+                        cityIndex = which - 1;
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("city", cityIndex).apply();
                         dialog.dismiss();
+                        useSavedPlace();
+                        requestLocationIfNeeded();
                         render();
+                        PrayerAlarm.schedule(MainActivity.this, lat, lng, methodIndex);
                     }
                 })
                 .show();
@@ -224,6 +287,7 @@ public class MainActivity extends Activity {
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("method", which).apply();
                         dialog.dismiss();
                         render();
+                        PrayerAlarm.schedule(MainActivity.this, lat, lng, methodIndex);
                     }
                 })
                 .show();
@@ -234,8 +298,23 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 22) {
+            useSavedPlace();
+            requestLocationIfNeeded();
+            render();
+        }
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        useSavedPlace();
+        requestLocationIfNeeded();
+        Notify.ensureChannel(this);
+        render();
+        PrayerAlarm.schedule(this, lat, lng, methodIndex);
         handler.post(tick);
     }
 
