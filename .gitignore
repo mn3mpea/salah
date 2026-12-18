@@ -1,4 +1,5 @@
 *.iml
+!app/salah-release.jks
 .gradle
 /local.properties
 /.idea

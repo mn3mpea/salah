@@ -14,13 +14,24 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        // مفتاح ثابت للتطبيق عشان التحديثات تتركب فوق بعضها. التطبيق شخصي ومش على المتجر.
+        stable {
+            storeFile file('salah-release.jks')
+            storePassword 'salah2026'
+            keyAlias 'salah'
+            keyPassword 'salah2026'
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
+            signingConfig signingConfigs.stable
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.stable
         }
     }
 
