@@ -310,6 +310,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        cityIndex = prefs.getInt("city", 0);
+        methodIndex = prefs.getInt("method", 0);
+        if (cityIndex >= Cities.NAMES.length) cityIndex = 0;
+        if (methodIndex < 0 || methodIndex >= PrayerTimes.METHOD_NAMES.length) methodIndex = 0;
         useSavedPlace();
         requestLocationIfNeeded();
         Notify.ensureChannel(this);

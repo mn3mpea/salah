@@ -133,7 +133,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
-            android:text="الحساب بدون إنترنت، وبدون أي صلاحيات."
+            android:text="الحساب على الجهاز بدون إنترنت. التطبيق بيطلب الإشعارات والموقع بس."
             android:textColor="@color/dim"
             android:textSize="12sp" />
     </LinearLayout>

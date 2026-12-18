@@ -44,6 +44,7 @@ jobs:
             adb shell pm list packages | grep com.mn3mpea.salah
             adb shell pm grant com.mn3mpea.salah android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.mn3mpea.salah android.permission.ACCESS_FINE_LOCATION || true
+            adb emu geo fix 31.2922 29.9894 || true
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 8
             adb exec-out screencap -p > welcome.png
