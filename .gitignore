@@ -1,5 +1,4 @@
 *.iml
-!app/salah-release.jks
 .gradle
 /local.properties
 /.idea
@@ -9,3 +8,7 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# مفاتيح التوقيع ممنوعة في الريبو
+*.jks
+*.keystore

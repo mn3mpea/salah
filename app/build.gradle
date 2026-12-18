@@ -14,24 +14,28 @@ android {
         versionName "1.0"
     }
 
+    // المفتاح مش في الريبو: بييجي من أسرار GitHub Actions وقت البناء فقط.
+    def ksPath = System.getenv("KEYSTORE_PATH")
+
     signingConfigs {
-        // مفتاح ثابت للتطبيق عشان التحديثات تتركب فوق بعضها. التطبيق شخصي ومش على المتجر.
-        stable {
-            storeFile file('salah-release.jks')
-            storePassword 'salah2026'
-            keyAlias 'salah'
-            keyPassword 'salah2026'
+        if (ksPath != null) {
+            stable {
+                storeFile file(ksPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         debug {
             minifyEnabled false
-            signingConfig signingConfigs.stable
+            if (ksPath != null) signingConfig signingConfigs.stable
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.stable
+            if (ksPath != null) signingConfig signingConfigs.stable
         }
     }
 
