@@ -50,6 +50,12 @@ jobs:
             adb shell input keyevent 4
             sleep 3
             adb exec-out screencap -p > main.png
+            adb shell input swipe 160 520 160 140
+            sleep 2
+            adb exec-out screencap -p > main2.png
+            adb shell am start -n com.mn3mpea.salah/.NotifySetupActivity
+            sleep 4
+            adb exec-out screencap -p > setup.png
             adb shell am broadcast -a com.mn3mpea.salah.TEST -n com.mn3mpea.salah/.AlarmReceiver
             sleep 3
             adb shell cmd statusbar expand-notifications
@@ -68,5 +74,7 @@ jobs:
           path: |
             welcome.png
             main.png
+            main2.png
+            setup.png
             notif.png
             duas.png
