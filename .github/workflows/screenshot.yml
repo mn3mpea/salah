@@ -129,6 +129,16 @@ jobs:
             sleep 4
             adb exec-out screencap -p > duas_light.png
 
+            echo "== update notice: publish a newer version temporarily, then restore"
+            REAL=$(gh release view latest --json body -q .body)
+            gh release edit latest --notes "$(printf 'الإصدار 9.9\n\nالجديد في النسخة:\n- تجربة إشعار التحديث')" >/dev/null || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 10
+            adb exec-out screencap -p > update_notice.png
+            gh release edit latest --notes "$REAL" >/dev/null || true
+            echo "release notes restored"
+
             echo "== offline reading: network off"
             adb shell cmd uimode night yes
             adb shell svc wifi disable || true
@@ -149,16 +159,6 @@ jobs:
             adb shell svc data enable || true
             sleep 12
             adb shell ping -c 1 -W 3 8.8.8.8 && echo "online again" || echo "still offline"
-
-            echo "== update notice: publish a newer version temporarily, then restore"
-            REAL=$(gh release view latest --json body -q .body)
-            gh release edit latest --notes "$(printf 'الإصدار 9.9\n\nالجديد في النسخة:\n- تجربة إشعار التحديث')" >/dev/null || true
-            adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.MainActivity
-            sleep 10
-            adb exec-out screencap -p > update_notice.png
-            gh release edit latest --notes "$REAL" >/dev/null || true
-            echo "release notes restored"
 
             echo "== crashes?"
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
