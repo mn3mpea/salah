@@ -68,6 +68,34 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/btnListen"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_chip"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:text="استمع"
+            android:textColor="?attr/appFg"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/btnReciter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_chip"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:text="القارئ"
+            android:textColor="?attr/appFg"
+            android:textSize="12sp" />
+
+        <TextView
             android:id="@+id/btnTajweed"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -236,6 +236,19 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/btnKhatma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="ختمة القرآن"
+            android:textColor="?attr/appFg"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/btnDuas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

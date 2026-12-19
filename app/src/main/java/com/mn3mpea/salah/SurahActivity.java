@@ -35,7 +35,8 @@ public class SurahActivity extends Activity {
     private final TextView[] ayahViews = new TextView[300];
     private int markedAyah = 0;
     private boolean tajweed;
-    private TextView btnTajweed;
+    private TextView btnTajweed, btnListen, btnReciter;
+    private Audio.Reciter reciter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +50,29 @@ public class SurahActivity extends Activity {
 
         SharedPreferences p = getSharedPreferences(Ui.PREFS, MODE_PRIVATE);
         textSize = p.getInt("quran_size", 21);
+
+        reciter = Audio.current(this);
+        btnListen = findViewById(R.id.btnListen);
+        btnReciter = findViewById(R.id.btnReciter);
+        btnReciter.setText(reciter == null ? "القارئ" : reciter.name);
+        btnListen.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (reciter == null) return;
+                Player.toggle(SurahActivity.this, reciter, surah.number, new Player.State() {
+                    @Override
+                    public void onState(boolean playing, String label) {
+                        btnListen.setText(label);
+                    }
+                });
+            }
+        });
+        btnReciter.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                chooseReciter();
+            }
+        });
 
         tajweed = p.getBoolean("quran_tajweed", true);
         if (getIntent().hasExtra("tajweed")) tajweed = getIntent().getBooleanExtra("tajweed", true);
@@ -115,6 +139,23 @@ public class SurahActivity extends Activity {
             jump = (s == surah.number) ? p.getInt("qbm_ayah", 0) : 0;
         }
         markedAyah = p.getInt("qbm_surah", 0) == surah.number ? p.getInt("qbm_ayah", 0) : 0;
+        if (getIntent().hasExtra("tafsir")) {
+            final int ta = getIntent().getIntExtra("tafsir", 1);
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    showTafsir(ta, ayahViews[ta]);
+                }
+            });
+        }
+        if (getIntent().hasExtra("picker")) {
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    chooseReciter();
+                }
+            });
+        }
         final int target = jump;
         if (target > 0 && target < ayahViews.length && ayahViews[target] != null) {
             scroll.post(new Runnable() {
@@ -153,7 +194,7 @@ public class SurahActivity extends Activity {
             tv.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    mark(ayahNo, (TextView) v);
+                    showTafsir(ayahNo, (TextView) v);
                 }
             });
             container.addView(tv);
@@ -216,6 +257,66 @@ public class SurahActivity extends Activity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         s.setSpan(new RelativeSizeSpan(0.78f), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return s;
+    }
+
+    private void showTafsir(final int ayahNo, final TextView view) {
+        String text = Tafsir.ayah(this, surah.number, ayahNo);
+        if (text == null || text.trim().isEmpty()) text = "مفيش تفسير محفوظ للآية دي.";
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(18), dp(12), dp(18), dp(6));
+        TextView ed = new TextView(this);
+        ed.setText("الآية " + Quran.arabicNum(ayahNo) + " · " + Tafsir.EDITION);
+        ed.setTextSize(12);
+        ed.setTextColor(Ui.col(this, R.attr.appDim));
+        box.addView(ed);
+        TextView body = new TextView(this);
+        body.setText(text);
+        body.setTextSize(16);
+        body.setLineSpacing(dp(6), 1f);
+        body.setTextColor(Ui.col(this, R.attr.appFg));
+        body.setPadding(0, dp(10), 0, dp(6));
+        box.addView(body);
+        sc.addView(box);
+        new AlertDialog.Builder(this)
+                .setTitle("تفسير الآية")
+                .setView(sc)
+                .setPositiveButton("حط علامة هنا", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        mark(ayahNo, view);
+                    }
+                })
+                .setNegativeButton("تمام", null)
+                .show();
+    }
+
+    private void chooseReciter() {
+        final java.util.List<Audio.Reciter> all = Audio.reciters(this);
+        String[] names = new String[all.size() + 1];
+        for (int i = 0; i < all.size(); i++) names[i] = all.get(i).name;
+        names[all.size()] = "نزّل السورة (تشتغل بدون نت)";
+        new AlertDialog.Builder(this)
+                .setTitle("القارئ")
+                .setItems(names, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        if (which == all.size()) {
+                            if (reciter == null) return;
+                            Audio.download(SurahActivity.this, reciter, surah.number,
+                                    "سورة " + surah.name + " — " + reciter.name);
+                            Toast.makeText(SurahActivity.this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
+                        } else {
+                            reciter = all.get(which);
+                            Audio.setCurrent(SurahActivity.this, reciter);
+                            Player.stop();
+                            btnListen.setText("استمع");
+                            btnReciter.setText(reciter.name);
+                        }
+                    }
+                })
+                .show();
     }
 
     private void mark(int ayahNo, TextView view) {

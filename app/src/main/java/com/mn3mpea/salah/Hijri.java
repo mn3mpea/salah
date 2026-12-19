@@ -16,7 +16,7 @@ public final class Hijri {
             android.icu.util.IslamicCalendar cal = new android.icu.util.IslamicCalendar(
                     android.icu.util.TimeZone.getTimeZone("Africa/Cairo"),
                     android.icu.util.ULocale.forLanguageTag("ar-EG"));
-            cal.setCalculationType("islamic-umalqura");
+            cal.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
             cal.setTimeInMillis(System.currentTimeMillis());
             int d = cal.get(Calendar.DAY_OF_MONTH);
             int m = cal.get(Calendar.MONTH);

@@ -110,6 +110,12 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, AdhkarActivity.class));
             }
         });
+        findViewById(R.id.btnKhatma).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, KhatmaActivity.class));
+            }
+        });
         findViewById(R.id.btnQuran).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

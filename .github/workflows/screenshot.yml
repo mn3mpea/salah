@@ -116,6 +116,19 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.AdhkarActivity
             sleep 5
             adb exec-out screencap -p > adhkar_dark.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 2 --ei tafsir 255
+            sleep 5
+            adb exec-out screencap -p > tafsir_dark.png
+            adb shell input keyevent 4
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 2 --ez picker true
+            sleep 5
+            adb exec-out screencap -p > reciter_dark.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.KhatmaActivity
+            sleep 4
+            adb exec-out screencap -p > khatma_dark.png
 
             echo "== light mode follows the system"
             adb shell cmd uimode night no
@@ -189,6 +202,9 @@ jobs:
             surah_tajweed_light.png
             adhkar_dark.png
             adhkar_light.png
+            tafsir_dark.png
+            reciter_dark.png
+            khatma_dark.png
             surah_offline.png
             duas_light.png
             main_dark_scrolled.png
