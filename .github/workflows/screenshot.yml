@@ -153,9 +153,11 @@ jobs:
             sleep 6
             adb exec-out screencap -p > main_light.png
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.DedicationActivity
-            sleep 3
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 5
             adb exec-out screencap -p > dedication_light.png
+            adb shell input tap 540 1200
+            sleep 2
             adb shell input swipe 540 1900 540 600
             sleep 3
             adb exec-out screencap -p > main_light_scrolled.png
