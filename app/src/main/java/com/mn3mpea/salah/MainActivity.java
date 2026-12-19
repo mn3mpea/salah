@@ -6,6 +6,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,6 +14,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -33,7 +35,9 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme;
+    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
+    private LinearLayout updateCard;
+    private TextView tvUpdateTitle, tvUpdateNotes;
     private LinearLayout timesContainer;
     private final TextView[] timeViews = new TextView[6];
     private final TextView[] nameViews = new TextView[6];
@@ -66,6 +70,10 @@ public class MainActivity extends Activity {
         rowMethod = findViewById(R.id.rowMethod);
         rowStatus = findViewById(R.id.rowStatus);
         rowTheme = findViewById(R.id.rowTheme);
+        rowUpdate = findViewById(R.id.rowUpdate);
+        updateCard = findViewById(R.id.updateCard);
+        tvUpdateTitle = findViewById(R.id.tvUpdateTitle);
+        tvUpdateNotes = findViewById(R.id.tvUpdateNotes);
         Ui.tintLogo(this);
         timesContainer = findViewById(R.id.timesContainer);
 
@@ -107,6 +115,29 @@ public class MainActivity extends Activity {
                 chooseTheme();
             }
         });
+        rowUpdate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkUpdate(true);
+            }
+        });
+        findViewById(R.id.btnUpdate).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Update.PAGE)));
+                } catch (Exception ignored) {
+                }
+            }
+        });
+
+        Ping.open(this);
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                checkUpdate(false);
+            }
+        }, 1500);
 
         if (!prefs.getBoolean("onboarded", false)) {
             startActivity(new Intent(this, WelcomeActivity.class));
@@ -291,6 +322,31 @@ public class MainActivity extends Activity {
                     }
                 })
                 .show();
+    }
+
+    private void checkUpdate(final boolean manual) {
+        if (manual) {
+            Toast.makeText(this, "بيدور على نسخة جديدة...", Toast.LENGTH_SHORT).show();
+        }
+        Update.check(this, new Update.Callback() {
+            @Override
+            public void onDone(Update.Info info) {
+                if (info == null) {
+                    updateCard.setVisibility(View.GONE);
+                    if (manual) {
+                        Toast.makeText(MainActivity.this, "إنت على آخر نسخة (" + Ping.versionName(MainActivity.this) + ")",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                    return;
+                }
+                String seen = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getString("update_seen", "");
+                if (!manual && info.version.equals(seen)) return;
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putString("update_seen", info.version).apply();
+                tvUpdateTitle.setText("فيه نسخة جديدة: " + info.version);
+                tvUpdateNotes.setText(info.notes);
+                updateCard.setVisibility(View.VISIBLE);
+            }
+        });
     }
 
     private void chooseTheme() {

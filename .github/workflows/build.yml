@@ -43,8 +43,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest app/build/outputs/apk/debug/app-debug.apk \
             --title "آخر نسخة" \
-            --notes "أوقات الصلاة والأدعية — بناء تلقائي من الكود" \
+            --notes "الإصدار $VER
+
+الجديد في النسخة:
+- القرآن الكريم كامل (١١٤ سورة، ٦٢٣٦ آية) بيشتغل بدون إنترنت
+- شعار المأذنة للتطبيق
+- وضع فاتح وغامق، وتلقائي زي النظام
+- عدّاد استخدام بسيط وصفحة إحصائيات
+- التطبيق بيقولك لو فيه نسخة جديدة" \
             --latest
