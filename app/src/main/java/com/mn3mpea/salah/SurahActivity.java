@@ -5,10 +5,12 @@ import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
+import android.app.AlertDialog;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -32,6 +34,8 @@ public class SurahActivity extends Activity {
     private TextView bismillahView;
     private final TextView[] ayahViews = new TextView[300];
     private int markedAyah = 0;
+    private boolean tajweed;
+    private TextView btnTajweed;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +49,28 @@ public class SurahActivity extends Activity {
 
         SharedPreferences p = getSharedPreferences(Ui.PREFS, MODE_PRIVATE);
         textSize = p.getInt("quran_size", 21);
+
+        tajweed = p.getBoolean("quran_tajweed", true);
+        if (getIntent().hasExtra("tajweed")) tajweed = getIntent().getBooleanExtra("tajweed", true);
+        btnTajweed = findViewById(R.id.btnTajweed);
+        updateTajweedChip();
+        btnTajweed.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tajweed = !tajweed;
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putBoolean("quran_tajweed", tajweed).apply();
+                updateTajweedChip();
+                int marked = markedAyah;
+                buildAyat();
+                highlight(marked);
+            }
+        });
+        findViewById(R.id.btnLegend).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLegend();
+            }
+        });
 
         TextView name = findViewById(R.id.tvSurahName);
         TextView meta = findViewById(R.id.tvSurahMeta);
@@ -113,11 +139,12 @@ public class SurahActivity extends Activity {
             container.addView(bismillahView);
         }
 
-        String[] ayat = Quran.ayat(this, surah.number);
+        String[] ayat = tajweed ? Quran.tajweedAyat(this, surah.number) : Quran.ayat(this, surah.number);
+        if (ayat.length == 0) ayat = Quran.ayat(this, surah.number);
         for (int i = 0; i < ayat.length; i++) {
             final int ayahNo = i + 1;
             TextView tv = new TextView(this);
-            tv.setText(numbered(ayat[i], ayahNo));
+            tv.setText(tajweed ? numberedTajweed(ayat[i], ayahNo) : numbered(ayat[i], ayahNo));
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize);
             tv.setTextColor(Ui.col(this, R.attr.appFg));
             tv.setLineSpacing(dp(10), 1f);
@@ -132,6 +159,53 @@ public class SurahActivity extends Activity {
             container.addView(tv);
             if (ayahNo < ayahViews.length) ayahViews[ayahNo] = tv;
         }
+    }
+
+    private void updateTajweedChip() {
+        btnTajweed.setText(tajweed ? "التجويد: مفعّل" : "التجويد: مقفول");
+    }
+
+    private CharSequence numberedTajweed(String tagged, int ayahNo) {
+        SpannableStringBuilder sb = new SpannableStringBuilder(Tajweed.build(tagged));
+        int start = sb.length();
+        sb.append(" ﴿").append(Quran.arabicNum(ayahNo)).append("﴾");
+        sb.setSpan(new ForegroundColorSpan(Ui.col(this, R.attr.appDim)), start, sb.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new RelativeSizeSpan(0.78f), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
+    }
+
+    private void showLegend() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(18), dp(10), dp(18), dp(6));
+        for (String cls : Tajweed.CLASSES) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(6), 0, dp(6));
+            TextView dot = new TextView(this);
+            dot.setText("●●●");
+            dot.setTextSize(13);
+            dot.setTextColor(Tajweed.color(cls));
+            row.addView(dot, new LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT));
+            TextView name = new TextView(this);
+            name.setText(Tajweed.ruleName(cls));
+            name.setTextSize(15);
+            name.setTextColor(Ui.col(this, R.attr.appFg));
+            row.addView(name);
+            box.addView(row);
+        }
+        TextView note = new TextView(this);
+        note.setText("الألوان دي جاية من نسخة التجويد المنشورة على Quran.com، مش تقدير مني.");
+        note.setTextSize(12);
+        note.setTextColor(Ui.col(this, R.attr.appDim));
+        note.setPadding(0, dp(10), 0, dp(4));
+        box.addView(note);
+
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        sc.addView(box);
+        new AlertDialog.Builder(this).setTitle("دليل ألوان التجويد").setView(sc).setPositiveButton("تمام", null).show();
     }
 
     private CharSequence numbered(String text, int ayahNo) {

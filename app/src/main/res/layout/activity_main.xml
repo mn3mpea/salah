@@ -54,6 +54,14 @@
             android:textSize="16sp" />
 
         <TextView
+            android:id="@+id/tvHijri"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="?attr/appFg"
+            android:textSize="15sp" />
+
+        <TextView
             android:id="@+id/rowStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -211,6 +219,19 @@
             android:padding="16dp"
             android:text="القرآن الكريم"
             android:textColor="?attr/appOnFg"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnAdhkar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="أذكار الصباح والمساء"
+            android:textColor="?attr/appFg"
             android:textSize="17sp"
             android:textStyle="bold" />
 

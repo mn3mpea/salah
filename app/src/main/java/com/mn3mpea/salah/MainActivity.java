@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
+    private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
     private LinearLayout updateCard;
     private TextView tvUpdateTitle, tvUpdateNotes;
     private LinearLayout timesContainer;
@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         if (methodIndex < 0 || methodIndex >= PrayerTimes.METHOD_NAMES.length) methodIndex = 0;
 
         tvDate = findViewById(R.id.tvDate);
+        tvHijri = findViewById(R.id.tvHijri);
         tvNextName = findViewById(R.id.tvNextName);
         tvNextTime = findViewById(R.id.tvNextTime);
         tvCountdown = findViewById(R.id.tvCountdown);
@@ -101,6 +102,12 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, DuasActivity.class));
+            }
+        });
+        findViewById(R.id.btnAdhkar).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AdhkarActivity.class));
             }
         });
         findViewById(R.id.btnQuran).setOnClickListener(new View.OnClickListener() {
@@ -226,6 +233,8 @@ public class MainActivity extends Activity {
                 + now.get(Calendar.SECOND) / 3600.0;
 
         tvDate.setText(new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar")).format(now.getTime()));
+        String hijri = Hijri.today();
+        tvHijri.setText(hijri.isEmpty() ? "" : hijri);
         rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");

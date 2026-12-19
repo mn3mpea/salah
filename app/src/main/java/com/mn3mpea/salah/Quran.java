@@ -77,6 +77,22 @@ public final class Quran {
         return out.toArray(new String[0]);
     }
 
+    /** نفس الآيات لكن بنص التجويد الموسوم من النسخة المنشورة. */
+    public static String[] tajweedAyat(Context c, int number) {
+        List<String> out = new ArrayList<>();
+        try {
+            BufferedReader r = new BufferedReader(new InputStreamReader(
+                    c.getAssets().open(String.format(Locale.US, "quran_tajweed/%03d.txt", number)), "UTF-8"));
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (!line.trim().isEmpty()) out.add(line.trim());
+            }
+            r.close();
+        } catch (Exception ignored) {
+        }
+        return out.toArray(new String[0]);
+    }
+
     /** البسملة مكتوبة زي ما هي في أول آية من الفاتحة، مش مكتوبة بإيد. */
     public static String bismillah(Context c) {
         String[] f = ayat(c, 1);
