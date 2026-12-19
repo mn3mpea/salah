@@ -44,15 +44,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
+          NOTES=$(printf 'الإصدار %s\n\nالجديد في النسخة:\n- القرآن الكريم كامل (١١٤ سورة، ٦٢٣٦ آية) بيشتغل بدون إنترنت\n- شعار المأذنة للتطبيق\n- وضع فاتح وغامق، وتلقائي زي النظام\n- عدّاد استخدام بسيط وصفحة إحصائيات\n- التطبيق بيقولك لو فيه نسخة جديدة' "$VER")
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest app/build/outputs/apk/debug/app-debug.apk \
             --title "آخر نسخة" \
-            --notes "الإصدار $VER
-
-الجديد في النسخة:
-- القرآن الكريم كامل (١١٤ سورة، ٦٢٣٦ آية) بيشتغل بدون إنترنت
-- شعار المأذنة للتطبيق
-- وضع فاتح وغامق، وتلقائي زي النظام
-- عدّاد استخدام بسيط وصفحة إحصائيات
-- التطبيق بيقولك لو فيه نسخة جديدة" \
+            --notes "$NOTES" \
             --latest

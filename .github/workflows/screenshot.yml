@@ -137,17 +137,13 @@ jobs:
 
             echo "== update notice: publish a newer version temporarily, then restore"
             REAL=$(gh release view latest --json body -q .body)
-            gh release edit latest --notes "الإصدار 9.9
-
-الجديد في النسخة:
-- تجربة إشعار التحديث" >/dev/null || true
+            gh release edit latest --notes "$(printf 'الإصدار 9.9\n\nالجديد في النسخة:\n- تجربة إشعار التحديث')" >/dev/null || true
             adb shell cmd uimode night yes
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 7
             adb exec-out screencap -p > update_notice.png
             gh release edit latest --notes "$REAL" >/dev/null || true
-            gh release view latest --json body -q .body | head -1
 
             echo "== crashes?"
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
