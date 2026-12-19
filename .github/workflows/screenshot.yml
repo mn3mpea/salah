@@ -96,6 +96,12 @@ jobs:
             sleep 9
             adb shell input keyevent 4 || true
             sleep 4
+            adb exec-out screencap -p > dedication_dark.png
+            adb shell input tap 540 1200
+            sleep 3
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 4
             adb exec-out screencap -p > main_dark.png
             adb shell input swipe 540 1900 540 600
             sleep 3
@@ -146,6 +152,10 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
             adb exec-out screencap -p > main_light.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.DedicationActivity
+            sleep 3
+            adb exec-out screencap -p > dedication_light.png
             adb shell input swipe 540 1900 540 600
             sleep 3
             adb exec-out screencap -p > main_light_scrolled.png
@@ -205,6 +215,8 @@ jobs:
             tafsir_dark.png
             reciter_dark.png
             khatma_dark.png
+            dedication_dark.png
+            dedication_light.png
             surah_offline.png
             duas_light.png
             main_dark_scrolled.png

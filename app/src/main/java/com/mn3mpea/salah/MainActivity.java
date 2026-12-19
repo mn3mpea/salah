@@ -24,6 +24,7 @@ import java.util.TimeZone;
 public class MainActivity extends Activity {
 
     private static final String PREFS = "salah";
+    private static boolean dedicationShown = false;
     private static final String[] PRAYER_NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
     private static final int[] PRAYERS = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
@@ -152,7 +153,10 @@ public class MainActivity extends Activity {
             }
         }, 1500);
 
-        if (!prefs.getBoolean("onboarded", false)) {
+        if (!dedicationShown) {
+            dedicationShown = true;
+            startActivity(new Intent(this, DedicationActivity.class));
+        } else if (!prefs.getBoolean("onboarded", false)) {
             startActivity(new Intent(this, WelcomeActivity.class));
         }
     }
