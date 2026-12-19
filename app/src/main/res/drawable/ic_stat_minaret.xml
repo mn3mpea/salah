@@ -2,5 +2,5 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M 26.00,40.00 L 70.00,40.00 L 70.00,94.00 L 26.00,94.00 Z M 70.00,40.00 L 84.00,33.00 L 84.00,87.00 L 70.00,94.00 Z M 69.20,40.00 L 70.80,40.00 L 70.80,94.00 L 69.20,94.00 Z M 26.00,50.00 L 70.00,50.00 L 70.00,51.80 L 26.00,51.80 Z M 70.00,50.00 L 84.00,43.00 L 84.00,44.80 L 70.00,51.80 Z M 54.00,76.00 L 63.00,76.00 L 63.00,94.00 L 54.00,94.00 Z" />
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M 20.00,34.00 L 66.00,34.00 L 66.00,96.00 L 20.00,96.00 Z M 66.00,34.00 L 88.00,27.00 L 88.00,89.00 L 66.00,96.00 Z M 65.20,34.00 L 66.80,34.00 L 66.80,96.00 L 65.20,96.00 Z M 20.00,52.00 L 66.00,52.00 L 66.00,57.00 L 20.00,57.00 Z M 66.00,52.00 L 88.00,45.00 L 88.00,50.00 L 66.00,57.00 Z M 50.00,70.00 L 62.00,70.00 L 62.00,90.00 L 50.00,90.00 Z" />
 </vector>
