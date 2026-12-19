@@ -16,6 +16,22 @@
         <item name="android:textColorSecondary">#9E9E9E</item>
     </style>
 
+    <!-- الوضع الغامق (رمادي غامق) -->
+    <style name="AppTheme.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="appBg">#121212</item>
+        <item name="appFg">#FFFFFF</item>
+        <item name="appDim">#A6A6A6</item>
+        <item name="appLine">#2E2E2E</item>
+        <item name="appCard">#1C1C1C</item>
+        <item name="appOnFg">#000000</item>
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:colorAccent">#FFFFFF</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#A6A6A6</item>
+    </style>
+
     <!-- الوضع الفاتح -->
     <style name="AppTheme.Light" parent="android:Theme.Material.Light.NoActionBar">
         <item name="appBg">#FFFFFF</item>

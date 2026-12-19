@@ -359,7 +359,7 @@ public class MainActivity extends Activity {
     }
 
     private void chooseTheme() {
-        final String[] items = {"زي النظام", "غامق", "فاتح"};
+        final String[] items = {"زي النظام", "غامق", "فاتح", "أسود"};
         new AlertDialog.Builder(this)
                 .setTitle("المظهر")
                 .setSingleChoiceItems(items, Ui.mode(this), new DialogInterface.OnClickListener() {
