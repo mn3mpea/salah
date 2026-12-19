@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/appBg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,13 +13,28 @@
         android:layoutDirection="rtl"
         android:gravity="right">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="أوقات الصلاة"
-            android:textColor="@color/fg"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/icLogo"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="شعار التطبيق"
+                android:src="@drawable/ic_minaret" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="أوقات الصلاة"
+                android:textColor="?attr/appFg"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvGreeting"
@@ -27,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="أهلاً يا أحمد"
-            android:textColor="@color/dim"
+            android:textColor="?attr/appDim"
             android:textSize="14sp" />
 
         <TextView
@@ -35,9 +50,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textColor="@color/fg"
+            android:textColor="?attr/appFg"
             android:textSize="16sp" />
-
 
         <TextView
             android:id="@+id/rowStatus"
@@ -46,8 +60,9 @@
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_card"
             android:padding="14dp"
-            android:textColor="@color/fg"
+            android:textColor="?attr/appFg"
             android:textSize="15sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -60,7 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="الصلاة القادمة"
-                android:textColor="@color/dim"
+                android:textColor="?attr/appDim"
                 android:textSize="13sp" />
 
             <TextView
@@ -68,7 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/fg"
+                android:textColor="?attr/appFg"
                 android:textSize="30sp"
                 android:textStyle="bold" />
 
@@ -76,7 +91,7 @@
                 android:id="@+id/tvNextTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/fg"
+                android:textColor="?attr/appFg"
                 android:textSize="20sp" />
 
             <TextView
@@ -84,7 +99,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/dim"
+                android:textColor="?attr/appDim"
                 android:textSize="15sp" />
         </LinearLayout>
 
@@ -102,7 +117,7 @@
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_card"
             android:padding="14dp"
-            android:textColor="@color/fg"
+            android:textColor="?attr/appFg"
             android:textSize="15sp" />
 
         <TextView
@@ -112,19 +127,42 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
             android:padding="14dp"
-            android:textColor="@color/fg"
+            android:textColor="?attr/appFg"
             android:textSize="15sp" />
 
         <TextView
-            android:id="@+id/btnDuas"
+            android:id="@+id/rowTheme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:padding="14dp"
+            android:textColor="?attr/appFg"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/btnQuran"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:background="@drawable/bg_button"
             android:gravity="center"
             android:padding="16dp"
+            android:text="القرآن الكريم"
+            android:textColor="?attr/appOnFg"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnDuas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:padding="16dp"
             android:text="الأدعية"
-            android:textColor="#000000"
+            android:textColor="?attr/appFg"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -134,7 +172,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
             android:text="الحساب على الجهاز بدون إنترنت. التطبيق بيطلب الإشعارات والموقع بس."
-            android:textColor="@color/dim"
+            android:textColor="?attr/appDim"
             android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

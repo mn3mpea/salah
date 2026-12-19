@@ -18,6 +18,7 @@ public class WelcomeActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_welcome);
 
@@ -83,12 +84,12 @@ public class WelcomeActivity extends Activity {
     private void updateUi() {
         boolean n = Notify.allowed(this);
         stNotif.setText(n ? "مسموح ✓" : "مش مسموح — تقدر تفتحه بعدين");
-        stNotif.setTextColor(getColor(n ? R.color.fg : R.color.dim));
+        stNotif.setTextColor(Ui.col(this, n ? R.attr.appFg : R.attr.appDim));
         btnNotif.setText(n ? "مفعّل" : "اسمح بالإشعارات");
 
         boolean l = LocationHelper.hasPermission(this);
         stLoc.setText(l ? "مسموح ✓" : "مش مسموح — هتختار المدينة بنفسك");
-        stLoc.setTextColor(getColor(l ? R.color.fg : R.color.dim));
+        stLoc.setTextColor(Ui.col(this, l ? R.attr.appFg : R.attr.appDim));
         btnLoc.setText(l ? "مفعّل" : "اسمح بالموقع");
     }
 

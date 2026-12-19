@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
+    android:background="?attr/appBg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -17,7 +17,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="الإشعارات"
-            android:textColor="@color/fg"
+            android:textColor="?attr/appFg"
             android:textSize="24sp"
             android:textStyle="bold" />
 
@@ -27,7 +27,7 @@
             android:layout_marginTop="6dp"
             android:layout_marginBottom="6dp"
             android:text="كل حاجة هنا محتاجة تتفعل من النظام. الحالة بتظهر تحت كل واحدة."
-            android:textColor="@color/dim"
+            android:textColor="?attr/appDim"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="1. الإشعارات"
-                android:textColor="@color/fg"
+                android:textColor="?attr/appFg"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -51,7 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/dim"
+                android:textColor="?attr/appDim"
                 android:textSize="14sp" />
 
             <TextView
@@ -63,7 +63,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:text="افتح إعدادات الإشعارات"
-                android:textColor="#000000"
+                android:textColor="?attr/appOnFg"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -80,7 +80,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="2. المنبه الدقيق"
-                android:textColor="@color/fg"
+                android:textColor="?attr/appFg"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -89,7 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/dim"
+                android:textColor="?attr/appDim"
                 android:textSize="14sp" />
 
             <TextView
@@ -101,7 +101,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:text="اسمح بالمنبه الدقيق"
-                android:textColor="#000000"
+                android:textColor="?attr/appOnFg"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -118,7 +118,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="3. البطارية"
-                android:textColor="@color/fg"
+                android:textColor="?attr/appFg"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -127,7 +127,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/dim"
+                android:textColor="?attr/appDim"
                 android:textSize="14sp" />
 
             <TextView
@@ -139,7 +139,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:text="شيل القيود عن البطارية"
-                android:textColor="#000000"
+                android:textColor="?attr/appOnFg"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -156,7 +156,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="4. التشغيل التلقائي (شاومي)"
-                android:textColor="@color/fg"
+                android:textColor="?attr/appFg"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -165,7 +165,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/dim"
+                android:textColor="?attr/appDim"
                 android:textSize="14sp" />
 
             <TextView
@@ -177,7 +177,7 @@
                 android:gravity="center"
                 android:padding="12dp"
                 android:text="افتح إعدادات التشغيل التلقائي"
-                android:textColor="#000000"
+                android:textColor="?attr/appOnFg"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -191,7 +191,7 @@
             android:gravity="center"
             android:padding="16dp"
             android:text="جرّب إشعار بعد ٥ ثواني"
-            android:textColor="@color/fg"
+            android:textColor="?attr/appFg"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -201,7 +201,7 @@
             android:layout_marginTop="14dp"
             android:layout_marginBottom="8dp"
             android:text="لو أي واحدة مقفولة، التطبيق هيفضل يوريك الأوقات عادي، بس الإشعار مش هييجي في وقته."
-            android:textColor="@color/dim"
+            android:textColor="?attr/appDim"
             android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#000000</color>
+    <color name="bg_light">#FFFFFF</color>
     <color name="fg">#FFFFFF</color>
     <color name="dim">#9E9E9E</color>
     <color name="line">#242424</color>

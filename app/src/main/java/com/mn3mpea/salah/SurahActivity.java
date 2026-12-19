@@ -1,0 +1,184 @@
+package com.mn3mpea.salah;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** صفحة قراءة السورة: نص عربي RTL، أرقام الآيات، حجم خط يتغيّر، وعلامة مكان الوقوف. */
+public class SurahActivity extends Activity {
+
+    public static final String EXTRA_SURAH = "surah";
+    public static final String EXTRA_AYAH = "ayah";
+
+    private static final int MIN_SIZE = 15;
+    private static final int MAX_SIZE = 40;
+
+    private Quran.Surah surah;
+    private int textSize;
+    private LinearLayout container;
+    private ScrollView scroll;
+    private TextView bismillahView;
+    private final TextView[] ayahViews = new TextView[300];
+    private int markedAyah = 0;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        Ui.apply(this);
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_surah);
+        Ui.tintLogo(this);
+
+        int number = getIntent().getIntExtra(EXTRA_SURAH, 1);
+        surah = Quran.surah(this, number);
+
+        SharedPreferences p = getSharedPreferences(Ui.PREFS, MODE_PRIVATE);
+        textSize = p.getInt("quran_size", 21);
+
+        TextView name = findViewById(R.id.tvSurahName);
+        TextView meta = findViewById(R.id.tvSurahMeta);
+        name.setText("سورة " + surah.name);
+        meta.setText(Quran.arabicNum(surah.number) + " · " + Quran.arabicNum(surah.ayat)
+                + " آية · " + surah.place);
+
+        container = findViewById(R.id.ayatContainer);
+        scroll = findViewById(R.id.surahScroll);
+
+        findViewById(R.id.btnPlus).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                changeSize(2);
+            }
+        });
+        findViewById(R.id.btnMinus).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                changeSize(-2);
+            }
+        });
+        findViewById(R.id.btnMark).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int s = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("qbm_surah", 0);
+                int a = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("qbm_ayah", 0);
+                if (s == surah.number && a > 0 && ayahViews[a] != null) {
+                    scrollTo(ayahViews[a]);
+                    Toast.makeText(SurahActivity.this, "علامتك: آية " + Quran.arabicNum(a), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(SurahActivity.this, "مفيش علامة في السورة دي — دوس على أي آية عشان تحطها", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+
+        buildAyat();
+
+        int jump = getIntent().getIntExtra(EXTRA_AYAH, -1);
+        if (jump <= 0) {
+            int s = p.getInt("qbm_surah", 0);
+            jump = (s == surah.number) ? p.getInt("qbm_ayah", 0) : 0;
+        }
+        markedAyah = p.getInt("qbm_surah", 0) == surah.number ? p.getInt("qbm_ayah", 0) : 0;
+        final int target = jump;
+        if (target > 0 && target < ayahViews.length && ayahViews[target] != null) {
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    highlight(target);
+                    scrollTo(ayahViews[target]);
+                }
+            });
+        }
+    }
+
+    private void buildAyat() {
+        container.removeAllViews();
+        if (Quran.hasBismillah(surah.number)) {
+            bismillahView = new TextView(this);
+            bismillahView.setText(Quran.bismillah(this));
+            bismillahView.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize + 2);
+            bismillahView.setTextColor(Ui.col(this, R.attr.appFg));
+            bismillahView.setGravity(Gravity.CENTER);
+            bismillahView.setPadding(0, 0, 0, dp(14));
+            container.addView(bismillahView);
+        }
+
+        String[] ayat = Quran.ayat(this, surah.number);
+        for (int i = 0; i < ayat.length; i++) {
+            final int ayahNo = i + 1;
+            TextView tv = new TextView(this);
+            tv.setText(numbered(ayat[i], ayahNo));
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize);
+            tv.setTextColor(Ui.col(this, R.attr.appFg));
+            tv.setLineSpacing(dp(10), 1f);
+            tv.setGravity(Gravity.RIGHT);
+            tv.setPadding(dp(4), dp(6), dp(4), dp(6));
+            tv.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    mark(ayahNo, (TextView) v);
+                }
+            });
+            container.addView(tv);
+            if (ayahNo < ayahViews.length) ayahViews[ayahNo] = tv;
+        }
+    }
+
+    private CharSequence numbered(String text, int ayahNo) {
+        String num = " ﴿" + Quran.arabicNum(ayahNo) + "﴾";
+        SpannableString s = new SpannableString(text + num);
+        int start = text.length() + 1;
+        s.setSpan(new ForegroundColorSpan(Ui.col(this, R.attr.appDim)), start, s.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        s.setSpan(new RelativeSizeSpan(0.78f), start, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
+    }
+
+    private void mark(int ayahNo, TextView view) {
+        getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit()
+                .putInt("qbm_surah", surah.number)
+                .putInt("qbm_ayah", ayahNo)
+                .apply();
+        markedAyah = ayahNo;
+        highlight(ayahNo);
+        Toast.makeText(this, "تم الحفظ: سورة " + surah.name + " — آية " + Quran.arabicNum(ayahNo),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void highlight(int ayahNo) {
+        int fg = Ui.col(this, R.attr.appFg);
+        int tint = (fg & 0x00FFFFFF) | 0x1F000000;
+        for (int i = 1; i < ayahViews.length; i++) {
+            TextView v = ayahViews[i];
+            if (v == null) continue;
+            v.setBackgroundColor(i == ayahNo ? tint : 0);
+        }
+    }
+
+    private void changeSize(int delta) {
+        textSize = Math.max(MIN_SIZE, Math.min(MAX_SIZE, textSize + delta));
+        getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("quran_size", textSize).apply();
+        int marked = markedAyah;
+        buildAyat();
+        highlight(marked);
+        Toast.makeText(this, "حجم الخط: " + Quran.arabicNum(textSize), Toast.LENGTH_SHORT).show();
+    }
+
+    private void scrollTo(View v) {
+        scroll.smoothScrollTo(0, Math.max(0, v.getTop() - dp(8)));
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

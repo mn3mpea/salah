@@ -50,7 +50,7 @@ public final class Notify {
         b.setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.drawable.ic_stat_minaret)
                 .setAutoCancel(true)
                 .setContentIntent(pi);
         if (Build.VERSION.SDK_INT < 26) {

@@ -10,6 +10,7 @@ public class DuasActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_duas);
 
@@ -21,7 +22,7 @@ public class DuasActivity extends Activity {
                 TextView header = new TextView(this);
                 header.setText("quran".equals(section) ? "من القرآن الكريم" : "من صحيح البخاري ومسلم");
                 header.setTextSize(15);
-                header.setTextColor(getColor(R.color.dim));
+                header.setTextColor(Ui.col(this, R.attr.appDim));
                 LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 hp.topMargin = dp(18);
@@ -45,14 +46,14 @@ public class DuasActivity extends Activity {
         TextView title = new TextView(this);
         title.setText(dua.title);
         title.setTextSize(16);
-        title.setTextColor(getColor(R.color.fg));
+        title.setTextColor(Ui.col(this, R.attr.appFg));
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         card.addView(title);
 
         TextView text = new TextView(this);
         text.setText(dua.text);
         text.setTextSize(19);
-        text.setTextColor(getColor(R.color.fg));
+        text.setTextColor(Ui.col(this, R.attr.appFg));
         text.setLineSpacing(dp(8), 1f);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -62,7 +63,7 @@ public class DuasActivity extends Activity {
         TextView source = new TextView(this);
         source.setText(dua.source);
         source.setTextSize(13);
-        source.setTextColor(getColor(R.color.dim));
+        source.setTextColor(Ui.col(this, R.attr.appDim));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         sp.topMargin = dp(10);

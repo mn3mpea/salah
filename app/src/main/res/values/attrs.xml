@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="appBg" format="color" />
+    <attr name="appFg" format="color" />
+    <attr name="appDim" format="color" />
+    <attr name="appLine" format="color" />
+    <attr name="appCard" format="color" />
+    <attr name="appOnFg" format="color" />
+</resources>

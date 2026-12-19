@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus;
+    private TextView tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme;
     private LinearLayout timesContainer;
     private final TextView[] timeViews = new TextView[6];
     private final TextView[] nameViews = new TextView[6];
@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -64,6 +65,8 @@ public class MainActivity extends Activity {
         rowPlace = findViewById(R.id.rowCity);
         rowMethod = findViewById(R.id.rowMethod);
         rowStatus = findViewById(R.id.rowStatus);
+        rowTheme = findViewById(R.id.rowTheme);
+        Ui.tintLogo(this);
         timesContainer = findViewById(R.id.timesContainer);
 
         buildTimeRows();
@@ -92,6 +95,18 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, DuasActivity.class));
             }
         });
+        findViewById(R.id.btnQuran).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, QuranActivity.class));
+            }
+        });
+        findViewById(R.id.rowTheme).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                chooseTheme();
+            }
+        });
 
         if (!prefs.getBoolean("onboarded", false)) {
             startActivity(new Intent(this, WelcomeActivity.class));
@@ -109,12 +124,12 @@ public class MainActivity extends Activity {
             TextView name = new TextView(this);
             name.setText(PRAYER_NAMES[i]);
             name.setTextSize(18);
-            name.setTextColor(getColor(R.color.fg));
+            name.setTextColor(Ui.col(this, R.attr.appFg));
             row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView time = new TextView(this);
             time.setTextSize(18);
-            time.setTextColor(getColor(R.color.fg));
+            time.setTextColor(Ui.col(this, R.attr.appFg));
             row.addView(time, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -122,7 +137,7 @@ public class MainActivity extends Activity {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
             View line = new View(this);
-            line.setBackgroundColor(getColor(R.color.line));
+            line.setBackgroundColor(Ui.col(this, R.attr.appLine));
             timesContainer.addView(line, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
 
@@ -182,6 +197,7 @@ public class MainActivity extends Activity {
         tvDate.setText(new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar")).format(now.getTime()));
         rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
+        rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
         rowStatus.setText(statusLine());
 
         for (int i = 0; i < 6; i++) {
@@ -215,8 +231,8 @@ public class MainActivity extends Activity {
             boolean isNext = (i == next);
             nameViews[i].setTypeface(null, isNext ? Typeface.BOLD : Typeface.NORMAL);
             timeViews[i].setTypeface(null, isNext ? Typeface.BOLD : Typeface.NORMAL);
-            nameViews[i].setTextColor(getColor(isNext ? R.color.fg : R.color.dim));
-            timeViews[i].setTextColor(getColor(isNext ? R.color.fg : R.color.dim));
+            nameViews[i].setTextColor(Ui.col(this, isNext ? R.attr.appFg : R.attr.appDim));
+            timeViews[i].setTextColor(Ui.col(this, isNext ? R.attr.appFg : R.attr.appDim));
         }
     }
 
@@ -272,6 +288,21 @@ public class MainActivity extends Activity {
                         requestLocationIfNeeded();
                         render();
                         PrayerAlarm.schedule(MainActivity.this, lat, lng, methodIndex);
+                    }
+                })
+                .show();
+    }
+
+    private void chooseTheme() {
+        final String[] items = {"زي النظام", "غامق", "فاتح"};
+        new AlertDialog.Builder(this)
+                .setTitle("المظهر")
+                .setSingleChoiceItems(items, Ui.mode(this), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        Ui.setMode(MainActivity.this, which);
+                        dialog.dismiss();
+                        recreate();
                     }
                 })
                 .show();

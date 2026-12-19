@@ -18,6 +18,7 @@ public class NotifySetupActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notify_setup);
 
@@ -139,18 +140,18 @@ public class NotifySetupActivity extends Activity {
     private void update() {
         boolean n = Notify.allowed(this);
         stNotif.setText(n ? "مسموح ✓" : "مش مسموح — مفيش إشعارات هتوصل");
-        stNotif.setTextColor(getColor(n ? R.color.fg : R.color.dim));
+        stNotif.setTextColor(Ui.col(this, n ? R.attr.appFg : R.attr.appDim));
 
         boolean e = PrayerAlarm.canExact(this);
         stExact.setText(e ? "مضبوط ✓ الإشعار بيجي في نفس الدقيقة"
                 : "مش مضبوط — النظام ممكن يأخر الإشعار دقايق");
-        stExact.setTextColor(getColor(e ? R.color.fg : R.color.dim));
+        stExact.setTextColor(Ui.col(this, e ? R.attr.appFg : R.attr.appDim));
 
         boolean b = PrayerAlarm.batteryUnrestricted(this);
         stBattery.setText(b ? "التطبيق مش متقيد ✓" : "النظام ممكن يقفل التطبيق ويضيع الإشعار");
-        stBattery.setTextColor(getColor(b ? R.color.fg : R.color.dim));
+        stBattery.setTextColor(Ui.col(this, b ? R.attr.appFg : R.attr.appDim));
 
         stAutostart.setText("على شاومي: فعّل «التشغيل التلقائي» عشان الإشعار يفضل شغال بعد ما تقفل التليفون");
-        stAutostart.setTextColor(getColor(R.color.dim));
+        stAutostart.setTextColor(Ui.col(this, R.attr.appDim));
     }
 }
