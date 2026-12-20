@@ -105,8 +105,10 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 9
             adb exec-out screencap -p > dedication_dark.png
-            adb shell input tap 540 1200
-            sleep 4
+            adb shell input tap 540 1200 || true
+            sleep 2
+            adb shell input keyevent 4 || true
+            sleep 3
             adb exec-out screencap -p > main_dark.png
             adb shell input swipe 540 1900 540 600
             sleep 3
@@ -215,6 +217,7 @@ jobs:
         with:
           name: screenshots
           path: |
+            launcher_icon.png
             main_dark.png
             main_light.png
             quran_list_dark.png
