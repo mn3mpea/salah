@@ -92,20 +92,13 @@ jobs:
             echo "== dark mode follows the system"
             echo "== seed a khatma so today's wird shows on the home screen"
             NOW=$(date +%s000); START=$((NOW - 5*86400000))
-            cat > /tmp/salah_prefs.xml <<XMLEOF
-            <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-            <map>
-                <int name="kh_days" value="30" />
-                <long name="kh_start" value="$START" />
-                <int name="kh_done" value="100" />
-                <string name="kh_last"></string>
-            </map>
-            XMLEOF
-            sed -i 's/^            //' /tmp/salah_prefs.xml
+            XML1='<?xml version="1.0" encoding="utf-8" standalone="yes" ?>'
+            XML2="<map><int name=\"kh_days\" value=\"30\" /><long name=\"kh_start\" value=\"$START\" /><int name=\"kh_done\" value=\"100\" /></map>"
+            printf '%s\n%s\n' "$XML1" "$XML2" > /tmp/salah_prefs.xml
+            cat /tmp/salah_prefs.xml
             adb shell run-as com.mn3mpea.salah mkdir -p shared_prefs
             adb push /tmp/salah_prefs.xml /data/local/tmp/salah.xml
             adb shell run-as com.mn3mpea.salah cp /data/local/tmp/salah.xml shared_prefs/salah.xml
-            adb shell run-as com.mn3mpea.salah cat shared_prefs/salah.xml
 
             adb shell cmd uimode night yes
             adb shell am force-stop com.mn3mpea.salah
