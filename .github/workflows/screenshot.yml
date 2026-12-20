@@ -98,7 +98,8 @@ jobs:
             cat /tmp/salah_prefs.xml
             adb shell run-as com.mn3mpea.salah mkdir -p shared_prefs
             adb push /tmp/salah_prefs.xml /data/local/tmp/salah.xml
-            adb shell run-as com.mn3mpea.salah cp /data/local/tmp/salah.xml shared_prefs/salah.xml
+            adb shell "run-as com.mn3mpea.salah sh -c 'cat /data/local/tmp/salah.xml > shared_prefs/salah.xml'"
+            adb shell "run-as com.mn3mpea.salah cat shared_prefs/salah.xml"
 
             adb shell cmd uimode night yes
             adb shell am force-stop com.mn3mpea.salah
