@@ -59,6 +59,11 @@ public class SurahActivity extends Activity {
             @Override
             public void onClick(View v) {
                 if (reciter == null) return;
+                if (!Audio.has(reciter, surah.number)) {
+                    Toast.makeText(SurahActivity.this, "القارئ ده مش مسجّل السورة دي — اختار قارئ تاني", Toast.LENGTH_LONG).show();
+                    chooseReciter();
+                    return;
+                }
                 Player.toggle(SurahActivity.this, reciter, surah.number, new Player.State() {
                     @Override
                     public void onState(boolean playing, String label) {
@@ -293,30 +298,33 @@ public class SurahActivity extends Activity {
     }
 
     private void chooseReciter() {
-        final java.util.List<Audio.Reciter> all = Audio.reciters(this);
-        String[] names = new String[all.size() + 1];
-        for (int i = 0; i < all.size(); i++) names[i] = all.get(i).name;
-        names[all.size()] = "نزّل السورة (تشتغل بدون نت)";
-        new AlertDialog.Builder(this)
-                .setTitle("القارئ")
-                .setItems(names, new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface dialog, int which) {
-                        if (which == all.size()) {
-                            if (reciter == null) return;
-                            Audio.download(SurahActivity.this, reciter, surah.number,
-                                    "سورة " + surah.name + " — " + reciter.name);
-                            Toast.makeText(SurahActivity.this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
-                        } else {
-                            reciter = all.get(which);
-                            Audio.setCurrent(SurahActivity.this, reciter);
-                            Player.stop();
-                            btnListen.setText("استمع");
-                            btnReciter.setText(reciter.name);
-                        }
-                    }
-                })
-                .show();
+        ReciterPicker.show(this, new ReciterPicker.OnPick() {
+            @Override
+            public void onPick(Audio.Reciter r) {
+                reciter = r;
+                Player.stop();
+                btnListen.setText("استمع");
+                btnReciter.setText(r.name);
+                if (!Audio.has(r, surah.number)) {
+                    Toast.makeText(SurahActivity.this, "القارئ ده مش مسجّل السورة دي — جرّب قارئ تاني", Toast.LENGTH_LONG).show();
+                }
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                downloadSurah();
+            }
+        });
+    }
+
+    private void downloadSurah() {
+        if (reciter == null) return;
+        if (!Audio.has(reciter, surah.number)) {
+            Toast.makeText(this, "القارئ ده مش مسجّل السورة دي", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Audio.download(this, reciter, surah.number, "سورة " + surah.name + " — " + reciter.name);
+        Toast.makeText(this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
     }
 
     private void mark(int ayahNo, TextView view) {

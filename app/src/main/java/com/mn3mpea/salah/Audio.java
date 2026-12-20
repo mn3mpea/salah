@@ -19,12 +19,13 @@ import java.util.Locale;
 public final class Audio {
 
     public static final class Reciter {
-        public final String id, name, base;
+        public final String id, name, base, surahs;
 
-        Reciter(String id, String name, String base) {
+        Reciter(String id, String name, String base, String surahs) {
             this.id = id;
             this.name = name;
             this.base = base;
+            this.surahs = surahs;
         }
     }
 
@@ -43,7 +44,8 @@ public final class Audio {
             JSONArray arr = new JSONObject(sb.toString()).getJSONArray("reciters");
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                out.add(new Reciter(o.getString("id"), o.getString("name"), o.getString("base")));
+                out.add(new Reciter(o.getString("id"), o.getString("name"), o.getString("base"),
+                        o.optString("surahs", "")));
             }
         } catch (Exception ignored) {
         }
@@ -63,6 +65,16 @@ public final class Audio {
 
     public static void setCurrent(Context c, Reciter r) {
         c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).edit().putString("reciter", r.id).apply();
+    }
+
+    /** القارئ ده مسجّل السورة دي ولا لأ (بعض القراء عندهم جزء من المصحف بس). */
+    public static boolean has(Reciter r, int surah) {
+        if (r == null) return false;
+        if (r.surahs == null || r.surahs.isEmpty()) return true;
+        for (String s : r.surahs.split(",")) {
+            if (s.trim().equals(String.valueOf(surah))) return true;
+        }
+        return false;
     }
 
     public static String url(Reciter r, int surah) {

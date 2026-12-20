@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private String placeLabel = Cities.NAMES[0];
 
     private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
+    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
     private LinearLayout updateCard;
     private TextView tvUpdateTitle, tvUpdateNotes;
     private LinearLayout timesContainer;
@@ -65,6 +66,10 @@ public class MainActivity extends Activity {
 
         tvDate = findViewById(R.id.tvDate);
         tvHijri = findViewById(R.id.tvHijri);
+        tvWirdTitle = findViewById(R.id.tvWirdTitle);
+        tvWirdBody = findViewById(R.id.tvWirdBody);
+        tvWirdProgress = findViewById(R.id.tvWirdProgress);
+        btnWirdDone = findViewById(R.id.btnWirdDone);
         tvNextName = findViewById(R.id.tvNextName);
         tvNextTime = findViewById(R.id.tvNextTime);
         tvCountdown = findViewById(R.id.tvCountdown);
@@ -117,6 +122,25 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, KhatmaActivity.class));
             }
         });
+        btnWirdDone.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!Khatma.active(MainActivity.this)) {
+                    startActivity(new Intent(MainActivity.this, KhatmaActivity.class));
+                    return;
+                }
+                if (Khatma.markedToday(MainActivity.this)) return;
+                Khatma.markToday(MainActivity.this);
+                Toast.makeText(MainActivity.this, "تم ✓ ربنا يتقبل", Toast.LENGTH_SHORT).show();
+                renderWird();
+            }
+        });
+        tvWirdBody.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, KhatmaActivity.class));
+            }
+        });
         findViewById(R.id.btnQuran).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -159,6 +183,38 @@ public class MainActivity extends Activity {
         } else if (!prefs.getBoolean("onboarded", false)) {
             startActivity(new Intent(this, WelcomeActivity.class));
         }
+    }
+
+    /** ورد الختمة النهاردة — ظاهر أول ما يفتح التطبيق. */
+    private void renderWird() {
+        if (!Khatma.active(this)) {
+            tvWirdTitle.setText("ورد الختمة");
+            tvWirdBody.setText("مفيش ختمة شغالة — ابدأ ختمة ووردك هيظهر هنا كل يوم");
+            tvWirdProgress.setText("");
+            btnWirdDone.setText("ابدأ ختمة");
+            btnWirdDone.setEnabled(true);
+            return;
+        }
+        int days = Khatma.days(this);
+        int day = Math.min(Khatma.dayIndex(this), days);
+        int done = Khatma.done(this);
+        int portion = Khatma.todayPortion(this);
+        boolean marked = Khatma.markedToday(this);
+        tvWirdTitle.setText("ورد النهاردة — اليوم " + Quran.arabicNum(day) + " من " + Quran.arabicNum(days));
+        if (marked) {
+            tvWirdBody.setText("خلصت ورد النهاردة ✓ ربنا يتقبل");
+        } else if (portion <= 0) {
+            tvWirdBody.setText("إنت متقدّم عن الجدول — كمّل براحتك");
+        } else {
+            int from = done + 1;
+            int to = Math.min(Khatma.TOTAL_PAGES, done + portion);
+            tvWirdBody.setText("من صفحة " + Quran.arabicNum(from) + " لصفحة " + Quran.arabicNum(to)
+                    + " — " + Quran.arabicNum(portion) + " صفحة");
+        }
+        tvWirdProgress.setText("خلصت " + Quran.arabicNum(done) + " من "
+                + Quran.arabicNum(Khatma.TOTAL_PAGES) + " صفحة");
+        btnWirdDone.setText(marked ? "متسجل ✓" : "تم، خلّصت الورد");
+        btnWirdDone.setEnabled(!marked);
     }
 
     private void buildTimeRows() {
@@ -245,6 +301,7 @@ public class MainActivity extends Activity {
         tvDate.setText(new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar")).format(now.getTime()));
         String hijri = Hijri.today();
         tvHijri.setText(hijri.isEmpty() ? "" : hijri);
+        renderWird();
         rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
