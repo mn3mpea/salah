@@ -210,6 +210,28 @@ jobs:
             sleep 12
             adb shell ping -c 1 -W 3 8.8.8.8 && echo "online again" || echo "still offline"
 
+            echo "== ALARM CHECK: set the clock to 14:40 and watch the Asr alarm fire at 14:41"
+            adb root || true
+            sleep 3
+            adb shell settings put global auto_time 0 || true
+            adb shell settings put global auto_time_zone 0 || true
+            adb shell "date 122114402026.00" || true
+            sleep 1
+            adb shell date
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 10
+            echo "ALARM SCHEDULED:"
+            adb shell dumpsys alarm | grep -A5 "com.mn3mpea.salah" | head -60
+            echo "ALARM NOW: $(adb shell date)"
+            sleep 75
+            echo "ALARM AFTER WAIT: $(adb shell date)"
+            echo "ALARM NOTIFICATIONS:"
+            adb shell dumpsys notification --noredact | grep -i -A4 "com.mn3mpea.salah" | head -40
+            adb shell cmd statusbar expand-notifications || true
+            sleep 3
+            adb exec-out screencap -p > alarm_check.png
+
             echo "== crashes?"
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
 
@@ -219,6 +241,7 @@ jobs:
           name: screenshots
           path: |
             launcher_icon.png
+            alarm_check.png
             main_dark.png
             main_light.png
             quran_list_dark.png
