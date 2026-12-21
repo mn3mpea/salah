@@ -82,7 +82,8 @@ public final class PrayerAlarm {
             for (int k = 0; k < idxs.length && slot < SLOTS; k++) {
                 double h = t[idxs[k]];
                 if (Double.isNaN(h)) continue;
-                long when = base + Math.round(h * 3600000.0);
+                // نفس الدقيقة اللي بتتعرض في الشاشة، عشان الإشعار ما يسبقش الوقت اللي مكتوب
+                long when = base + Math.round(h * 60.0) * 60000L;
                 if (when <= nowMs + 30000L) continue;
 
                 Intent i = new Intent(c, AlarmReceiver.class);
