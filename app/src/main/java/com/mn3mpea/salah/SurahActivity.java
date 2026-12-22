@@ -264,6 +264,36 @@ public class SurahActivity extends Activity {
         return s;
     }
 
+    private void chooseReciter() {
+        ReciterPicker.show(this, new ReciterPicker.OnPick() {
+            @Override
+            public void onPick(Audio.Reciter r) {
+                reciter = r;
+                Player.stop();
+                btnListen.setText("استمع");
+                btnReciter.setText(r.name);
+                if (!Audio.has(r, surah.number)) {
+                    Toast.makeText(SurahActivity.this, "القارئ ده مش مسجّل السورة دي — جرّب قارئ تاني", Toast.LENGTH_LONG).show();
+                }
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                downloadSurah();
+            }
+        });
+    }
+
+    private void downloadSurah() {
+        if (reciter == null) return;
+        if (!Audio.has(reciter, surah.number)) {
+            Toast.makeText(this, "القارئ ده مش مسجّل السورة دي", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Audio.download(this, reciter, surah.number, "سورة " + surah.name + " — " + reciter.name);
+        Toast.makeText(this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
+    }
+
     private void showTafsir(final int ayahNo, final TextView view) {
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         LinearLayout box = new LinearLayout(this);
