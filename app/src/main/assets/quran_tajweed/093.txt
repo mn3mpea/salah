@@ -1,11 +1,11 @@
-وَ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>ضُّحَىٰ
-وَ<tajweed class=ham_wasl>ٱ</tajweed>لَّيْلِ إِذَا سَجَىٰ
-مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ
-وَلَلْأَخِرَةُ خَيْ<tajweed class=idgham_wo_ghunnah>رٌ ل</tajweed>َّكَ مِنَ <tajweed class=ham_wasl>ٱ</tajweed>لْأُولَىٰ
-وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ
-أَلَمْ يَجِ<tajweed class=qalaqah>دْ</tajweed>كَ يَتِي<tajweed class=ikhafa>مًا ف</tajweed>َـَٔـاوَىٰ
-وَوَجَدَكَ ضَآل<tajweed class=ikhafa>اًّ ف</tajweed>َهَدَىٰ
-وَوَجَدَكَ ع<tajweed class=madda_obligatory>َا</tajweed>ٓئِل<tajweed class=ikhafa>اً ف</tajweed>َأَغْنَىٰ
-فَأَ<tajweed class=ghunnah>مّ</tajweed>َا <tajweed class=ham_wasl>ٱ</tajweed>لْيَتِيمَ فَلَا تَ<tajweed class=qalaqah>قْ</tajweed>هَرْ
-وَأَ<tajweed class=ghunnah>مّ</tajweed>َا <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>سّ<tajweed class=madda_obligatory>َا</tajweed>ٓئِلَ فَلَا تَنْهَرْ
-وَأَ<tajweed class=ghunnah>مّ</tajweed>َا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ
+وَ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>ضُّحَ<tajweed class=madda_normal>ىٰ</tajweed>
+وَ<tajweed class=ham_wasl>ٱ</tajweed>لَّيْلِ إِذَ<tajweed class=madda_normal>ا</tajweed> سَجَ<tajweed class=madda_normal>ىٰ</tajweed>
+مَ<tajweed class=madda_normal>ا</tajweed> وَدَّعَكَ رَبُّكَ وَمَ<tajweed class=madda_normal>ا</tajweed> قَلَ<tajweed class=madda_normal>ىٰ</tajweed>
+وَلَلَْٔ<tajweed class=madda_normal>ا</tajweed>خِرَةُ خَيْ<tajweed class=idgham_wo_ghunnah>رٌ لَّ</tajweed>كَ مِنَ <tajweed class=ham_wasl>ٱ</tajweed>لْأُ<tajweed class=madda_normal>و</tajweed>لَ<tajweed class=madda_normal>ىٰ</tajweed>
+وَلَسَوْفَ يُعْطِ<tajweed class=madda_normal>ي</tajweed>كَ رَبُّكَ فَتَرْضَ<tajweed class=madda_normal>ىٰٓ</tajweed>
+أَلَمْ يَجِ<tajweed class=qalaqah>دْ</tajweed>كَ يَتِ<tajweed class=madda_normal>ي</tajweed><tajweed class=ikhafa>مً</tajweed><tajweed class=madda_normal>ا</tajweed> فََٔا<tajweed class=madda_normal>وَىٰ</tajweed>
+وَوَجَدَكَ ضَ<tajweed class=madda_necessary>آ</tajweed><tajweed class=ikhafa>لًّ</tajweed><tajweed class=madda_normal>ا</tajweed> فَهَدَ<tajweed class=madda_normal>ىٰ</tajweed>
+وَوَجَدَكَ عَ<tajweed class=madda_obligatory>آ</tajweed>ئِ<tajweed class=ikhafa>لً</tajweed><tajweed class=madda_normal>ا</tajweed> فَأَغْنَ<tajweed class=madda_normal>ىٰ</tajweed>
+فَأَ<tajweed class=ghunnah>مَّ</tajweed><tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْيَتِ<tajweed class=madda_normal>ي</tajweed>مَ فَلَ<tajweed class=madda_normal>ا</tajweed> تَ<tajweed class=qalaqah>قْ</tajweed>هَرْ
+وَأَ<tajweed class=ghunnah>مَّ</tajweed><tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>سَّ<tajweed class=madda_obligatory>آ</tajweed>ئِلَ فَلَ<tajweed class=madda_normal>ا</tajweed> تَنْهَرْ
+وَأَ<tajweed class=ghunnah>مَّ</tajweed><tajweed class=madda_normal>ا</tajweed> بِنِعْمَةِ رَبِّكَ فَحَدِّثْ

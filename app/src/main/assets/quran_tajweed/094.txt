@@ -1,8 +1,8 @@
 أَلَمْ نَشْرَحْ لَكَ صَ<tajweed class=qalaqah>دْ</tajweed>رَكَ
-وَوَضَعْنَا عَ<tajweed class=ikhafa>نك</tajweed>َ وِزْرَكَ
-ٱلَّذ<tajweed class=madda_obligatory>ِىٓ</tajweed> أَ<tajweed class=ikhafa>نق</tajweed>َضَ ظَهْرَكَ
-وَرَفَعْنَا لَكَ ذِكْرَكَ
-فَإِ<tajweed class=ghunnah>نّ</tajweed>َ مَعَ <tajweed class=ham_wasl>ٱ</tajweed>لْعُسْرِ يُسْرًا
-إِ<tajweed class=ghunnah>نّ</tajweed>َ مَعَ <tajweed class=ham_wasl>ٱ</tajweed>لْعُسْرِ يُسْرًا
-فَإِذَا فَرَغْتَ فَ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=ikhafa>نص</tajweed>َ<tajweed class=qalaqah>بْ</tajweed>
-وَإِلَىٰ رَبِّكَ فَ<tajweed class=ham_wasl>ٱ</tajweed>رْغَ<tajweed class=qalaqah>ب</tajweed>
+وَوَضَعْنَ<tajweed class=madda_normal>ا</tajweed> عَ<tajweed class=ikhafa>ن</tajweed>كَ وِزْرَكَ
+ٱلَّذِ<tajweed class=madda_permissible>ىٓ</tajweed> أَ<tajweed class=ikhafa>ن</tajweed>قَضَ ظَهْرَكَ
+وَرَفَعْنَ<tajweed class=madda_normal>ا</tajweed> لَكَ ذِكْرَكَ
+فَإِ<tajweed class=ghunnah>نَّ</tajweed> مَعَ <tajweed class=ham_wasl>ٱ</tajweed>لْعُسْرِ يُسْ<tajweed class=madda_normal>رًا</tajweed>
+إِ<tajweed class=ghunnah>نَّ</tajweed> مَعَ <tajweed class=ham_wasl>ٱ</tajweed>لْعُسْرِ يُسْ<tajweed class=madda_normal>رًا</tajweed>
+فَإِذَ<tajweed class=madda_normal>ا</tajweed> فَرَغْتَ فَ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=ikhafa>ن</tajweed>صَ<tajweed class=qalaqah>بْ</tajweed>
+وَإِلَ<tajweed class=madda_normal>ىٰ</tajweed> رَبِّكَ فَ<tajweed class=ham_wasl>ٱ</tajweed>رْغَ<tajweed class=qalaqah>ب</tajweed>

@@ -1,29 +1,29 @@
-إِذَا <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>شَّمْسُ كُوِّرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed><tajweed class=ghunnah>نّ</tajweed>ُجُومُ <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=ikhafa>نك</tajweed>َدَرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْجِبَالُ سُيِّرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْعِشَارُ عُطِّلَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْوُحُوشُ حُشِرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْبِحَارُ سُجِّرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed><tajweed class=ghunnah>نّ</tajweed>ُفُوسُ زُوِّجَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْمَوْءُ<tajweed class=madda_normal>ۥ</tajweed>دَةُ سُئِلَتْ
-بِأَىِّ ذَ<tajweed class=iqlab>نۢب</tajweed><tajweed class=ikhafa>ٍ ق</tajweed>ُتِلَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>صُّحُفُ نُشِرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>سَّم<tajweed class=madda_obligatory>َا</tajweed>ٓءُ كُشِطَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْجَحِيمُ سُعِّرَتْ
-وَإِذَا <tajweed class=ham_wasl>ٱ</tajweed>لْجَ<tajweed class=ghunnah>نّ</tajweed>َةُ أُزْلِفَتْ
-عَلِمَتْ نَفْ<tajweed class=idgham_ghunnah>سٌ م</tajweed>ّ<tajweed class=madda_obligatory>َآ</tajweed> أَحْضَرَتْ
-فَل<tajweed class=madda_obligatory>َآ</tajweed> أُ<tajweed class=qalaqah>قْ</tajweed>سِمُ بِ<tajweed class=ham_wasl>ٱ</tajweed>لْخُ<tajweed class=ghunnah>نّ</tajweed>َسِ
-ٱلْجَوَارِ <tajweed class=ham_wasl>ٱ</tajweed>لْكُ<tajweed class=ghunnah>نّ</tajweed>َسِ
-وَ<tajweed class=ham_wasl>ٱ</tajweed>لَّيْلِ إِذَا عَسْعَسَ
-وَ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>صُّ<tajweed class=qalaqah>بْ</tajweed>حِ إِذَا تَنَفَّسَ
-إِ<tajweed class=ghunnah>نّ</tajweed>َهُ<tajweed class=madda_normal>ۥ</tajweed> لَقَوْلُ رَسُو<tajweed class=ikhafa>لٍ ك</tajweed>َر<tajweed class=madda_permissible>ِي</tajweed>مٍ
-ذِى قُوَّةٍ عِ<tajweed class=ikhafa>ند</tajweed>َ ذِى <tajweed class=ham_wasl>ٱ</tajweed>لْعَرْشِ مَك<tajweed class=madda_permissible>ِي</tajweed>نٍ
-مُّطَا<tajweed class=ikhafa>عٍ ث</tajweed>َ<tajweed class=ghunnah>مّ</tajweed>َ أَم<tajweed class=madda_permissible>ِي</tajweed>نٍ
-وَمَا صَاحِبُك<tajweed class=ikhafa_shafawi>ُم ب</tajweed>ِمَ<tajweed class=qalaqah>جْ</tajweed>ن<tajweed class=madda_permissible>ُو</tajweed>نٍ
-وَلَقَ<tajweed class=qalaqah>دْ</tajweed> رَءَاهُ بِ<tajweed class=ham_wasl>ٱ</tajweed>لْأُفُقِ <tajweed class=ham_wasl>ٱ</tajweed>لْمُب<tajweed class=madda_permissible>ِي</tajweed>نِ
-وَمَا هُوَ عَلَى <tajweed class=ham_wasl>ٱ</tajweed>لْغَيْبِ بِضَن<tajweed class=madda_permissible>ِي</tajweed>نٍ
-وَمَا هُوَ بِقَوْلِ شَيْطَ<tajweed class=madda_normal>ـٰ</tajweed><tajweed class=idgham_wo_ghunnah>نٍ ر</tajweed>َّج<tajweed class=madda_permissible>ِي</tajweed>مٍ
-فَأَيْنَ تَذْهَب<tajweed class=madda_permissible>ُو</tajweed>نَ
-إِنْ هُوَ إِلَّا ذِكْ<tajweed class=idgham_wo_ghunnah>رٌ ل</tajweed>ِّلْعَ<tajweed class=madda_normal>ـٰ</tajweed>لَم<tajweed class=madda_permissible>ِي</tajweed>نَ
-لِمَ<tajweed class=ikhafa>ن ش</tajweed><tajweed class=madda_obligatory>َا</tajweed>ٓءَ مِ<tajweed class=ikhafa>نك</tajweed>ُمْ أ<tajweed class=idgham_ghunnah>َن ي</tajweed>َسْتَق<tajweed class=madda_permissible>ِي</tajweed>مَ
-وَمَا تَش<tajweed class=madda_obligatory>َا</tajweed>ٓءُونَ إِلّ<tajweed class=madda_obligatory>َآ</tajweed> أ<tajweed class=idgham_ghunnah>َن ي</tajweed>َش<tajweed class=madda_obligatory>َا</tajweed>ٓءَ <tajweed class=ham_wasl>ٱ</tajweed>للَّهُ رَبُّ <tajweed class=ham_wasl>ٱ</tajweed>لْعَ<tajweed class=madda_normal>ـٰ</tajweed>لَم<tajweed class=madda_permissible>ِي</tajweed>نَ
+إِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>شَّمْسُ كُوِّرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed><tajweed class=ghunnah>نُّ</tajweed>جُ<tajweed class=madda_normal>و</tajweed>مُ <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=ikhafa>ن</tajweed>كَدَرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْجِبَ<tajweed class=madda_normal>ا</tajweed>لُ سُيِّرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْعِشَ<tajweed class=madda_normal>ا</tajweed>رُ عُطِّلَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْوُحُ<tajweed class=madda_normal>و</tajweed>شُ حُشِرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْبِحَ<tajweed class=madda_normal>ا</tajweed>رُ سُجِّرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed><tajweed class=ghunnah>نُّ</tajweed>فُ<tajweed class=madda_normal>و</tajweed>سُ زُوِّجَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْمَوْءُۥدَةُ سُئِلَتْ
+بِأَىِّ ذَ<tajweed class=iqlab>نۢ</tajweed><tajweed class=ikhafa>بٍ</tajweed> قُتِلَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>صُّحُفُ نُشِرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>سَّمَ<tajweed class=madda_obligatory>آ</tajweed>ءُ كُشِطَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْجَحِ<tajweed class=madda_normal>ي</tajweed>مُ سُعِّرَتْ
+وَإِذَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْجَ<tajweed class=ghunnah>نَّ</tajweed>ةُ أُزْلِفَتْ
+عَلِمَتْ نَفْ<tajweed class=idgham_wo_ghunnah>سٌ مَّ</tajweed><tajweed class=madda_permissible>آ</tajweed> أَحْضَرَتْ
+فَلَ<tajweed class=madda_permissible>آ</tajweed> أُ<tajweed class=qalaqah>قْ</tajweed>سِمُ بِ<tajweed class=ham_wasl>ٱ</tajweed>لْخُ<tajweed class=ghunnah>نَّ</tajweed>سِ
+ٱلْجَوَ<tajweed class=madda_normal>ا</tajweed>رِ <tajweed class=ham_wasl>ٱ</tajweed>لْكُ<tajweed class=ghunnah>نَّ</tajweed>سِ
+وَ<tajweed class=ham_wasl>ٱ</tajweed>لَّيْلِ إِذَ<tajweed class=madda_normal>ا</tajweed> عَسْعَسَ
+وَ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>صُّ<tajweed class=qalaqah>بْ</tajweed>حِ إِذَ<tajweed class=madda_normal>ا</tajweed> تَنَفَّسَ
+إِ<tajweed class=ghunnah>نَّ</tajweed>هُ<tajweed class=madda_normal>ۥ</tajweed> لَقَوْلُ رَسُ<tajweed class=madda_normal>و</tajweed><tajweed class=ikhafa>لٍ</tajweed> كَرِ<tajweed class=madda_permissible>ي</tajweed>مٍ
+ذِ<tajweed class=madda_normal>ى</tajweed> قُوَّةٍ عِ<tajweed class=ikhafa>ن</tajweed>دَ ذِ<tajweed class=madda_normal>ى</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْعَرْشِ مَكِ<tajweed class=madda_permissible>ي</tajweed>نٍ
+<tajweed class=ghunnah>مُّ</tajweed>طَ<tajweed class=madda_normal>ا</tajweed><tajweed class=ikhafa>عٍ</tajweed> ثَ<tajweed class=ghunnah>مَّ</tajweed> أَمِ<tajweed class=madda_permissible>ي</tajweed>نٍ
+وَمَ<tajweed class=madda_normal>ا</tajweed> صَ<tajweed class=madda_normal>ا</tajweed>حِبُكُ<tajweed class=ikhafa_shafawi>م</tajweed> بِمَ<tajweed class=qalaqah>جْ</tajweed>نُ<tajweed class=madda_permissible>و</tajweed>نٍ
+وَلَقَ<tajweed class=qalaqah>دْ</tajweed> رَءَ<tajweed class=madda_normal>ا</tajweed>هُ بِ<tajweed class=ham_wasl>ٱ</tajweed>لْأُفُقِ <tajweed class=ham_wasl>ٱ</tajweed>لْمُبِ<tajweed class=madda_permissible>ي</tajweed>نِ
+وَمَ<tajweed class=madda_normal>ا</tajweed> هُوَ عَلَ<tajweed class=madda_normal>ى</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْغَيْبِ بِضَنِ<tajweed class=madda_permissible>ي</tajweed>نٍ
+وَمَ<tajweed class=madda_normal>ا</tajweed> هُوَ بِقَوْلِ شَيْ<tajweed class=madda_normal>طَٰ</tajweed><tajweed class=idgham_wo_ghunnah>نٍ رَّ</tajweed>جِ<tajweed class=madda_permissible>ي</tajweed>مٍ
+فَأَيْنَ تَذْهَبُ<tajweed class=madda_permissible>و</tajweed>نَ
+إِنْ هُوَ إِلَّ<tajweed class=madda_normal>ا</tajweed> ذِكْ<tajweed class=idgham_wo_ghunnah>رٌ لِّ</tajweed>لْ<tajweed class=madda_normal>عَٰ</tajweed>لَمِ<tajweed class=madda_permissible>ي</tajweed>نَ
+لِمَ<tajweed class=ikhafa>ن</tajweed> شَ<tajweed class=madda_obligatory>آ</tajweed>ءَ مِ<tajweed class=ikhafa>ن</tajweed>كُمْ أَ<tajweed class=idgham_wo_ghunnah>ن يَ</tajweed>سْتَقِ<tajweed class=madda_permissible>ي</tajweed>مَ
+وَمَ<tajweed class=madda_normal>ا</tajweed> تَشَ<tajweed class=madda_obligatory>آ</tajweed>ءُ<tajweed class=madda_normal>و</tajweed>نَ إِلَّ<tajweed class=madda_permissible>آ</tajweed> أَ<tajweed class=idgham_wo_ghunnah>ن يَ</tajweed>شَ<tajweed class=madda_obligatory>آ</tajweed>ءَ <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=idgham_mutajanisayn>للَّ</tajweed>هُ رَبُّ <tajweed class=ham_wasl>ٱ</tajweed>لْ<tajweed class=madda_normal>عَٰ</tajweed>لَمِ<tajweed class=madda_permissible>ي</tajweed>نَ

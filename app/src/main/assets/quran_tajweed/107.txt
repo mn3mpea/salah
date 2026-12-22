@@ -1,7 +1,7 @@
-أَرَءَيْتَ <tajweed class=ham_wasl>ٱ</tajweed>لَّذِى يُكَذِّبُ بِ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>دّ<tajweed class=madda_permissible>ِي</tajweed>نِ
-فَذ<tajweed class=madda_normal>َٲ</tajweed>لِكَ <tajweed class=ham_wasl>ٱ</tajweed>لَّذِى يَدُعُّ <tajweed class=ham_wasl>ٱ</tajweed>لْيَت<tajweed class=madda_permissible>ِي</tajweed>مَ
-وَلَا يَحُضُّ عَلَىٰ طَعَامِ <tajweed class=ham_wasl>ٱ</tajweed>لْمِسْك<tajweed class=madda_permissible>ِي</tajweed>نِ
-فَوَيْ<tajweed class=idgham_wo_ghunnah>لٌ ل</tajweed>ِّلْمُصَلّ<tajweed class=madda_permissible>ِي</tajweed>نَ
-ٱلَّذِينَ هُمْ عَ<tajweed class=ikhafa>ن ص</tajweed>َلَاتِهِمْ سَاه<tajweed class=madda_permissible>ُو</tajweed>نَ
-ٱلَّذِينَ هُمْ يُر<tajweed class=madda_obligatory>َا</tajweed>ٓء<tajweed class=madda_permissible>ُو</tajweed>نَ
-وَيَمْنَعُونَ <tajweed class=ham_wasl>ٱ</tajweed>لْمَاع<tajweed class=madda_permissible>ُو</tajweed>نَ
+أَرَءَيْتَ <tajweed class=ham_wasl>ٱ</tajweed>لَّذِ<tajweed class=madda_normal>ى</tajweed> يُكَذِّبُ بِ<tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>دِّ<tajweed class=madda_permissible>ي</tajweed>نِ
+فَ<tajweed class=madda_normal>ذَٰ</tajweed>لِكَ <tajweed class=ham_wasl>ٱ</tajweed>لَّذِ<tajweed class=madda_normal>ى</tajweed> يَدُعُّ <tajweed class=ham_wasl>ٱ</tajweed>لْيَتِ<tajweed class=madda_permissible>ي</tajweed>مَ
+وَلَ<tajweed class=madda_normal>ا</tajweed> يَحُضُّ عَلَ<tajweed class=madda_normal>ىٰ</tajweed> طَعَ<tajweed class=madda_normal>ا</tajweed>مِ <tajweed class=ham_wasl>ٱ</tajweed>لْمِسْكِ<tajweed class=madda_permissible>ي</tajweed>نِ
+فَوَيْ<tajweed class=idgham_wo_ghunnah>لٌ لِّ</tajweed>لْمُصَلِّ<tajweed class=madda_permissible>ي</tajweed>نَ
+ٱلَّذِ<tajweed class=madda_normal>ي</tajweed>نَ هُمْ عَ<tajweed class=ikhafa>ن</tajweed> صَلَ<tajweed class=madda_normal>ا</tajweed>تِهِمْ سَ<tajweed class=madda_normal>ا</tajweed>هُ<tajweed class=madda_permissible>و</tajweed>نَ
+ٱلَّذِ<tajweed class=madda_normal>ي</tajweed>نَ هُمْ يُرَ<tajweed class=madda_obligatory>آ</tajweed>ءُ<tajweed class=madda_permissible>و</tajweed>نَ
+وَيَمْنَعُ<tajweed class=madda_normal>و</tajweed>نَ <tajweed class=ham_wasl>ٱ</tajweed>لْمَ<tajweed class=madda_normal>ا</tajweed>عُ<tajweed class=madda_permissible>و</tajweed>نَ

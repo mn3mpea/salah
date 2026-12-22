@@ -265,8 +265,6 @@ public class SurahActivity extends Activity {
     }
 
     private void showTafsir(final int ayahNo, final TextView view) {
-        String text = Tafsir.ayah(this, surah.number, ayahNo);
-        if (text == null || text.trim().isEmpty()) text = "مفيش تفسير محفوظ للآية دي.";
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -276,15 +274,15 @@ public class SurahActivity extends Activity {
         ed.setTextSize(12);
         ed.setTextColor(Ui.col(this, R.attr.appDim));
         box.addView(ed);
-        TextView body = new TextView(this);
-        body.setText(text);
+        final TextView body = new TextView(this);
+        body.setText("بيتحمّل…");
         body.setTextSize(16);
         body.setLineSpacing(dp(6), 1f);
         body.setTextColor(Ui.col(this, R.attr.appFg));
         body.setPadding(0, dp(10), 0, dp(6));
         box.addView(body);
         sc.addView(box);
-        new AlertDialog.Builder(this)
+        final AlertDialog dlg = new AlertDialog.Builder(this)
                 .setTitle("تفسير الآية")
                 .setView(sc)
                 .setPositiveButton("حط علامة هنا", new android.content.DialogInterface.OnClickListener() {
@@ -294,37 +292,18 @@ public class SurahActivity extends Activity {
                     }
                 })
                 .setNegativeButton("تمام", null)
-                .show();
-    }
-
-    private void chooseReciter() {
-        ReciterPicker.show(this, new ReciterPicker.OnPick() {
+                .create();
+        dlg.show();
+        Tafsir.fetch(this, surah.number, ayahNo, new Tafsir.Cb() {
             @Override
-            public void onPick(Audio.Reciter r) {
-                reciter = r;
-                Player.stop();
-                btnListen.setText("استمع");
-                btnReciter.setText(r.name);
-                if (!Audio.has(r, surah.number)) {
-                    Toast.makeText(SurahActivity.this, "القارئ ده مش مسجّل السورة دي — جرّب قارئ تاني", Toast.LENGTH_LONG).show();
+            public void onText(String text, boolean offline) {
+                if (offline || text == null || text.trim().isEmpty()) {
+                    body.setText("التفسير بيتحمّل من النت ومش متاح دلوقتي. القرآن والأذكار شغالين عادي بدون نت.");
+                    return;
                 }
-            }
-        }, new Runnable() {
-            @Override
-            public void run() {
-                downloadSurah();
+                body.setText(text);
             }
         });
-    }
-
-    private void downloadSurah() {
-        if (reciter == null) return;
-        if (!Audio.has(reciter, surah.number)) {
-            Toast.makeText(this, "القارئ ده مش مسجّل السورة دي", Toast.LENGTH_LONG).show();
-            return;
-        }
-        Audio.download(this, reciter, surah.number, "سورة " + surah.name + " — " + reciter.name);
-        Toast.makeText(this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
     }
 
     private void mark(int ayahNo, TextView view) {

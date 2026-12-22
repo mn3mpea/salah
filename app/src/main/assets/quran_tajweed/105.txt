@@ -1,5 +1,5 @@
-أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَ<tajweed class=madda_normal>ـٰ</tajweed>بِ <tajweed class=ham_wasl>ٱ</tajweed>لْف<tajweed class=madda_permissible>ِي</tajweed>لِ
-أَلَمْ يَ<tajweed class=qalaqah>جْ</tajweed>عَلْ كَيْدَهُمْ فِى تَضْل<tajweed class=madda_permissible>ِي</tajweed>لٍ
-وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَاب<tajweed class=madda_permissible>ِي</tajweed>لَ
-تَرْمِيه<tajweed class=ikhafa_shafawi>ِم ب</tajweed>ِحِجَارَ<tajweed class=idgham_ghunnah>ةٍ م</tajweed>ِّ<tajweed class=ikhafa>ن س</tajweed>ِجّ<tajweed class=madda_permissible>ِي</tajweed>لٍ
-فَجَعَلَهُمْ كَعَصْ<tajweed class=idgham_ghunnah>فٍ م</tajweed>َّأْك<tajweed class=madda_permissible>ُو</tajweed>لِۭ
+أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْ<tajweed class=madda_normal>حَٰ</tajweed>بِ <tajweed class=ham_wasl>ٱ</tajweed>لْفِ<tajweed class=madda_permissible>ي</tajweed>لِ
+أَلَمْ يَ<tajweed class=qalaqah>جْ</tajweed>عَلْ كَيْدَهُمْ فِ<tajweed class=madda_normal>ى</tajweed> تَضْلِ<tajweed class=madda_permissible>ي</tajweed>لٍ
+وَأَرْسَلَ عَلَيْهِمْ طَيْ<tajweed class=madda_normal>رًا</tajweed> أَبَ<tajweed class=madda_normal>ا</tajweed>بِ<tajweed class=madda_permissible>ي</tajweed>لَ
+تَرْمِ<tajweed class=madda_normal>ي</tajweed>هِ<tajweed class=ikhafa_shafawi>م</tajweed> بِحِجَ<tajweed class=madda_normal>ا</tajweed>رَ<tajweed class=idgham_wo_ghunnah>ةٍ مِّ</tajweed><tajweed class=ikhafa>ن</tajweed> سِجِّ<tajweed class=madda_permissible>ي</tajweed>لٍ
+فَجَعَلَهُمْ كَعَصْ<tajweed class=idgham_wo_ghunnah>فٍ مَّ</tajweed>أْكُ<tajweed class=madda_permissible>و</tajweed>لٍۭ

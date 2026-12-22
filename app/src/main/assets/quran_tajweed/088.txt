@@ -1,26 +1,26 @@
-هَلْ أَتَ<tajweed class=madda_normal>ـٰ</tajweed>كَ حَدِيثُ <tajweed class=ham_wasl>ٱ</tajweed>لْغَ<tajweed class=madda_normal>ـٰ</tajweed>شِيَةِ
-وُجُو<tajweed class=idgham_ghunnah>هٌ ي</tajweed>َوْمَئِذٍ خَ<tajweed class=madda_normal>ـٰ</tajweed>شِعَةٌ
-عَامِلَ<tajweed class=idgham_ghunnah>ةٌ ن</tajweed>َّاصِبَةٌ
-تَصْلَىٰ نَارًا حَامِيَةً
-تُسْقَىٰ مِنْ عَيْنٍ ءَانِيَةٍ
-لَّيْسَ لَهُمْ طَعَامٌ إِلَّا مِ<tajweed class=ikhafa>ن ض</tajweed>َر<tajweed class=madda_permissible>ِي</tajweed>عٍ
-لَّا يُسْمِنُ وَلَا يُغْنِى مِ<tajweed class=ikhafa>ن ج</tajweed><tajweed class=madda_permissible>ُو</tajweed>عٍ
-وُجُو<tajweed class=idgham_ghunnah>هٌ ي</tajweed>َوْمَئِ<tajweed class=idgham_ghunnah>ذٍ ن</tajweed>َّاعِمَةٌ
-لِّسَعْيِهَا رَاضِيَةٌ
-فِى جَ<tajweed class=ghunnah>نّ</tajweed>َةٍ عَالِيَةٍ
-لَّا تَسْمَعُ فِيهَا لَ<tajweed class=madda_normal>ـٰ</tajweed>غِيَةً
-فِيهَا عَيْ<tajweed class=ikhafa>نٌ ج</tajweed>َارِيَةٌ
-فِيهَا سُرُ<tajweed class=idgham_ghunnah>رٌ م</tajweed>َّرْفُوعَةٌ
-وَأَكْوَا<tajweed class=idgham_ghunnah>بٌ م</tajweed>َّوْضُوعَةٌ
-وَنَمَارِقُ مَصْفُوفَةٌ
-وَزَرَابِىُّ مَ<tajweed class=qalaqah>بْ</tajweed>ثُوثَةٌ
-أَفَلَا يَ<tajweed class=ikhafa>نظ</tajweed>ُرُونَ إِلَى <tajweed class=ham_wasl>ٱ</tajweed>لْإِبِلِ كَيْفَ خُلِقَتْ
-وَإِلَى <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>سَّم<tajweed class=madda_obligatory>َا</tajweed>ٓءِ كَيْفَ رُفِعَتْ
-وَإِلَى <tajweed class=ham_wasl>ٱ</tajweed>لْجِبَالِ كَيْفَ نُصِبَتْ
-وَإِلَى <tajweed class=ham_wasl>ٱ</tajweed>لْأَرْضِ كَيْفَ سُطِحَتْ
-فَذَكِّرْ إِ<tajweed class=ghunnah>نّ</tajweed>َم<tajweed class=madda_obligatory>َآ</tajweed> أَ<tajweed class=ikhafa>نت</tajweed>َ مُذَكِّرٌ
-لَّسْتَ عَلَيْه<tajweed class=ikhafa_shafawi>ِم ب</tajweed>ِمُصَيْطِرٍ
-إِلَّا مَ<tajweed class=ikhafa>ن ت</tajweed>َوَلَّىٰ وَكَفَرَ
-فَيُعَذِّبُهُ <tajweed class=ham_wasl>ٱ</tajweed>للَّهُ <tajweed class=ham_wasl>ٱ</tajweed>لْعَذَابَ <tajweed class=ham_wasl>ٱ</tajweed>لْأَكْبَرَ
-إِ<tajweed class=ghunnah>نّ</tajweed>َ إِلَيْن<tajweed class=madda_obligatory>َآ</tajweed> إِيَابَهُمْ
-ثُ<tajweed class=ghunnah>مّ</tajweed>َ إِ<tajweed class=ghunnah>نّ</tajweed>َ عَلَيْنَا حِسَابَهُم
+هَلْ أَتَ<tajweed class=madda_normal>ىٰ</tajweed>كَ حَدِ<tajweed class=madda_normal>ي</tajweed>ثُ <tajweed class=ham_wasl>ٱ</tajweed>لْ<tajweed class=madda_normal>غَٰ</tajweed>شِيَةِ
+وُجُ<tajweed class=madda_normal>و</tajweed><tajweed class=idgham_wo_ghunnah>هٌ يَ</tajweed>وْمَئِذٍ <tajweed class=madda_normal>خَٰ</tajweed>شِعَةٌ
+عَ<tajweed class=madda_normal>ا</tajweed>مِلَ<tajweed class=idgham_mutajanisayn>ةٌ نَّ</tajweed><tajweed class=madda_normal>ا</tajweed>صِبَةٌ
+تَصْلَ<tajweed class=madda_normal>ىٰ</tajweed> نَ<tajweed class=madda_normal>ارًا</tajweed> حَ<tajweed class=madda_normal>ا</tajweed>مِيَةً
+تُسْقَ<tajweed class=madda_normal>ىٰ</tajweed> مِنْ عَيْنٍ ءَ<tajweed class=madda_normal>ا</tajweed>نِيَةٍ
+لَّيْسَ لَهُمْ طَعَ<tajweed class=madda_normal>ا</tajweed>مٌ إِلَّ<tajweed class=madda_normal>ا</tajweed> مِ<tajweed class=ikhafa>ن</tajweed> ضَرِ<tajweed class=madda_permissible>ي</tajweed>عٍ
+لَّ<tajweed class=madda_normal>ا</tajweed> يُسْمِنُ وَلَ<tajweed class=madda_normal>ا</tajweed> يُغْنِ<tajweed class=madda_normal>ى</tajweed> مِ<tajweed class=ikhafa>ن</tajweed> جُ<tajweed class=madda_permissible>و</tajweed>عٍ
+وُجُ<tajweed class=madda_normal>و</tajweed><tajweed class=idgham_wo_ghunnah>هٌ يَ</tajweed>وْمَئِ<tajweed class=idgham_mutajanisayn>ذٍ نَّ</tajweed><tajweed class=madda_normal>ا</tajweed>عِمَةٌ
+لِّسَعْيِهَ<tajweed class=madda_normal>ا</tajweed> رَ<tajweed class=madda_normal>ا</tajweed>ضِيَةٌ
+فِ<tajweed class=madda_normal>ى</tajweed> جَ<tajweed class=ghunnah>نَّ</tajweed>ةٍ عَ<tajweed class=madda_normal>ا</tajweed>لِيَةٍ
+لَّ<tajweed class=madda_normal>ا</tajweed> تَسْمَعُ فِ<tajweed class=madda_normal>ي</tajweed>هَ<tajweed class=madda_normal>ا</tajweed> <tajweed class=madda_normal>لَٰ</tajweed>غِيَةً
+فِ<tajweed class=madda_normal>ي</tajweed>هَ<tajweed class=madda_normal>ا</tajweed> عَيْ<tajweed class=ikhafa>نٌ</tajweed> جَ<tajweed class=madda_normal>ا</tajweed>رِيَةٌ
+فِ<tajweed class=madda_normal>ي</tajweed>هَ<tajweed class=madda_normal>ا</tajweed> سُرُ<tajweed class=idgham_wo_ghunnah>رٌ مَّ</tajweed>رْفُ<tajweed class=madda_normal>و</tajweed>عَةٌ
+وَأَكْوَ<tajweed class=madda_normal>ا</tajweed><tajweed class=idgham_wo_ghunnah>بٌ مَّ</tajweed>وْضُ<tajweed class=madda_normal>و</tajweed>عَةٌ
+وَنَمَ<tajweed class=madda_normal>ا</tajweed>رِقُ مَصْفُ<tajweed class=madda_normal>و</tajweed>فَةٌ
+وَزَرَ<tajweed class=madda_normal>ا</tajweed>بِىُّ مَ<tajweed class=qalaqah>بْ</tajweed>ثُ<tajweed class=madda_normal>و</tajweed>ثَةٌ
+أَفَلَ<tajweed class=madda_normal>ا</tajweed> يَ<tajweed class=ikhafa>ن</tajweed>ظُرُ<tajweed class=madda_normal>و</tajweed>نَ إِلَ<tajweed class=madda_normal>ى</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْإِبِلِ كَيْفَ خُلِقَتْ
+وَإِلَ<tajweed class=madda_normal>ى</tajweed> <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=laam_shamsiyah>ل</tajweed>سَّمَ<tajweed class=madda_obligatory>آ</tajweed>ءِ كَيْفَ رُفِعَتْ
+وَإِلَ<tajweed class=madda_normal>ى</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْجِبَ<tajweed class=madda_normal>ا</tajweed>لِ كَيْفَ نُصِبَتْ
+وَإِلَ<tajweed class=madda_normal>ى</tajweed> <tajweed class=ham_wasl>ٱ</tajweed>لْأَرْضِ كَيْفَ سُطِحَتْ
+فَذَكِّرْ إِ<tajweed class=ghunnah>نَّ</tajweed>مَ<tajweed class=madda_permissible>آ</tajweed> أَ<tajweed class=ikhafa>ن</tajweed>تَ مُذَكِّرٌ
+لَّسْتَ عَلَيْهِ<tajweed class=ikhafa_shafawi>م</tajweed> بِمُصَيْطِرٍ
+إِلَّ<tajweed class=madda_normal>ا</tajweed> مَ<tajweed class=ikhafa>ن</tajweed> تَوَلَّ<tajweed class=madda_normal>ىٰ</tajweed> وَكَفَرَ
+فَيُعَذِّبُهُ <tajweed class=ham_wasl>ٱ</tajweed><tajweed class=idgham_mutajanisayn>للَّ</tajweed>هُ <tajweed class=ham_wasl>ٱ</tajweed>لْعَذَ<tajweed class=madda_normal>ا</tajweed>بَ <tajweed class=ham_wasl>ٱ</tajweed>لْأَكْبَرَ
+إِ<tajweed class=ghunnah>نَّ</tajweed> إِلَيْنَ<tajweed class=madda_permissible>آ</tajweed> إِيَ<tajweed class=madda_normal>ا</tajweed>بَهُمْ
+ثُ<tajweed class=ghunnah>مَّ</tajweed> إِ<tajweed class=ghunnah>نَّ</tajweed> عَلَيْنَ<tajweed class=madda_normal>ا</tajweed> حِسَ<tajweed class=madda_normal>ا</tajweed>بَهُم

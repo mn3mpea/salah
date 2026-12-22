@@ -153,6 +153,12 @@ public class MainActivity extends Activity {
                 chooseTheme();
             }
         });
+        findViewById(R.id.rowAbout).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
         rowUpdate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
