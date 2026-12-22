@@ -135,10 +135,13 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 20
             sleep 6
             adb exec-out screencap -p > surah20_mixed_dark.png
-            adb shell am force-stop com.mn3mpea.salah
+            adb root || true
+            sleep 3
             adb shell am start -n com.mn3mpea.salah/.AboutActivity
             sleep 5
             adb exec-out screencap -p > about_sources.png
+            adb unroot || true
+            sleep 3
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.AdhkarActivity
             sleep 5
