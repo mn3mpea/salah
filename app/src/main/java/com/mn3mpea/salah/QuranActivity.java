@@ -19,6 +19,8 @@ import java.util.List;
 public class QuranActivity extends Activity {
 
     private List<Quran.Surah> surahs;
+    private LinearLayout storageCard;
+    private TextView tvStorage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +58,55 @@ public class QuranActivity extends Activity {
         } else {
             resume.setVisibility(View.GONE);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        renderStorage();
+    }
+
+    /** كارت المساحة: كام سورة متنزلة وكام ميجا، وفيه مسح. */
+    private void renderStorage() {
+        if (storageCard == null) {
+            storageCard = findViewById(R.id.storageCard);
+            tvStorage = findViewById(R.id.tvStorage);
+            if (storageCard != null) {
+                storageCard.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        clearDialog();
+                    }
+                });
+            }
+        }
+        if (storageCard == null) return;
+        int n = Audio.storedCount(this);
+        if (n == 0) {
+            storageCard.setVisibility(View.GONE);
+            return;
+        }
+        storageCard.setVisibility(View.VISIBLE);
+        tvStorage.setText("نزّلت " + Quran.arabicNum(n) + " سورة للسماع بدون نت — "
+                + Audio.sizeLabel(Audio.storedBytes(this)) + "  ▾");
+    }
+
+    private void clearDialog() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("التلاوة المتنزلة")
+                .setMessage("نزّلت " + Quran.arabicNum(Audio.storedCount(this)) + " سورة، حجمها "
+                        + Audio.sizeLabel(Audio.storedBytes(this))
+                        + ". تحب تمسحها؟ السور هتفضل متاحة بالبث من النت زي الأول.")
+                .setPositiveButton("امسح اللي نزّلته", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        Audio.clearAll(QuranActivity.this);
+                        renderStorage();
+                        android.widget.Toast.makeText(QuranActivity.this, "اتمسحت", android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("سيبها", null)
+                .show();
     }
 
     private void openSurah(int number, int ayah) {

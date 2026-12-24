@@ -119,10 +119,19 @@ jobs:
             adb exec-out screencap -p > launcher_icon.png
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 3
+            echo "== seed a downloaded surah so the storage card shows"
+            adb shell run-as com.mn3mpea.salah mkdir -p files/surahs || true
+            adb shell "run-as com.mn3mpea.salah sh -c 'head -c 5000000 /dev/zero > files/surahs/alafasy_036.mp3'" || true
+            adb shell "run-as com.mn3mpea.salah ls -l files/surahs" || true
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QuranActivity
             sleep 5
             adb exec-out screencap -p > quran_list_dark.png
+            adb shell input tap 540 560
+            sleep 2
+            adb exec-out screencap -p > quran_storage.png
+            adb shell input keyevent 4 || true
+            sleep 1
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 2
             sleep 6
@@ -307,6 +316,7 @@ jobs:
             launcher_icon.png
             ayah_menu.png
             prayer_notification.png
+            quran_storage.png
             qibla.png
             tasbeeh.png
             prayer_log.png

@@ -285,14 +285,67 @@ public class SurahActivity extends Activity {
         });
     }
 
+    /** تنزيل السورة للسماع بدون نت: بيوريك الحجم الأول، وقارئ واحد بس. */
     private void downloadSurah() {
         if (reciter == null) return;
+        if (!Audio.offlineReciter(reciter)) {
+            Toast.makeText(this, "التنزيل بدون نت متاح للعفاسي بس — باقي القراء بيبثوا من النت",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         if (!Audio.has(reciter, surah.number)) {
             Toast.makeText(this, "القارئ ده مش مسجّل السورة دي", Toast.LENGTH_LONG).show();
             return;
         }
-        Audio.download(this, reciter, surah.number, "سورة " + surah.name + " — " + reciter.name);
-        Toast.makeText(this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
+        if (Audio.localFile(this, reciter, surah.number).exists()) {
+            Toast.makeText(this, "سورة " + surah.name + " متنزلة عندك بالفعل", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Toast.makeText(this, "بنجيب الحجم…", Toast.LENGTH_SHORT).show();
+        final Audio.Reciter r = reciter;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final long size = Audio.remoteSize(r, surah.number);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        askDownload(r, size);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void askDownload(final Audio.Reciter r, final long size) {
+        String msg = size > 0
+                ? "الحجم: " + Audio.sizeLabel(size) + "\nهتتحفظ جوّه التطبيق وتشتغل من غير نت خالص."
+                : "هتتحفظ جوّه التطبيق وتشتغل من غير نت خالص. الحجم مش معروف دلوقتي.";
+        new AlertDialog.Builder(this)
+                .setTitle("سورة " + surah.name + " بدون نت")
+                .setMessage(msg)
+                .setPositiveButton("نزّل", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        Toast.makeText(SurahActivity.this, "بيتنزّل…", Toast.LENGTH_SHORT).show();
+                        Audio.download(SurahActivity.this, r, surah.number, new Audio.Cb() {
+                            @Override
+                            public void onDone(final boolean ok) {
+                                runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        Toast.makeText(SurahActivity.this,
+                                                ok ? "خلصت: سورة " + surah.name + " بقت بدون نت"
+                                                        : "التنزيل مكملش، جرب تاني",
+                                                Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                            }
+                        });
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
     }
 
     /** لما تدوس على آية: تسمعها، تقرا تفسيرها، أو تحط علامة. */
