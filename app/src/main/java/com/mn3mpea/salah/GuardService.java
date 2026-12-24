@@ -114,11 +114,10 @@ public class GuardService extends Service {
             double h = t[PRAYERS[k]];
             if (Double.isNaN(h)) continue;
             if (nowH >= h && nowH < h + 2.0 / 60.0) {
-                String key = "fired_" + k + "_" + today;
-                if (p.getBoolean(key, false)) continue;
-                p.edit().putBoolean(key, true).apply();
+                if (!Fired.mark(this, k)) continue;
                 Notify.post(this, "حان وقت صلاة " + NAMES[k],
                         "يا أحمد، قوم صلّي — " + MainActivity.formatTime(h), 1);
+                Adhan.speak(this, NAMES[k]);
             }
         }
     }

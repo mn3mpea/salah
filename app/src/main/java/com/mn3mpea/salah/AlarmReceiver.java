@@ -15,8 +15,15 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
         String name = intent.getStringExtra(PrayerAlarm.EXTRA_NAME);
         String time = intent.getStringExtra(PrayerAlarm.EXTRA_TIME);
+        int idx = intent.getIntExtra(PrayerAlarm.EXTRA_INDEX, -1);
         if (name == null) name = "الصلاة";
+        if (idx >= 0 && !Fired.mark(context, idx)) {
+            PrayerAlarm.reschedule(context);
+            return;
+        }
         Notify.post(context, "حان وقت صلاة " + name, "يا أحمد، قوم صلّي" + (time == null ? "" : " — " + time), 1);
+        Adhan.speak(context, name);
+        GuardService.start(context);
         PrayerAlarm.reschedule(context);
     }
 }

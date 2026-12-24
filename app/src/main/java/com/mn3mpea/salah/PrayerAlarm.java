@@ -17,6 +17,7 @@ public final class PrayerAlarm {
     public static final String ACTION_TEST = "com.mn3mpea.salah.TEST";
     public static final String EXTRA_NAME = "name";
     public static final String EXTRA_TIME = "time";
+    public static final String EXTRA_INDEX = "idx";
 
     private static final int SLOTS = 6;
     private static final int BASE = 100;
@@ -90,6 +91,7 @@ public final class PrayerAlarm {
                 i.setAction(ACTION_PRAYER);
                 i.putExtra(EXTRA_NAME, names[k]);
                 i.putExtra(EXTRA_TIME, MainActivity.formatTime(h));
+                i.putExtra(EXTRA_INDEX, k);
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                 if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
                 PendingIntent pi = PendingIntent.getBroadcast(c, BASE + slot, i, flags);

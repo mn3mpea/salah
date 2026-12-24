@@ -23,8 +23,11 @@
         <service
             android:name=".GuardService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            />
 
+        <activity android:name=".QiblaActivity" android:exported="false" />
+        <activity android:name=".TasbeehActivity" android:exported="false" />
+        <activity android:name=".PrayerLogActivity" android:exported="false" />
         <activity android:name=".AboutActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
