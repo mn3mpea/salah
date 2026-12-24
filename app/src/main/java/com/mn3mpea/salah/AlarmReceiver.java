@@ -21,7 +21,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             PrayerAlarm.reschedule(context);
             return;
         }
-        String body = "يا أحمد، قوم صلّي" + (time == null ? "" : " — " + time);
+        String body = "يا " + Name.get(context) + "، قوم صلّي" + (time == null ? "" : " - " + time);
         if (idx >= 0) {
             try {
                 if (Khatma.active(context)) {

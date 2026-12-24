@@ -94,7 +94,7 @@ public class GuardService extends Service {
 
     /** نص الإشعار: النداء + نصيب الصلاة دي من ورد الختمة. */
     static String reminder(Context c, int k, double h) {
-        String body = "يا أحمد، قوم صلّي";
+        String body = "يا " + Name.get(c) + "، قوم صلّي";
         if (!Double.isNaN(h)) body += " — " + MainActivity.formatTime(h);
         try {
             if (Khatma.active(c)) {

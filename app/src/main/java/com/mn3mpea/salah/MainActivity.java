@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,6 +26,7 @@ public class MainActivity extends Activity {
 
     private static final String PREFS = "salah";
     private static boolean dedicationShown = false;
+    private static boolean greeted = false;
     private static final String[] PRAYER_NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
     private static final int[] PRAYERS = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
@@ -36,6 +38,7 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
+    private TextView tvGreeting, rowName;
     private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
     private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone, tvTasbeehCard, rowNotif;
     private LinearLayout updateCard;
@@ -79,6 +82,8 @@ public class MainActivity extends Activity {
         rowStatus = findViewById(R.id.rowStatus);
         rowNotif = findViewById(R.id.rowNotif);
         rowTheme = findViewById(R.id.rowTheme);
+        tvGreeting = findViewById(R.id.tvGreeting);
+        rowName = findViewById(R.id.rowName);
         rowUpdate = findViewById(R.id.rowUpdate);
         updateCard = findViewById(R.id.updateCard);
         tvUpdateTitle = findViewById(R.id.tvUpdateTitle);
@@ -108,6 +113,12 @@ public class MainActivity extends Activity {
                             .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
                 } catch (Exception ignored) {
                 }
+            }
+        });
+        rowName.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                chooseName();
             }
         });
         rowStatus.setOnClickListener(new View.OnClickListener() {
@@ -233,12 +244,40 @@ public class MainActivity extends Activity {
             }
         }, 1500);
 
+        if (!greeted) {
+            greeted = true;
+            Greeting.speak(this, Name.get(this));
+        }
+
         if (!dedicationShown) {
             dedicationShown = true;
             startActivity(new Intent(this, DedicationActivity.class));
         } else if (!prefs.getBoolean("onboarded", false)) {
             startActivity(new Intent(this, WelcomeActivity.class));
         }
+    }
+
+    /** تغيير الاسم اللي التطبيق بينادي بيه. */
+    private void chooseName() {
+        final EditText input = new EditText(this);
+        input.setText(Name.get(this));
+        input.setSelection(input.getText().length());
+        input.setSingleLine(true);
+        new AlertDialog.Builder(this)
+                .setTitle("اسمك إيه؟")
+                .setMessage("التطبيق بينادي عليك بالاسم ده في التحية وفي تنبيه الصلاة.")
+                .setView(input)
+                .setPositiveButton("احفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        Name.set(MainActivity.this, input.getText().toString());
+                        if (tvGreeting != null) tvGreeting.setText("أهلاً يا " + Name.get(MainActivity.this));
+                        if (rowName != null) rowName.setText("الاسم: " + Name.get(MainActivity.this) + "  ▾");
+                        Toast.makeText(MainActivity.this, "أهلاً يا " + Name.get(MainActivity.this), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
     }
 
     /** ورد الختمة النهاردة — ظاهر أول ما يفتح التطبيق. */
@@ -365,6 +404,8 @@ public class MainActivity extends Activity {
         rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
+        if (tvGreeting != null) tvGreeting.setText("أهلاً يا " + Name.get(this));
+        if (rowName != null) rowName.setText("الاسم: " + Name.get(this) + "  ▾");
         rowStatus.setText(statusLine());
         if (rowNotif != null) {
             boolean ok = Notify.allowed(this);

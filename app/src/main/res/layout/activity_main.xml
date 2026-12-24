@@ -269,6 +269,16 @@
             android:textSize="15sp" />
 
         <TextView
+            android:id="@+id/rowName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:padding="14dp"
+            android:textColor="?attr/appFg"
+            android:textSize="15sp" />
+
+        <TextView
             android:id="@+id/rowUpdate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

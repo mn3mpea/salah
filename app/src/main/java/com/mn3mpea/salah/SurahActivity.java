@@ -295,6 +295,44 @@ public class SurahActivity extends Activity {
         Toast.makeText(this, "بيتنزّل… هتلاقيه في الإشعارات", Toast.LENGTH_LONG).show();
     }
 
+    /** لما تدوس على آية: تسمعها، تقرا تفسيرها، أو تحط علامة. */
+    private void showAyahMenu(final int ayahNo, final TextView view) {
+        final String[] items = {"استمع من هنا (آية آية)", "التفسير", "حط علامة هنا"};
+        new AlertDialog.Builder(this)
+                .setTitle("الآية " + Quran.arabicNum(ayahNo))
+                .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        if (which == 0) playFrom(ayahNo);
+                        else if (which == 1) showTafsir(ayahNo, view);
+                        else mark(ayahNo, view);
+                    }
+                })
+                .show();
+    }
+
+    /** تلاوة آية آية مع تعليم الآية اللي بتتقرا. */
+    private void playFrom(final int startAyah) {
+        if (reciter == null) return;
+        if (!Audio.hasAyahAudio(reciter)) {
+            Toast.makeText(this, "القارئ ده مش متاح آية آية - اختار العفاسي أو المنشاوي أو عبد الباسط أو الحصري",
+                    Toast.LENGTH_LONG).show();
+            chooseReciter();
+            return;
+        }
+        Player.stop();
+        AyahPlayer.start(reciter, surah.number, startAyah, surah.ayat, new AyahPlayer.Cb() {
+            @Override
+            public void onAyah(int ayah, boolean playing) {
+                highlight(playing ? ayah : 0);
+                if (playing && ayah < ayahViews.length && ayahViews[ayah] != null) {
+                    scrollTo(ayahViews[ayah]);
+                }
+                btnListen.setText(playing ? "وقف التلاوة" : "استمع");
+            }
+        });
+    }
+
     private void showTafsir(final int ayahNo, final TextView view) {
         android.widget.ScrollView sc = new android.widget.ScrollView(this);
         LinearLayout box = new LinearLayout(this);

@@ -15,7 +15,7 @@ public final class Adhan {
     }
 
     public static void speak(final Context c, final String prayer) {
-        final String line = "يا أحمد، قوم صلّي. حان وقت صلاة " + prayer;
+        final String line = "يا " + Name.get(c) + "، قوم صلّي. حان وقت صلاة " + prayer;
         try {
             if (tts == null) {
                 tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() {

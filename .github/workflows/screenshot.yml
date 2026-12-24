@@ -132,6 +132,14 @@ jobs:
             sleep 5
             adb exec-out screencap -p > surah_plain_dark.png
             adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 2
+            sleep 6
+            adb shell input tap 540 700
+            sleep 2
+            adb exec-out screencap -p > ayah_menu.png
+            adb shell input keyevent 4
+            sleep 2
+            adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 20
             sleep 6
             adb exec-out screencap -p > surah20_mixed_dark.png
