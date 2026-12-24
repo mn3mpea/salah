@@ -24,6 +24,10 @@ public class KhatmaActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_khatma);
 
+        if (getIntent().getBooleanExtra("demo", false) && !Khatma.active(this)) {
+            Khatma.start(this, 30);
+            Khatma.markDay(this, 5);
+        }
         tvState = findViewById(R.id.tvKhState);
         tvPortion = findViewById(R.id.tvKhPortion);
         tvProgress = findViewById(R.id.tvKhProgress);

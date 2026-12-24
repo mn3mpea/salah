@@ -128,8 +128,7 @@ public class QiblaActivity extends Activity implements SensorEventListener {
             degrees.setText("إنت في اتجاه القبلة ✓");
             arrow.setTextColor(0xFF3DDC84);
         } else {
-            degrees.setText("لف " + Quran.arabicNum((int) Math.round(diff)) + "° "
-                    + (rot > 0 ? "يمين" : "شمال"));
+            degrees.setText("لف التليفون لحد ما السهم يبقى لفوق");
             arrow.setTextColor(Ui.col(this, R.attr.appFg));
         }
     }

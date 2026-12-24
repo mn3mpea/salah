@@ -111,7 +111,13 @@ public class TasbeehActivity extends Activity {
     }
 
     private void render() {
-        count.setText(Quran.arabicNum(n));
+        if (n == 0) {
+            count.setTextSize(34);
+            count.setText("دوس في أي مكان تسبّح");
+        } else {
+            count.setTextSize(96);
+            count.setText(Quran.arabicNum(n));
+        }
         int left = goal - (n % goal);
         target.setText("الهدف " + Quran.arabicNum(goal) + " — فاضل " + Quran.arabicNum(left));
     }

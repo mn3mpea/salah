@@ -178,7 +178,7 @@ jobs:
             sleep 5
             adb exec-out screencap -p > reciter_dark.png
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.KhatmaActivity
+            adb shell am start -n com.mn3mpea.salah/.KhatmaActivity --ez demo true
             sleep 4
             adb exec-out screencap -p > khatma_dark.png
 
