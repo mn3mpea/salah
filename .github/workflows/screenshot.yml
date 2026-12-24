@@ -255,6 +255,21 @@ jobs:
             sleep 12
             adb shell ping -c 1 -W 3 8.8.8.8 && echo "online again" || echo "still offline"
 
+            echo "== PRAYER NOTIFICATION: fire the real alarm receiver and capture the shade"
+            adb shell pm grant com.mn3mpea.salah android.permission.POST_NOTIFICATIONS || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 6
+            adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "2:41 PM" --ei idx -1
+            sleep 5
+            adb shell cmd statusbar expand-notifications || true
+            sleep 3
+            adb exec-out screencap -p > prayer_notification.png
+            echo "NOTIFICATION DUMP:"
+            adb shell dumpsys notification --noredact | grep -A8 "com.mn3mpea.salah" | head -50 || true
+            adb shell input keyevent 4 || true
+            sleep 2
+
             echo "== ALARM CHECK: set the clock to 14:40 and watch the Asr alarm fire at 14:41"
             adb root || true
             sleep 3
@@ -291,6 +306,7 @@ jobs:
           path: |
             launcher_icon.png
             ayah_menu.png
+            prayer_notification.png
             qibla.png
             tasbeeh.png
             prayer_log.png
