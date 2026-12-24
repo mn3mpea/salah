@@ -135,6 +135,24 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 20
             sleep 6
             adb exec-out screencap -p > surah20_mixed_dark.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QiblaActivity
+            sleep 5
+            adb exec-out screencap -p > qibla.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.TasbeehActivity
+            sleep 4
+            adb shell input tap 540 900
+            adb shell input tap 540 900
+            adb shell input tap 540 900
+            sleep 2
+            adb exec-out screencap -p > tasbeeh.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.PrayerLogActivity
+            sleep 4
+            adb shell input tap 540 700
+            sleep 2
+            adb exec-out screencap -p > prayer_log.png
             adb root || true
             sleep 3
             adb shell am start -n com.mn3mpea.salah/.AboutActivity
@@ -241,6 +259,10 @@ jobs:
             echo "ALARM NOW: $(adb shell date)"
             sleep 75
             echo "ALARM AFTER WAIT: $(adb shell date)"
+            echo "TTS PROOF:"
+            adb shell settings get secure tts_default_synth || true
+            adb shell logcat -d | grep -i -E "TextToSpeech|TtsService|speak" | tail -30 || true
+            adb shell dumpsys audio | grep -i -B2 -A4 "AudioPlaybackConfiguration" | tail -20 || true
             echo "ALARM NOTIFICATIONS:"
             adb shell dumpsys notification --noredact | grep -i -A4 "com.mn3mpea.salah" | head -40
             adb shell cmd statusbar expand-notifications || true
@@ -256,6 +278,9 @@ jobs:
           name: screenshots
           path: |
             launcher_icon.png
+            qibla.png
+            tasbeeh.png
+            prayer_log.png
             surah20_mixed_dark.png
             about_sources.png
             tafsir_offline.png
