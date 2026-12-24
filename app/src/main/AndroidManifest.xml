@@ -45,6 +45,9 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".WirdActivity"
+            android:exported="false" />
+        <activity
             android:name=".KhatmaActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
