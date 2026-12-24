@@ -135,6 +135,8 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 20
             sleep 6
             adb exec-out screencap -p > surah20_mixed_dark.png
+            adb root || true
+            sleep 3
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QiblaActivity
             sleep 5
@@ -153,6 +155,8 @@ jobs:
             adb shell input tap 540 700
             sleep 2
             adb exec-out screencap -p > prayer_log.png
+            adb unroot || true
+            sleep 3
             adb root || true
             sleep 3
             adb shell am start -n com.mn3mpea.salah/.AboutActivity
