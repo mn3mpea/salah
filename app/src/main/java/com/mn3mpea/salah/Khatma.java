@@ -47,7 +47,8 @@ public final class Khatma {
 
     public static int dayIndex(Context c) {
         long start = p(c).getLong("kh_start", System.currentTimeMillis());
-        return (int) (dayNumber(System.currentTimeMillis()) - dayNumber(start)) + 1;
+        int d = (int) (dayNumber(System.currentTimeMillis()) - dayNumber(start)) + 1;
+        return Math.max(1, d);
     }
 
     public static int done(Context c) {

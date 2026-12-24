@@ -108,7 +108,11 @@ public final class Quran {
     public static String arabicNum(int n) {
         String d = String.valueOf(n);
         StringBuilder b = new StringBuilder(d.length());
-        for (int i = 0; i < d.length(); i++) b.append(AR[d.charAt(i) - '0']);
+        for (int i = 0; i < d.length(); i++) {
+            char ch = d.charAt(i);
+            if (ch >= '0' && ch <= '9') b.append(AR[ch - '0']);
+            else b.append(ch);
+        }
         return b.toString();
     }
 }

@@ -271,7 +271,7 @@ public class MainActivity extends Activity {
             return;
         }
         int days = Khatma.days(this);
-        int day = Math.min(Khatma.dayIndex(this), days);
+        int day = Math.max(1, Math.min(Khatma.dayIndex(this), days));
         int done = Khatma.done(this);
         int portion = Khatma.todayPortion(this);
         boolean marked = Khatma.markedToday(this);
