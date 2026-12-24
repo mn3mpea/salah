@@ -290,6 +290,7 @@ jobs:
           name: screenshots
           path: |
             launcher_icon.png
+            ayah_menu.png
             qibla.png
             tasbeeh.png
             prayer_log.png
