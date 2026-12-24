@@ -95,7 +95,13 @@ public final class PrayerAlarm {
                 PendingIntent pi = PendingIntent.getBroadcast(c, BASE + slot, i, flags);
 
                 if (exact) {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                    // منبه حقيقي زي منبه الساعة: بيصحّي الجهاز وبيظهر في شريط الحالة،
+                    // وده أقوى نوع مسموح على أجهزة زي شاومي.
+                    try {
+                        am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, pi), pi);
+                    } catch (Throwable ignored) {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                    }
                 } else {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
                 }
