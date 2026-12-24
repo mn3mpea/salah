@@ -119,6 +119,18 @@
             android:textSize="15sp" />
 
 
+        <TextView
+            android:id="@+id/tvTasbeehCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:padding="16dp"
+            android:textColor="?attr/appFg"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
         <LinearLayout
             android:id="@+id/updateCard"
             android:layout_width="match_parent"

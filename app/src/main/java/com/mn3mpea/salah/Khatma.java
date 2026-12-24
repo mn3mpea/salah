@@ -84,6 +84,14 @@ public final class Khatma {
         p(c).edit().putInt("kh_done", next).putString("kh_last", todayKey()).apply();
     }
 
+    /** يعلّم يوم معيّن إنه خلص (بيملا صفحاته). */
+    public static void markDay(Context c, int day) {
+        int target = targetByDay(c, day);
+        p(c).edit().putInt("kh_done", target)
+                .putString("kh_last", day == dayIndex(c) ? todayKey() : p(c).getString("kh_last", ""))
+                .apply();
+    }
+
     public static int left(Context c) {
         return Math.max(0, TOTAL_PAGES - done(c));
     }

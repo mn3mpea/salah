@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private String placeLabel = Cities.NAMES[0];
 
     private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
-    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
+    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone, tvTasbeehCard;
     private LinearLayout updateCard;
     private TextView tvUpdateTitle, tvUpdateNotes;
     private LinearLayout timesContainer;
@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
         tvWirdBody = findViewById(R.id.tvWirdBody);
         tvWirdProgress = findViewById(R.id.tvWirdProgress);
         btnWirdDone = findViewById(R.id.btnWirdDone);
+        tvTasbeehCard = findViewById(R.id.tvTasbeehCard);
         tvNextName = findViewById(R.id.tvNextName);
         tvNextTime = findViewById(R.id.tvNextTime);
         tvCountdown = findViewById(R.id.tvCountdown);
@@ -153,6 +154,26 @@ public class MainActivity extends Activity {
                 chooseTheme();
             }
         });
+        tvTasbeehCard.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0) + 1;
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", n).apply();
+                try {
+                    android.os.Vibrator vb = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                    if (vb != null) vb.vibrate(18);
+                } catch (Throwable ignored) {
+                }
+                renderWird();
+            }
+        });
+        tvTasbeehCard.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                startActivity(new Intent(MainActivity.this, TasbeehActivity.class));
+                return true;
+            }
+        });
         findViewById(R.id.btnQibla).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -234,6 +255,10 @@ public class MainActivity extends Activity {
             int to = Math.min(Khatma.TOTAL_PAGES, done + portion);
             tvWirdBody.setText("من صفحة " + Quran.arabicNum(from) + " لصفحة " + Quran.arabicNum(to)
                     + " — " + Quran.arabicNum(portion) + " صفحة");
+        }
+        if (tvTasbeehCard != null) {
+            int tn = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0);
+            tvTasbeehCard.setText("السبحة: " + Quran.arabicNum(tn) + "  ·  دوس تسبّح (اضغط مطوّل للشاشة الكبيرة)");
         }
         tvWirdProgress.setText("خلصت " + Quran.arabicNum(done) + " من "
                 + Quran.arabicNum(Khatma.TOTAL_PAGES) + " صفحة");

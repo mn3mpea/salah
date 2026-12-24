@@ -1,9 +1,6 @@
 package com.mn3mpea.salah;
 
-import android.app.DownloadManager;
 import android.content.Context;
-import android.net.Uri;
-import android.os.Environment;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -82,25 +79,47 @@ public final class Audio {
     }
 
     public static File localFile(Context c, Reciter r, int surah) {
-        File dir = c.getExternalFilesDir(null);
-        if (dir == null) dir = c.getFilesDir();
+        // جوه التطبيق نفسه (مش على الميموري بره) عشان السورة تتخزن في البرنامج
+        File dir = new File(c.getFilesDir(), "surahs");
+        if (!dir.exists()) dir.mkdirs();
         return new File(dir, r.id + "_" + String.format(Locale.US, "%03d", surah) + ".mp3");
     }
 
-    /** ينزّل السورة ويحفظها على التليفون. */
-    public static void download(Context c, Reciter r, int surah, String title) {
-        try {
-            DownloadManager dm = (DownloadManager) c.getSystemService(Context.DOWNLOAD_SERVICE);
-            if (dm == null) return;
-            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url(r, surah)));
-            File f = localFile(c, r, surah);
-            if (f.exists()) f.delete();
-            req.setTitle(title);
-            req.setDescription(r.name);
-            req.setDestinationInExternalFilesDir(c, Environment.DIRECTORY_MUSIC, f.getName());
-            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            dm.enqueue(req);
-        } catch (Throwable ignored) {
-        }
+    /** ينزّل السورة ويحفظها جوه التطبيق. */
+    public static void download(final Context c, final Reciter r, final int surah, final String title) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                java.io.InputStream in = null;
+                java.io.OutputStream out = null;
+                try {
+                    java.net.URL u = new java.net.URL(url(r, surah));
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) u.openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(60000);
+                    in = conn.getInputStream();
+                    File f = localFile(c, r, surah);
+                    File tmp = new File(f.getAbsolutePath() + ".part");
+                    out = new java.io.FileOutputStream(tmp);
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    out.close();
+                    out = null;
+                    if (f.exists()) f.delete();
+                    tmp.renameTo(f);
+                } catch (Throwable ignored) {
+                } finally {
+                    try {
+                        if (in != null) in.close();
+                    } catch (Throwable ignored) {
+                    }
+                    try {
+                        if (out != null) out.close();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+        }).start();
     }
 }

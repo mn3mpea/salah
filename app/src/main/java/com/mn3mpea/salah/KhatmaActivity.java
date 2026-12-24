@@ -8,6 +8,7 @@ import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.GridLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,6 +16,7 @@ import android.widget.Toast;
 public class KhatmaActivity extends Activity {
 
     private TextView tvState, tvPortion, tvProgress, tvLeft, btnDone;
+    private GridLayout grid;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -116,15 +118,13 @@ public class KhatmaActivity extends Activity {
         }
         int day = Khatma.dayIndex(this);
         int days = Khatma.days(this);
+        buildGrid(days);
         tvState.setText("الختمة في " + Quran.arabicNum(days) + " يوم — إنت في اليوم " + Quran.arabicNum(Math.min(day, days)));
         int portion = Khatma.todayPortion(this);
-        int daily = (int) Math.round(Khatma.TOTAL_PAGES / (double) days);
         if (Khatma.markedToday(this)) {
-            tvPortion.setText("ورد اليوم متسجل ✓ — ورد بكرة حوالي " + Quran.arabicNum(daily) + " صفحة");
-        } else if (portion > daily) {
-            tvPortion.setText("ورد النهاردة " + Quran.arabicNum(portion) + " صفحة (فيه " + Quran.arabicNum(portion - daily) + " صفحة متأخرة)");
+            tvPortion.setText("خلصت ورد النهاردة ✓ — دوس على أي يوم في الشبكة يعلّمه");
         } else {
-            tvPortion.setText("ورد النهاردة " + Quran.arabicNum(portion) + " صفحة");
+            tvPortion.setText("ورد النهاردة " + Quran.arabicNum(portion) + " صفحة — دوس على اليوم اللي خلصته");
         }
         int done = Khatma.done(this);
         int pct = (int) Math.round(done * 100.0 / Khatma.TOTAL_PAGES);
@@ -133,6 +133,56 @@ public class KhatmaActivity extends Activity {
         int daysLeft = Math.max(0, days - day + 1);
         tvLeft.setText("الباقي " + Quran.arabicNum(left) + " صفحة في " + Quran.arabicNum(daysLeft) + " يوم");
         btnDone.setText(Khatma.markedToday(this) ? "ورد اليوم متسجل ✓" : "خلصت ورد النهاردة");
+    }
+
+    /** شبكة الأيام: كل مربع يوم، الأخضر يعني خلصت يومه. */
+    private void buildGrid(int days) {
+        if (days <= 0) {
+            if (grid != null) grid.setVisibility(View.GONE);
+            return;
+        }
+        if (grid == null) {
+            grid = new GridLayout(this);
+            grid.setColumnCount(6);
+            android.view.ViewGroup parent = (android.view.ViewGroup) tvPortion.getParent();
+            int idx = parent.indexOfChild(tvPortion);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(14);
+            parent.addView(grid, idx + 1, lp);
+        }
+        grid.setVisibility(View.VISIBLE);
+        grid.removeAllViews();
+        int donePages = Khatma.done(this);
+        int today = Math.min(Khatma.dayIndex(this), days);
+        for (int d = 1; d <= days; d++) {
+            final int dayNo = d;
+            boolean done = donePages >= Khatma.targetByDay(this, d);
+            TextView cell = new TextView(this);
+            cell.setText(Quran.arabicNum(d));
+            cell.setTextSize(13);
+            cell.setGravity(android.view.Gravity.CENTER);
+            int size = dp(42);
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams();
+            lp.width = size;
+            lp.height = size;
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(dp(10));
+            bg.setColor(done ? 0xFF1B5E20 : Ui.col(this, R.attr.appLine));
+            cell.setBackground(bg);
+            cell.setTextColor(done ? 0xFFFFFFFF : Ui.col(this, R.attr.appFg));
+            if (d == today && !done) bg.setStroke(dp(2), 0xFF3DDC84);
+            cell.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Khatma.markDay(KhatmaActivity.this, dayNo);
+                    render();
+                }
+            });
+            grid.addView(cell, lp);
+        }
     }
 
     @Override
