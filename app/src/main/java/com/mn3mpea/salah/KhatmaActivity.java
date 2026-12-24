@@ -128,7 +128,7 @@ public class KhatmaActivity extends Activity {
         if (Khatma.markedToday(this)) {
             tvPortion.setText("خلصت ورد النهاردة ✓ — دوس على أي يوم في الشبكة يعلّمه");
         } else {
-            tvPortion.setText("ورد النهاردة " + Quran.arabicNum(portion) + " صفحة — دوس على اليوم اللي خلصته");
+            tvPortion.setText("ورد النهاردة " + Quran.arabicNum(portion) + " صفحة — دوس على اليوم تقرأ ورده");
         }
         int done = Khatma.done(this);
         int pct = (int) Math.round(done * 100.0 / Khatma.TOTAL_PAGES);
@@ -181,8 +181,9 @@ public class KhatmaActivity extends Activity {
             cell.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    Khatma.markDay(KhatmaActivity.this, dayNo);
-                    render();
+                    android.content.Intent i = new android.content.Intent(KhatmaActivity.this, WirdActivity.class);
+                    i.putExtra("day", dayNo);
+                    startActivity(i);
                 }
             });
             grid.addView(cell, lp);
