@@ -21,7 +21,21 @@ public class AlarmReceiver extends BroadcastReceiver {
             PrayerAlarm.reschedule(context);
             return;
         }
-        Notify.post(context, "حان وقت صلاة " + name, "يا أحمد، قوم صلّي" + (time == null ? "" : " — " + time), 1);
+        String body = "يا أحمد، قوم صلّي" + (time == null ? "" : " — " + time);
+        if (idx >= 0) {
+            try {
+                if (Khatma.active(context)) {
+                    int day = Math.min(Khatma.dayIndex(context), Khatma.days(context));
+                    int[] sl = Khatma.slice(context, day, idx);
+                    if (sl != null) {
+                        body += "\nورد الختمة النهاردة: صفحة " + Quran.arabicNum(sl[0])
+                                + " إلى " + Quran.arabicNum(sl[1]);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        Notify.post(context, "حان وقت صلاة " + name, body, 1);
         Adhan.speak(context, name);
         GuardService.start(context);
         PrayerAlarm.reschedule(context);

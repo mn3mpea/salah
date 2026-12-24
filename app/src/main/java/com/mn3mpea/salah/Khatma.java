@@ -84,6 +84,18 @@ public final class Khatma {
         p(c).edit().putInt("kh_done", next).putString("kh_last", todayKey()).apply();
     }
 
+    /** نصيب صلاة واحدة من ورد اليوم: {أول صفحة, آخر صفحة} أو null. */
+    public static int[] slice(Context c, int day, int k) {
+        int total = targetByDay(c, day) - targetByDay(c, day - 1);
+        if (total <= 0) return null;
+        int part = total / 5, rem = total % 5;
+        int start = targetByDay(c, day - 1) + 1;
+        for (int i = 0; i < k; i++) start += part + (i < rem ? 1 : 0);
+        int len = part + (k < rem ? 1 : 0);
+        if (len <= 0) return null;
+        return new int[]{start, start + len - 1};
+    }
+
     /** يعلّم يوم معيّن إنه خلص (بيملا صفحاته). */
     public static void markDay(Context c, int day) {
         int target = targetByDay(c, day);

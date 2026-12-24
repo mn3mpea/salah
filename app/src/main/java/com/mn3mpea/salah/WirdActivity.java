@@ -41,7 +41,17 @@ public class WirdActivity extends Activity {
         box.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("صفحة " + Quran.arabicNum(startPage) + " إلى " + Quran.arabicNum(endPage));
+        StringBuilder sb = new StringBuilder();
+        String[] names = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
+        for (int k = 0; k < 5; k++) {
+            int[] sl = Khatma.slice(this, day, k);
+            if (sl == null) continue;
+            if (sb.length() > 0) sb.append("  ·  ");
+            sb.append(names[k]).append(" ").append(Quran.arabicNum(sl[0]))
+                    .append("–").append(Quran.arabicNum(sl[1]));
+        }
+        sub.setText("صفحة " + Quran.arabicNum(startPage) + " إلى " + Quran.arabicNum(endPage)
+                + "\n" + sb.toString());
         sub.setTextSize(13);
         sub.setGravity(Gravity.CENTER);
         sub.setTextColor(Ui.col(this, R.attr.appDim));
@@ -75,25 +85,52 @@ public class WirdActivity extends Activity {
         setContentView(sc);
     }
 
-    private void render(LinearLayout box) {
+    private void render(final LinearLayout box) {
+        for (int page = startPage; page <= endPage; page++) {
+            final int p = page;
+            final LinearLayout holder = new LinearLayout(this);
+            holder.setOrientation(LinearLayout.VERTICAL);
+            holder.setPadding(0, 0, 0, dp(10));
+            final TextView note = new TextView(this);
+            note.setText("صفحة " + Quran.arabicNum(p) + " — بتتحمّل…");
+            note.setTextSize(13);
+            note.setTextColor(Ui.col(this, R.attr.appDim));
+            holder.addView(note);
+            box.addView(holder);
+            Pages.load(this, p, new Pages.Cb() {
+                @Override
+                public void onPage(int pageNo, android.graphics.Bitmap bmp) {
+                    if (bmp != null) {
+                        holder.removeAllViews();
+                        android.widget.ImageView iv = new android.widget.ImageView(WirdActivity.this);
+                        iv.setImageBitmap(bmp);
+                        iv.setAdjustViewBounds(true);
+                        holder.addView(iv);
+                    } else {
+                        box.removeView(holder);
+                        note.setText("صفحة " + Quran.arabicNum(pageNo) + " محتاجة نت أول مرة — وده نصها:");
+                        box.addView(holder);
+                        pageText(box, pageNo);
+                    }
+                }
+            });
+        }
+    }
+
+    /** نص صفحة واحدة، لو الصورة مش متاحة. */
+    private void pageText(LinearLayout box, int page) {
         String[] keys = readPages();
-        if (keys == null || keys.length < endPage) {
-            box.addView(text("مفيش بيانات صفحات محفوظة.", 14));
-            return;
-        }
-        int[] from = key(keys[startPage - 1]);
-        int[] to = key(keys[Math.min(endPage, keys.length - 1)]);
-        if (from == null) {
-            box.addView(text("مش قادرين نحدد الصفحة.", 14));
-            return;
-        }
+        if (keys == null || page > keys.length) return;
+        int[] from = key(keys[page - 1]);
+        int[] to = page < keys.length ? key(keys[page]) : null;
+        if (from == null) return;
         int surah = from[0], ayah = from[1];
         int guard = 0;
-        while (guard++ < 400) {
+        while (guard++ < 60) {
             if (to != null && (surah > to[0] || (surah == to[0] && ayah >= to[1]))) break;
             String line = ayahText(surah, ayah);
             if (line == null) break;
-            TextView tv = text(line + "  ﴿" + Quran.arabicNum(ayah) + "﴾", 20);
+            TextView tv = text(line + "  ﴿" + Quran.arabicNum(ayah) + "﴾", 19);
             tv.setLineSpacing(dp(8), 1f);
             box.addView(tv);
             ayah++;

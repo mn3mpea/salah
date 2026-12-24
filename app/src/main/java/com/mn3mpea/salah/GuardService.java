@@ -92,6 +92,24 @@ public class GuardService extends Service {
         return b.build();
     }
 
+    /** نص الإشعار: النداء + نصيب الصلاة دي من ورد الختمة. */
+    static String reminder(Context c, int k, double h) {
+        String body = "يا أحمد، قوم صلّي";
+        if (!Double.isNaN(h)) body += " — " + MainActivity.formatTime(h);
+        try {
+            if (Khatma.active(c)) {
+                int day = Math.min(Khatma.dayIndex(c), Khatma.days(c));
+                int[] sl = Khatma.slice(c, day, k);
+                if (sl != null) {
+                    body += "\nورد الختمة النهاردة: صفحة " + Quran.arabicNum(sl[0])
+                            + " إلى " + Quran.arabicNum(sl[1]);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return body;
+    }
+
     private void check() {
         SharedPreferences p = getSharedPreferences("salah", MODE_PRIVATE);
         int city = p.getInt("city", 0);
@@ -115,8 +133,7 @@ public class GuardService extends Service {
             if (Double.isNaN(h)) continue;
             if (nowH >= h && nowH < h + 2.0 / 60.0) {
                 if (!Fired.mark(this, k)) continue;
-                Notify.post(this, "حان وقت صلاة " + NAMES[k],
-                        "يا أحمد، قوم صلّي — " + MainActivity.formatTime(h), 1);
+                Notify.post(this, "حان وقت صلاة " + NAMES[k], reminder(this, k, h), 1);
                 Adhan.speak(this, NAMES[k]);
             }
         }
