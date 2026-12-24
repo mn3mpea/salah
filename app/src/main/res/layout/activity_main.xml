@@ -41,7 +41,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="أهلاً يا أحمد"
+            android:text=""
+            android:visibility="gone"
             android:textColor="?attr/appDim"
             android:textSize="14sp" />
 
@@ -269,7 +270,7 @@
             android:textSize="15sp" />
 
         <TextView
-            android:id="@+id/rowName"
+            android:id="@+id/rowAccount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"

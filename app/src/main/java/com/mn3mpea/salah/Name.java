@@ -10,7 +10,10 @@ public final class Name {
     private Name() {
     }
 
+    /** اسم حساب جوجل لو فيه تسجيل، وإلا الافتراضي "أحمد" (النداء وقت الصلاة بيفضل بالاسم). */
     public static String get(Context c) {
+        String g = Account.givenName(c);
+        if (g != null && !g.trim().isEmpty()) return g.trim();
         String s = c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).getString("name", DEFAULT);
         if (s == null || s.trim().isEmpty()) return DEFAULT;
         return s.trim();

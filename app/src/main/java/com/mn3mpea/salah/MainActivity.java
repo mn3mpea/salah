@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvGreeting, rowName;
+    private TextView tvGreeting, rowAccount;
     private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
     private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone, tvTasbeehCard, rowNotif;
     private LinearLayout updateCard;
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         rowNotif = findViewById(R.id.rowNotif);
         rowTheme = findViewById(R.id.rowTheme);
         tvGreeting = findViewById(R.id.tvGreeting);
-        rowName = findViewById(R.id.rowName);
+        rowAccount = findViewById(R.id.rowAccount);
         rowUpdate = findViewById(R.id.rowUpdate);
         updateCard = findViewById(R.id.updateCard);
         tvUpdateTitle = findViewById(R.id.tvUpdateTitle);
@@ -115,12 +115,15 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        rowName.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                chooseName();
-            }
-        });
+        if (rowAccount != null) {
+            rowAccount.setVisibility(GoogleAuth.configured(this) ? View.VISIBLE : View.GONE);
+            rowAccount.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    accountTap();
+                }
+            });
+        }
         rowStatus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -244,9 +247,9 @@ public class MainActivity extends Activity {
             }
         }, 1500);
 
-        if (!greeted) {
+        if (!greeted && Account.signedIn(this)) {
             greeted = true;
-            Greeting.speak(this, Name.get(this));
+            Greeting.speak(this, Account.givenName(this));
         }
 
         if (!dedicationShown) {
@@ -257,27 +260,103 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** تغيير الاسم اللي التطبيق بينادي بيه. */
-    private void chooseName() {
-        final EditText input = new EditText(this);
-        input.setText(Name.get(this));
-        input.setSelection(input.getText().length());
-        input.setSingleLine(true);
+    /** سطر حساب جوجل في الإعدادات، والتحية بالاسم من الحساب بس. */
+    private void renderAccount() {
+        boolean in = Account.signedIn(this);
+        if (tvGreeting != null) {
+            if (in && !Account.givenName(this).isEmpty()) {
+                tvGreeting.setText("أهلاً يا " + Account.givenName(this));
+                tvGreeting.setVisibility(View.VISIBLE);
+            } else {
+                tvGreeting.setText("");
+                tvGreeting.setVisibility(View.GONE);
+            }
+        }
+        if (rowAccount != null && GoogleAuth.configured(this)) {
+            if (in) {
+                String last = Account.lastBackup(this);
+                rowAccount.setText("حساب جوجل: " + Account.email(this) + " ✓"
+                        + (last.isEmpty() ? "" : " · آخر نسخة: " + last) + "  ▾");
+            } else {
+                rowAccount.setText("حساب جوجل: مش مسجل — اختياري، لحفظ تقدمك  ▾");
+            }
+        }
+    }
+
+    private void accountTap() {
+        if (!Account.signedIn(this)) {
+            Toast.makeText(this, "بيتم فتح جوجل في المتصفح…", Toast.LENGTH_SHORT).show();
+            GoogleAuth.signIn(this, new GoogleAuth.Cb() {
+                @Override
+                public void onDone(boolean ok, String message) {
+                    if (!ok) {
+                        Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    renderAccount();
+                    greeted = true;
+                    Greeting.speak(MainActivity.this, Account.givenName(MainActivity.this));
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+                    Backup.upload(MainActivity.this, quiet());
+                }
+            });
+            return;
+        }
+        final String[] items = {"نسخ احتياطي دلوقتي", "استرجاع من الحساب", "تسجيل الخروج"};
         new AlertDialog.Builder(this)
-                .setTitle("اسمك إيه؟")
-                .setMessage("التطبيق بينادي عليك بالاسم ده في التحية وفي تنبيه الصلاة.")
-                .setView(input)
-                .setPositiveButton("احفظ", new DialogInterface.OnClickListener() {
+                .setTitle("حساب جوجل")
+                .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        Name.set(MainActivity.this, input.getText().toString());
-                        if (tvGreeting != null) tvGreeting.setText("أهلاً يا " + Name.get(MainActivity.this));
-                        if (rowName != null) rowName.setText("الاسم: " + Name.get(MainActivity.this) + "  ▾");
-                        Toast.makeText(MainActivity.this, "أهلاً يا " + Name.get(MainActivity.this), Toast.LENGTH_SHORT).show();
+                        if (which == 0) {
+                            Toast.makeText(MainActivity.this, "بيتحفظ…", Toast.LENGTH_SHORT).show();
+                            Backup.upload(MainActivity.this, report());
+                        } else if (which == 1) {
+                            Toast.makeText(MainActivity.this, "بيترجع…", Toast.LENGTH_SHORT).show();
+                            Backup.download(MainActivity.this, new Backup.Cb() {
+                                @Override
+                                public void onDone(boolean ok, String message) {
+                                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                                    if (ok) {
+                                        cityIndex = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("city", 0);
+                                        methodIndex = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("method", 0);
+                                        if (cityIndex >= Cities.NAMES.length) cityIndex = 0;
+                                        if (methodIndex < 0 || methodIndex >= PrayerTimes.METHOD_NAMES.length) methodIndex = 0;
+                                        lat = Cities.LAT[cityIndex];
+                                        lng = Cities.LNG[cityIndex];
+                                        placeLabel = Cities.NAMES[cityIndex];
+                                        renderAccount();
+                                        render();
+                                    }
+                                }
+                            });
+                        } else {
+                            Account.signOut(MainActivity.this);
+                            renderAccount();
+                            Toast.makeText(MainActivity.this, "اتسجل خروج", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 })
-                .setNegativeButton("إلغاء", null)
                 .show();
+    }
+
+    private Backup.Cb quiet() {
+        return new Backup.Cb() {
+            @Override
+            public void onDone(boolean ok, String message) {
+                renderAccount();
+            }
+        };
+    }
+
+    private Backup.Cb report() {
+        return new Backup.Cb() {
+            @Override
+            public void onDone(boolean ok, String message) {
+                Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                renderAccount();
+            }
+        };
     }
 
     /** ورد الختمة النهاردة — ظاهر أول ما يفتح التطبيق. */
@@ -404,8 +483,7 @@ public class MainActivity extends Activity {
         rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
-        if (tvGreeting != null) tvGreeting.setText("أهلاً يا " + Name.get(this));
-        if (rowName != null) rowName.setText("الاسم: " + Name.get(this) + "  ▾");
+        renderAccount();
         rowStatus.setText(statusLine());
         if (rowNotif != null) {
             boolean ok = Notify.allowed(this);
