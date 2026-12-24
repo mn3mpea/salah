@@ -1,6 +1,7 @@
 package com.mn3mpea.salah;
 
 import android.content.Context;
+import android.content.pm.PackageInfo;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -10,25 +11,30 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * بيبص على آخر نسخة منشورة على GitHub ويقارنها بالنسخة اللي على التليفون.
- * مش بينزّل ولا بيثبّت حاجة لوحده — بيفتح صفحة التنزيل بس.
+ * بيبص على آخر نسخة منشورة ويقارنها باللي على التليفون.
+ * المقارنة برقم النسخة (versionCode) مش بالاسم، والقراءة من ملف version.json الصغير
+ * اللي بينزل مع كل إصدار، عشان الأرقام تبقى مضبوطة ومفيش حد على الـ API.
  */
 public final class Update {
 
     public static final String PAGE = "https://github.com/mn3mpea/salah/releases/latest";
-    private static final String API = "https://api.github.com/repos/mn3mpea/salah/releases/latest";
+    public static final String META = "https://github.com/mn3mpea/salah/releases/latest/download/version.json";
+    public static final String APK = "https://github.com/mn3mpea/salah/releases/latest/download/app-debug.apk";
+
+    /** مش بيسأل أكتر من مرة كل يوم. */
+    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
     public static final class Info {
+        public final int code;
         public final String version;
-        public final String notes;
+        public final long size;
 
-        Info(String version, String notes) {
+        Info(int code, String version, long size) {
+            this.code = code;
             this.version = version;
-            this.notes = notes;
+            this.size = size;
         }
     }
 
@@ -37,38 +43,44 @@ public final class Update {
         void onDone(Info info);
     }
 
-    public static void check(final Context c, final Callback cb) {
-        final String current = Ping.versionName(c);
+    public static int installedCode(Context c) {
+        try {
+            PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            return p.versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    public static void check(final Context c, final boolean manual, final Callback cb) {
+        final Handler ui = new Handler(Looper.getMainLooper());
+        long last = c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).getLong("upd_checked", 0);
+        if (!manual && System.currentTimeMillis() - last < DAY_MS) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    cb.onDone(null);
+                }
+            });
+            return;
+        }
         Thread t = new Thread(new Runnable() {
             @Override
             public void run() {
                 Info found = null;
-                HttpURLConnection u = null;
                 try {
-                    u = (HttpURLConnection) new URL(API).openConnection();
-                    u.setConnectTimeout(3000);
-                    u.setReadTimeout(3000);
-                    u.setRequestProperty("Accept", "application/vnd.github+json");
-                    u.setRequestProperty("User-Agent", "salah-app");
-                    if (u.getResponseCode() == 200) {
-                        StringBuilder sb = new StringBuilder();
-                        BufferedReader r = new BufferedReader(new InputStreamReader(u.getInputStream(), "UTF-8"));
-                        String line;
-                        while ((line = r.readLine()) != null) sb.append(line);
-                        r.close();
-                        JSONObject o = new JSONObject(sb.toString());
-                        String body = o.optString("body", "");
-                        Matcher m = Pattern.compile("الإصدار\\s*([0-9][0-9.]*)").matcher(body);
-                        if (m.find() && newer(m.group(1), current)) {
-                            found = new Info(m.group(1), notes(body));
-                        }
-                    }
+                    JSONObject o = get(META);
+                    if (o == null) o = get("https://api.github.com/repos/mn3mpea/salah/releases/latest");
+                    int code = o == null ? 0 : o.optInt("versionCode", 0);
+                    String name = o == null ? "" : o.optString("versionName", "");
+                    long size = o == null ? 0 : o.optLong("size", 0);
+                    if (code > installedCode(c)) found = new Info(code, name, size);
                 } catch (Throwable ignored) {
-                } finally {
-                    if (u != null) u.disconnect();
                 }
+                c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).edit()
+                        .putLong("upd_checked", System.currentTimeMillis()).apply();
                 final Info result = found;
-                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                ui.post(new Runnable() {
                     @Override
                     public void run() {
                         cb.onDone(result);
@@ -80,42 +92,25 @@ public final class Update {
         t.start();
     }
 
-    private static boolean newer(String remote, String local) {
-        int[] a = parts(remote);
-        int[] b = parts(local);
-        int n = Math.max(a.length, b.length);
-        for (int i = 0; i < n; i++) {
-            int x = i < a.length ? a[i] : 0;
-            int y = i < b.length ? b[i] : 0;
-            if (x != y) return x > y;
+    private static JSONObject get(String url) {
+        HttpURLConnection u = null;
+        try {
+            u = (HttpURLConnection) new URL(url).openConnection();
+            u.setConnectTimeout(4000);
+            u.setReadTimeout(4000);
+            u.setRequestProperty("Accept", "application/vnd.github+json");
+            u.setRequestProperty("User-Agent", "salah-app");
+            if (u.getResponseCode() != 200) return null;
+            StringBuilder sb = new StringBuilder();
+            BufferedReader r = new BufferedReader(new InputStreamReader(u.getInputStream(), "UTF-8"));
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+            r.close();
+            return new JSONObject(sb.toString());
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (u != null) u.disconnect();
         }
-        return false;
-    }
-
-    private static int[] parts(String v) {
-        String[] s = String.valueOf(v).split("\\.");
-        int[] out = new int[s.length];
-        for (int i = 0; i < s.length; i++) {
-            try {
-                out[i] = Integer.parseInt(s[i].replaceAll("[^0-9]", ""));
-            } catch (Exception e) {
-                out[i] = 0;
-            }
-        }
-        return out;
-    }
-
-    /** يشيل سطر «الإصدار» من الملاحظات ويسيب قائمة الجديد بس. */
-    private static String notes(String body) {
-        StringBuilder out = new StringBuilder();
-        for (String line : body.split("\n")) {
-            String l = line.trim();
-            if (l.isEmpty()) continue;
-            if (l.matches("^الإصدار\\s*[0-9][0-9.]*$")) continue;
-            if (out.length() > 0) out.append("\n");
-            out.append(l);
-            if (out.length() > 600) break;
-        }
-        return out.toString();
     }
 }

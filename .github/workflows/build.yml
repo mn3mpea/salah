@@ -45,8 +45,12 @@ jobs:
         run: |
           VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
           NOTES=$(printf 'الإصدار %s\n\nالجديد في النسخة:\n- القرآن الكريم كامل (١١٤ سورة، ٦٢٣٦ آية) بيشتغل بدون إنترنت\n- شعار المأذنة للتطبيق\n- وضع فاتح وغامق، وتلقائي زي النظام\n- عدّاد استخدام بسيط وصفحة إحصائيات\n- التطبيق بيقولك لو فيه نسخة جديدة\n- ألوان التجويد في القرآن مع دليل ألوان وزرار يقفلها\n- أذكار الصباح والمساء بعدّاد تكرار\n- التاريخ الهجري جنب الميلادي\n- تفسير ميسّر لكل آية بدون إنترنت\n- تلاوة صوتية (المنشاوي وياسر الدوسري) مع تنزيل السورة\n- خطة ختمة وورد يومي\n- إهداء على روح هناء عبد المنعم وأحمد نبيل ويونس محمد وأموات المسلمين' "$VER")
+          CODE=$(sed -n 's/.*versionCode \([0-9]*\)/\1/p' app/build.gradle | head -1)
+          SIZE=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk)
+          printf '{"versionCode": %s, "versionName": "%s", "size": %s}\n' "$CODE" "$VER" "$SIZE" > version.json
+          cat version.json
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest app/build/outputs/apk/debug/app-debug.apk \
+          gh release create latest app/build/outputs/apk/debug/app-debug.apk version.json \
             --title "آخر نسخة" \
             --notes "$NOTES" \
             --latest

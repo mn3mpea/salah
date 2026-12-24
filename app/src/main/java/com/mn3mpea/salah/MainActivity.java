@@ -228,10 +228,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnUpdate).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Update.PAGE)));
-                } catch (Exception ignored) {
-                }
+                installUpdate();
             }
         });
 
@@ -476,7 +473,7 @@ public class MainActivity extends Activity {
         if (manual) {
             Toast.makeText(this, "بيدور على نسخة جديدة...", Toast.LENGTH_SHORT).show();
         }
-        Update.check(this, new Update.Callback() {
+        Update.check(this, manual, new Update.Callback() {
             @Override
             public void onDone(Update.Info info) {
                 if (info == null) {
@@ -487,12 +484,29 @@ public class MainActivity extends Activity {
                     }
                     return;
                 }
-                String seen = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getString("update_seen", "");
-                if (!manual && info.version.equals(seen)) return;
-                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putString("update_seen", info.version).apply();
                 tvUpdateTitle.setText("فيه نسخة جديدة: " + info.version);
-                tvUpdateNotes.setText(info.notes);
+                String size = info.size > 0 ? "الحجم: " + Audio.sizeLabel(info.size) + ". " : "";
+                tvUpdateNotes.setText(size + "هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة، وتنزيلاتك والختمة والإعدادات هتفضل زي ما هي.");
                 updateCard.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    /** تنزيل التحديث وتسليمه لنظام التركيب. */
+    private void installUpdate() {
+        final TextView btn = findViewById(R.id.btnUpdate);
+        btn.setEnabled(false);
+        btn.setText("بينزّل...");
+        Installer.start(this, new Installer.Cb() {
+            @Override
+            public void onState(String message) {
+                btn.setText(message);
+                if (message.startsWith("خلص")) {
+                    btn.setEnabled(true);
+                } else if (!message.startsWith("بينزّل")) {
+                    btn.setText("جرب تاني");
+                    btn.setEnabled(true);
+                }
             }
         });
     }
