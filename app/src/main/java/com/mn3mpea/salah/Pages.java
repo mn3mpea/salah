@@ -46,6 +46,17 @@ public final class Pages {
             }
             f.delete();
         }
+        // النسخة الخفيفة جوّه التطبيق: شغالة بدون نت من أول لحظة
+        try {
+            java.io.InputStream in = c.getAssets().open("quran_pages/" + page + ".jpg");
+            Bitmap b = BitmapFactory.decodeStream(in);
+            in.close();
+            if (b != null) {
+                cb.onPage(page, b);
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
         new Thread(new Runnable() {
             @Override
             public void run() {
