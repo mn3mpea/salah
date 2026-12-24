@@ -29,6 +29,9 @@ public class AboutActivity extends Activity {
                 + "(وسوم التجويد والنسخ)، والمحرك برخصة MIT. المصدر: github.com/quran-ws/quran-tajweed", 15, false);
         add(box, "الأذكار: open-azkar من Hisn al-Muslim، برخصة CC0 1.0 (ملك عام). المصدر: github.com/ModatherAli/open-azkar", 15, false);
         add(box, "التلاوة الصوتية: mp3quran.net — بث وتنزيل من الشبكة، مش جوّه التطبيق.", 15, false);
+        add(box, "تلاوة الآية آية: ملفات everyayah.com (Quran Audio) — بتتحمّل من الشبكة وقت السماع، مش جوّه التطبيق.", 15, false);
+        add(box, "صور صفحات المصحف: نسخة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC) من مستودع QuranHub/quran-pages-images، "
+                + "برخصة The Unlicense. الصور مضغوطة جوّه التطبيق.", 15, false);
         add(box, "التفسير الميسر: بيتحمّل وقت الحاجة من Quran.com API ومش محفوظ جوه التطبيق. "
                 + "Quran data provided by Quran Foundation.", 15, false);
         add(box, "الترجمة الإنجليزية غير مضمّنة في التطبيق.", 15, false);

@@ -74,6 +74,30 @@ public final class Audio {
         return false;
     }
 
+    /** عنوان ملف الآية الواحدة من everyayah (تلاوة آية آية). */
+    public static String ayahUrl(Reciter r, int surah, int ayah) {
+        String folder = everyayah(r == null ? "" : r.id);
+        if (folder == null) return null;
+        return "https://everyayah.com/data/" + folder + "/"
+                + String.format(Locale.US, "%03d%03d", surah, ayah) + ".mp3";
+    }
+
+    public static boolean hasAyahAudio(Reciter r) {
+        return r != null && everyayah(r.id) != null;
+    }
+
+    private static String everyayah(String id) {
+        if ("minshawi".equals(id)) return "Minshawy_Murattal_128kbps";
+        if ("abdulbasit".equals(id)) return "Abdul_Basit_Murattal_192kbps";
+        if ("husary".equals(id)) return "Husary_128kbps";
+        if ("alafasy".equals(id)) return "Alafasy_128kbps";
+        if ("yasser".equals(id)) return "Yasser_Ad-Dussary_128kbps";
+        if ("sudais".equals(id)) return "Abdurrahmaan_As-Sudais_192kbps";
+        if ("shuraim".equals(id)) return "Saood_ash-Shuraym_128kbps";
+        if ("ayyub".equals(id)) return "Muhammad_Ayyoub_128kbps";
+        return null;
+    }
+
     public static String url(Reciter r, int surah) {
         return r.base + String.format(Locale.US, "%03d", surah) + ".mp3";
     }

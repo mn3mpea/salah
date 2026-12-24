@@ -59,6 +59,7 @@ public class SurahActivity extends Activity {
             @Override
             public void onClick(View v) {
                 if (reciter == null) return;
+                AyahPlayer.stop();
                 if (!Audio.has(reciter, surah.number)) {
                     Toast.makeText(SurahActivity.this, "القارئ ده مش مسجّل السورة دي — اختار قارئ تاني", Toast.LENGTH_LONG).show();
                     chooseReciter();
@@ -199,7 +200,7 @@ public class SurahActivity extends Activity {
             tv.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    showTafsir(ayahNo, (TextView) v);
+                    showAyahMenu(ayahNo, (TextView) v);
                 }
             });
             container.addView(tv);
@@ -368,6 +369,12 @@ public class SurahActivity extends Activity {
 
     private void scrollTo(View v) {
         scroll.smoothScrollTo(0, Math.max(0, v.getTop() - dp(8)));
+    }
+
+    @Override
+    protected void onPause() {
+        AyahPlayer.stop();
+        super.onPause();
     }
 
     private int dp(int v) {
