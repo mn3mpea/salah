@@ -29,9 +29,14 @@ public class AboutActivity extends Activity {
                 + "(وسوم التجويد والنسخ)، والمحرك برخصة MIT. المصدر: github.com/quran-ws/quran-tajweed", 15, false);
         add(box, "الأذكار: open-azkar من Hisn al-Muslim، برخصة CC0 1.0 (ملك عام). المصدر: github.com/ModatherAli/open-azkar", 15, false);
         add(box, "التلاوة الصوتية: mp3quran.net — بث وتنزيل من الشبكة، مش جوّه التطبيق.", 15, false);
-        add(box, "تلاوة الآية آية: ملفات everyayah.com (Quran Audio) — بتتحمّل من الشبكة وقت السماع، مش جوّه التطبيق.", 15, false);
-        add(box, "صور صفحات المصحف: نسخة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC) من مستودع QuranHub/quran-pages-images، "
-                + "برخصة The Unlicense. الصور مضغوطة جوّه التطبيق.", 15, false);
+        add(box, "تلاوة الآية آية: ملفات everyayah.com. الموقع مابينشرش ترخيص للملفات الصوتية، وصفحة الترخيص اللي كان "
+                + "بيشاور عليها مابقاش موجود (404). حقوق التلاوات لأصحابها والمنتجين. التطبيق بيبث الملفات من الموقع "
+                + "وقت السماع ومابيحطهاش جو التطبيق، والمصدر مذكور هنا: everyayah.com", 15, false);
+        add(box, "صور صفحات المصحف: مصحف المدينة النبوية برواية حفص، نسخة مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC). "
+                + "الصور مأخوذة من مستودع QuranHub/quran-pages-images، مجلد kfgqpc/hafs-wasat، عند الإصدار "
+                + "0a2412e7 (٩ مايو ٢٠٢٣)، والمستودع منشور برخصة The Unlicense. المجمع نفسه بينص إن النسخة الرقمية "
+                + "بتاعته معتمدة للنشر لكل المسلمين، للاستفادة منها في البرامج الحاسوبية والمواقع: "
+                + "qurancomplex.gov.sa/mushaf-printing والصور جو التطبيق مضغوطة من نفس الصفحات (رمادي، ٤٢٠ بكسل).", 15, false);
         add(box, "التفسير الميسر: بيتحمّل وقت الحاجة من Quran.com API ومش محفوظ جوه التطبيق. "
                 + "Quran data provided by Quran Foundation.", 15, false);
         add(box, "الترجمة الإنجليزية غير مضمّنة في التطبيق.", 15, false);
