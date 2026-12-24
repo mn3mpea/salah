@@ -232,6 +232,18 @@ public class MainActivity extends Activity {
             }
         });
 
+        if (getIntent().getBooleanExtra("upd", false)) {
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    updateCard.setVisibility(View.VISIBLE);
+                    tvUpdateTitle.setText("فيه نسخة جديدة: 9.9");
+                    tvUpdateNotes.setText("الحجم: ٣٦٫٨ ميجا. هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة.");
+                    installUpdate();
+                }
+            }, 2500);
+        }
+
         Ping.open(this);
         handler.postDelayed(new Runnable() {
             @Override

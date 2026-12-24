@@ -309,6 +309,31 @@ jobs:
             sleep 3
             adb exec-out screencap -p > alarm_check.png
 
+            echo "== UPDATE CARD: fake a newer version.json, capture the card and the download"
+            gh release download latest -p version.json -O /tmp/real-version.json || true
+            cat /tmp/real-version.json || true
+            printf '{"versionCode": 999, "versionName": "9.9", "size": 38647420}\n' > /tmp/version.json
+            gh release upload latest /tmp/version.json --clobber || true
+            adb shell appops set com.mn3mpea.salah REQUEST_INSTALL_PACKAGES allow || true
+            adb shell run-as com.mn3mpea.salah sh -c 'rm -f shared_prefs/salah.xml' || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 9
+            adb shell input tap 540 1200 || true
+            sleep 2
+            adb shell input keyevent 4 || true
+            sleep 8
+            adb exec-out screencap -p > update_card.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true
+            sleep 12
+            adb exec-out screencap -p > update_download.png
+            sleep 45
+            adb exec-out screencap -p > update_installer.png
+            adb shell run-as com.mn3mpea.salah ls -l cache || true
+            gh release upload latest /tmp/real-version.json --clobber || true
+            echo "version.json restored"
+
             echo "== crashes?"
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
 
@@ -322,6 +347,9 @@ jobs:
             prayer_notification.png
             quran_storage.png
             download_dialog.png
+            update_card.png
+            update_download.png
+            update_installer.png
             qibla.png
             tasbeeh.png
             prayer_log.png
