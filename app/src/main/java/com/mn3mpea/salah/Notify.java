@@ -11,7 +11,7 @@ import android.os.Build;
 /** إنشاء قناة الإشعارات وإظهارها. */
 public final class Notify {
 
-    public static final String CHANNEL = "prayers";
+    public static final String CHANNEL = "prayers_v2";
 
     public static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -20,6 +20,13 @@ public final class Notify {
         NotificationChannel ch = new NotificationChannel(CHANNEL, "أوقات الصلاة", NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription("إشعار عند دخول وقت كل صلاة");
         ch.enableVibration(true);
+        ch.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI,
+                new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+        ch.enableLights(true);
+        ch.setBypassDnd(false);
         nm.createNotificationChannel(ch);
     }
 

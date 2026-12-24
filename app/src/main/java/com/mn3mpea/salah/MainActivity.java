@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private String placeLabel = Cities.NAMES[0];
 
     private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
-    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone, tvTasbeehCard;
+    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone, tvTasbeehCard, rowNotif;
     private LinearLayout updateCard;
     private TextView tvUpdateTitle, tvUpdateNotes;
     private LinearLayout timesContainer;
@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
         rowPlace = findViewById(R.id.rowCity);
         rowMethod = findViewById(R.id.rowMethod);
         rowStatus = findViewById(R.id.rowStatus);
+        rowNotif = findViewById(R.id.rowNotif);
         rowTheme = findViewById(R.id.rowTheme);
         rowUpdate = findViewById(R.id.rowUpdate);
         updateCard = findViewById(R.id.updateCard);
@@ -97,6 +98,16 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 chooseMethod();
+            }
+        });
+        rowNotif.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                } catch (Exception ignored) {
+                }
             }
         });
         rowStatus.setOnClickListener(new View.OnClickListener() {
@@ -355,6 +366,11 @@ public class MainActivity extends Activity {
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
         rowStatus.setText(statusLine());
+        if (rowNotif != null) {
+            boolean ok = Notify.allowed(this);
+            rowNotif.setText(ok ? "الإشعارات: مسموحة ✓" : "الإشعارات: مقفولة — دوس هنا تفتحها");
+            rowNotif.setTextColor(ok ? 0xFF3DDC84 : 0xFFFF7043);
+        }
 
         for (int i = 0; i < 6; i++) {
             timeViews[i].setText(formatTime(t[i]));
@@ -530,6 +546,11 @@ public class MainActivity extends Activity {
         useSavedPlace();
         requestLocationIfNeeded();
         Notify.ensureChannel(this);
+        if (Build.VERSION.SDK_INT >= 33 && !Notify.allowed(this)
+                && !getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("asked_notif", false)) {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("asked_notif", true).apply();
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 33);
+        }
         render();
         PrayerAlarm.schedule(this, lat, lng, methodIndex);
         GuardService.start(this);

@@ -107,22 +107,20 @@ public class NotifySetupActivity extends Activity {
         }
     }
 
-    /** إشعار تجريبي بعد ٥ ثواني، بيمشي على نفس طريق المنبه الحقيقي. */
+    /** إشعار تجريبي فوري. لو الإذن مقفول بنقوله على الشاشة بدل ما نعمل حاجة من غير ما نبان. */
     private void testNotification() {
-        AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
-        if (am == null) return;
-        Intent i = new Intent(this, AlarmReceiver.class);
-        i.setAction(PrayerAlarm.ACTION_TEST);
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent pi = PendingIntent.getBroadcast(this, 999, i, flags);
-        long when = System.currentTimeMillis() + 5000;
-        if (PrayerAlarm.canExact(this)) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
-        } else {
-            am.set(AlarmManager.RTC_WAKEUP, when, pi);
+        Notify.ensureChannel(this);
+        if (!Notify.allowed(this)) {
+            stNotif.setText("الإشعارات مقفولة للتطبيق — افتح الإعدادات واسمح بالإشعارات، وبعدين جرّب تاني.");
+            try {
+                startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            } catch (Exception ignored) {
+            }
+            return;
         }
-        stNotif.setText("تم: هيوصل إشعار تجريبي بعد ٥ ثواني");
+        Notify.post(this, "إشعار تجريبي", "لو شفت الرسالة دي يبقى الإشعارات شغالة تمام.", 999);
+        stNotif.setText("تم: الإشعار المفروض يكون ظهر دلوقتي فوق");
     }
 
     @Override
