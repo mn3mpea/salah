@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
         rowMethod = findViewById(R.id.rowMethod);
         rowStatus = findViewById(R.id.rowStatus);
         rowNotif = findViewById(R.id.rowNotif);
+        if (rowNotif != null) rowNotif.setVisibility(View.GONE);
         rowTheme = findViewById(R.id.rowTheme);
         rowUpdate = findViewById(R.id.rowUpdate);
         updateCard = findViewById(R.id.updateCard);
@@ -114,6 +115,14 @@ public class MainActivity extends Activity {
         rowStatus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (!Notify.allowed(MainActivity.this)) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                        return;
+                    } catch (Exception ignored) {
+                    }
+                }
                 startActivity(new Intent(MainActivity.this, NotifySetupActivity.class));
             }
         });
@@ -367,11 +376,8 @@ public class MainActivity extends Activity {
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
         rowStatus.setText(statusLine());
-        if (rowNotif != null) {
-            boolean ok = Notify.allowed(this);
-            rowNotif.setText(ok ? "الإشعارات: مسموحة ✓" : "الإشعارات: مقفولة — دوس هنا تفتحها");
-            rowNotif.setTextColor(ok ? 0xFF3DDC84 : 0xFFFF7043);
-        }
+        rowStatus.setTextColor(Notify.allowed(this) && PrayerAlarm.canExact(this)
+                && PrayerAlarm.batteryUnrestricted(this) ? 0xFF3DDC84 : 0xFFFF7043);
 
         for (int i = 0; i < 6; i++) {
             timeViews[i].setText(formatTime(t[i]));
