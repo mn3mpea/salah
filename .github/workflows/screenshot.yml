@@ -127,11 +127,15 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.QuranActivity
             sleep 5
             adb exec-out screencap -p > quran_list_dark.png
-            adb shell input tap 540 560
-            sleep 2
+            adb shell input tap 540 390
+            sleep 3
             adb exec-out screencap -p > quran_storage.png
             adb shell input keyevent 4 || true
-            sleep 1
+            sleep 2
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 36 --ez dl true
+            sleep 7
+            adb exec-out screencap -p > download_dialog.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 2
             sleep 6
@@ -317,6 +321,7 @@ jobs:
             ayah_menu.png
             prayer_notification.png
             quran_storage.png
+            download_dialog.png
             qibla.png
             tasbeeh.png
             prayer_log.png

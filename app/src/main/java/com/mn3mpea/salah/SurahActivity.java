@@ -23,6 +23,8 @@ public class SurahActivity extends Activity {
 
     public static final String EXTRA_SURAH = "surah";
     public static final String EXTRA_AYAH = "ayah";
+    /** لقطة شاشة فقط: بيفتح نافذة تنزيل السورة على طول. */
+    public static final String EXTRA_DL = "dl";
 
     private static final int MIN_SIZE = 15;
     private static final int MAX_SIZE = 40;
@@ -52,6 +54,13 @@ public class SurahActivity extends Activity {
         textSize = p.getInt("quran_size", 21);
 
         reciter = Audio.current(this);
+        if (getIntent().getBooleanExtra(EXTRA_DL, false)) {
+            Audio.Reciter af = null;
+            for (Audio.Reciter rr : Audio.reciters(this)) {
+                if ("alafasy".equals(rr.id)) af = rr;
+            }
+            if (af != null) reciter = af;
+        }
         btnListen = findViewById(R.id.btnListen);
         btnReciter = findViewById(R.id.btnReciter);
         btnReciter.setText(reciter == null ? "القارئ" : reciter.name);
@@ -73,6 +82,15 @@ public class SurahActivity extends Activity {
                 });
             }
         });
+        if (getIntent().getBooleanExtra(EXTRA_DL, false)) {
+            btnReciter.setText(reciter == null ? "" : reciter.name);
+            btnReciter.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    downloadSurah();
+                }
+            }, 1200);
+        }
         btnReciter.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
