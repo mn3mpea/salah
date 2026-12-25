@@ -202,13 +202,17 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.KhatmaActivity --ez demo true
             sleep 4
             adb exec-out screencap -p > khatma_dark.png
-            adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.WirdActivity --ei day 5
+            adb root || true
+            sleep 3
+            adb shell am force-stop com.mn3mpea.salah || true
+            adb shell am start -n com.mn3mpea.salah/.WirdActivity --ei day 5 || true
             sleep 8
             adb exec-out screencap -p > wird_prayer.png
             adb shell input tap 700 330 || true
             sleep 5
             adb exec-out screencap -p > wird_other_prayer.png
+            adb unroot || true
+            sleep 3
 
 
             echo "== light mode follows the system"
