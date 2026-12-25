@@ -10,8 +10,8 @@ android {
         applicationId "com.mn3mpea.salah"
         minSdk 24
         targetSdk 33
-        versionCode 30
-        versionName "3.9"
+        versionCode 31
+        versionName "4.0"
     }
 
     // المفتاح مش في الريبو: بييجي من أسرار GitHub Actions وقت البناء فقط.

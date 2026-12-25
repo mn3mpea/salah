@@ -33,48 +33,18 @@ public final class Installer {
             @Override
             public void run() {
                 File apk = new File(c.getCacheDir(), "salah-update.apk");
-                try {
-                    if (apk.exists()) apk.delete();
-                    HttpURLConnection conn = (HttpURLConnection) new URL(Update.APK).openConnection();
-                    conn.setConnectTimeout(15000);
-                    conn.setReadTimeout(120000);
-                    conn.setInstanceFollowRedirects(true);
-                    conn.setRequestProperty("User-Agent", "salah-app");
-                    int total = conn.getContentLength();
-                    InputStream in = conn.getInputStream();
-                    OutputStream out = new FileOutputStream(apk);
-                    byte[] buf = new byte[32768];
-                    int n;
-                    long got = 0;
-                    int lastPct = -1;
-                    while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
-                        got += n;
-                        if (total > 0) {
-                            final int pct = (int) (got * 100 / total);
-                            if (lastPct < 0 || pct / 10 != lastPct / 10) {
-                                lastPct = pct;
-                                final String msg = "بينزّل " + pct + "%";
-                                ui.post(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        cb.onState(msg);
-                                    }
-                                });
-                            }
+                boolean ok = fetch(apk, Update.APK_SITE, ui, cb);
+                if (!ok) ok = fetch(apk, Update.APK, ui, cb);
+                if (!ok) {
+                    ui.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            cb.onState("التنزيل مكملش، جرب تاني");
                         }
-                    }
-                    out.close();
-                    in.close();
-                    if (apk.length() < 1000000) {
-                        ui.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                cb.onState("التنزيل مكملش، جرب تاني");
-                            }
-                        });
-                        return;
-                    }
+                    });
+                    return;
+                }
+                try {
                     install(c, apk);
                     ui.post(new Runnable() {
                         @Override
@@ -92,6 +62,49 @@ public final class Installer {
                 }
             }
         }).start();
+    }
+
+    /** بينزّل الملف من رابط واحد. بيرجع true لو نزل كامل وحجمه معقول. */
+    private static boolean fetch(File apk, String url, Handler ui, Cb cb) {
+        try {
+            if (apk.exists()) apk.delete();
+            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(120000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "salah-app");
+            int total = conn.getContentLength();
+            if (conn.getResponseCode() != 200) return false;
+            InputStream in = conn.getInputStream();
+            OutputStream out = new FileOutputStream(apk);
+            byte[] buf = new byte[32768];
+            int n;
+            long got = 0;
+            int lastPct = -1;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                got += n;
+                if (total > 0) {
+                    final int pct = (int) (got * 100 / total);
+                    if (lastPct < 0 || pct / 10 != lastPct / 10) {
+                        lastPct = pct;
+                        final String msg = "بينزّل " + pct + "%";
+                        ui.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                cb.onState(msg);
+                            }
+                        });
+                    }
+                }
+            }
+            out.close();
+            in.close();
+            if (total > 0 && got != total) return false;
+            return apk.length() >= 1000000;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static void install(Context c, File apk) throws Exception {

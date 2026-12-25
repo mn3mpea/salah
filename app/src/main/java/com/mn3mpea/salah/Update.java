@@ -20,8 +20,13 @@ import java.net.URL;
 public final class Update {
 
     public static final String PAGE = "https://github.com/mn3mpea/salah/releases/latest";
+    /** موقعه: المانيفست والملف بيتقروا من دومينه الأول. */
+    public static final String META_SITE = "https://apps.mn3m.workers.dev/salah/version.json";
+    public static final String APK_SITE = "https://apps.mn3m.workers.dev/salah/app.apk";
+    /** جيت هَب احتياطي لو دومينه وقع أو بطّل يرد. */
     public static final String META = "https://github.com/mn3mpea/salah/releases/latest/download/version.json";
     public static final String APK = "https://github.com/mn3mpea/salah/releases/latest/download/app-debug.apk";
+    public static final String API = "https://api.github.com/repos/mn3mpea/salah/releases/latest";
 
     /** مش بيسأل أكتر من مرة كل يوم. */
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
@@ -69,12 +74,18 @@ public final class Update {
             public void run() {
                 Info found = null;
                 try {
-                    JSONObject o = get(META);
-                    if (o == null) o = get("https://api.github.com/repos/mn3mpea/salah/releases/latest");
-                    int code = o == null ? 0 : o.optInt("versionCode", 0);
-                    String name = o == null ? "" : o.optString("versionName", "");
-                    long size = o == null ? 0 : o.optLong("size", 0);
-                    if (code > installedCode(c)) found = new Info(code, name, size);
+                    // بيجرّب دومينه الأول، وبعدين جيت هَب، وبعدين الـ API،
+                    // وبياخد أعلى رقم نسخة لقاه - عشان لو واحد منهم متأخر ميفوّتش التحديث.
+                    final String[] sources = {META_SITE, META, API};
+                    final int have = installedCode(c);
+                    for (int i = 0; i < sources.length; i++) {
+                        JSONObject o = get(sources[i]);
+                        if (o == null) continue;
+                        int code = o.optInt("versionCode", 0);
+                        if (code > have && (found == null || code > found.code)) {
+                            found = new Info(code, o.optString("versionName", ""), o.optLong("size", 0));
+                        }
+                    }
                 } catch (Throwable ignored) {
                 }
                 c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).edit()
