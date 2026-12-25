@@ -78,8 +78,6 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            adb shell wm size 1080x1920 || true
-            adb shell wm density 440 || true
             adb shell su 0 setprop persist.sys.timezone Africa/Cairo || true
             adb shell settings put global auto_time_zone 0 || true
             echo "== install the previous build"
@@ -108,12 +106,10 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 9
             adb exec-out screencap -p > dedication_dark.png
-            adb shell input tap 540 1200 || true
-            sleep 2
-            adb shell input keyevent 4 || true
+            adb shell input tap 400 1100 || true
             sleep 3
             adb exec-out screencap -p > main_dark.png
-            adb shell input swipe 540 1900 540 600
+            adb shell input swipe 400 1100 400 300
             sleep 3
             adb exec-out screencap -p > main_dark_scrolled.png
             adb shell input keyevent 3
@@ -233,12 +229,10 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
             adb exec-out screencap -p > dedication_light.png
-            adb shell input tap 540 1200 || true
-            sleep 2
-            adb shell input keyevent 4 || true
+            adb shell input tap 400 1100 || true
             sleep 3
             adb exec-out screencap -p > main_light.png
-            adb shell input swipe 540 1900 540 600
+            adb shell input swipe 400 1100 400 300
             sleep 3
             adb exec-out screencap -p > main_light_scrolled.png
             adb shell am force-stop com.mn3mpea.salah
