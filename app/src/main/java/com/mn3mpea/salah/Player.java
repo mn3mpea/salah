@@ -33,6 +33,10 @@ public final class Player {
             mp = new MediaPlayer();
             if (f.exists()) {
                 mp.setDataSource(f.getAbsolutePath());
+            } else if (Audio.juzBundled(r, surah)) {
+                android.content.res.AssetFileDescriptor afd = c.getAssets().openFd(Audio.juzAsset(surah));
+                mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
             } else {
                 mp.setDataSource(Audio.url(r, surah));
             }

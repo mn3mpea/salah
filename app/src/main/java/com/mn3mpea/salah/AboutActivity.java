@@ -28,6 +28,8 @@ public class AboutActivity extends Activity {
         add(box, "ضبط التجويد: بيانات quran-ws/quran-tajweed، برخصة Creative Commons Attribution 4.0 "
                 + "(وسوم التجويد والنسخ)، والمحرك برخصة MIT. المصدر: github.com/quran-ws/quran-tajweed", 15, false);
         add(box, "الأذكار: open-azkar من Hisn al-Muslim، برخصة CC0 1.0 (ملك عام). المصدر: github.com/ModatherAli/open-azkar", 15, false);
+        add(box, "جزء عم (سور ٧٨ إلى ١١٤) بصوت مشاري العفاسي محفوظ جوّه التطبيق بصيغة AAC أحادي ٣٢ كيلو، "
+                + "بيشتغل من غير نت. المصدر: mp3quran.net، والصوت مضغوط من الملف الأصلي عندنا.", 15, false);
         add(box, "التلاوة الصوتية: mp3quran.net — بث وتنزيل من الشبكة، مش جوّه التطبيق.", 15, false);
         add(box, "تلاوة الآية آية: ملفات everyayah.com. الموقع مابينشرش ترخيص للملفات الصوتية، وصفحة الترخيص اللي كان "
                 + "بيشاور عليها مابقاش موجود (404). حقوق التلاوات لأصحابها والمنتجين. التطبيق بيبث الملفات من الموقع "
