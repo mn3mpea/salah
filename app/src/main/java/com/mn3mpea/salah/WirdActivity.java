@@ -3,6 +3,10 @@ package com.mn3mpea.salah;
 import android.app.Activity;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -10,22 +14,23 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.util.Calendar;
+import java.util.List;
 
 /**
- * ورد اليوم: بيوريك نصيب الصلاة الحالية بس (٤ صفحات في اليوم العادي)،
- * وفيه شريط فوق تختار منه نصيب أي صلاة تانية، بدل ما العشرين صفحة يتفتحوا كلهم مرة واحدة.
+ * ورد اليوم بالنص مش بالصور: بيعرض نص صفحة المصحف (١..٦٠٤) بخط المصحف،
+ * وبيفتح على نصيب الصلاة الحالية بس، وفيه شريط تختار منه صلاة تانية.
  */
 public class WirdActivity extends Activity {
 
     private static final String[] PRAYERS = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
     private static final int[] ORDER = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
+    private static final int MIN_SIZE = 16, MAX_SIZE = 34;
 
     private int day;
     private int selected = 0;
+    private int textSize;
     private LinearLayout pagesBox;
     private TextView sliceTitle;
     private final TextView[] chips = new TextView[5];
@@ -36,18 +41,19 @@ public class WirdActivity extends Activity {
         super.onCreate(savedInstanceState);
         day = Math.max(1, getIntent().getIntExtra("day", 1));
         selected = currentPrayer();
+        textSize = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("quran_size", 22);
 
         ScrollView sc = new ScrollView(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(18);
+        int pad = dp(16);
         box.setPadding(pad, pad, pad, pad);
 
         int days = Math.max(1, Khatma.days(this));
         TextView title = new TextView(this);
         title.setText("ورد اليوم " + Quran.arabicNum(day) + " - اليوم " + Quran.arabicNum(day)
                 + " من " + Quran.arabicNum(days));
-        title.setTextSize(20);
+        title.setTextSize(19);
         title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setTextColor(Ui.col(this, R.attr.appFg));
@@ -61,7 +67,7 @@ public class WirdActivity extends Activity {
         sub.setTextSize(13);
         sub.setGravity(Gravity.CENTER);
         sub.setTextColor(Ui.col(this, R.attr.appDim));
-        sub.setPadding(0, dp(4), 0, dp(12));
+        sub.setPadding(0, dp(4), 0, dp(10));
         box.addView(sub);
 
         LinearLayout bar = new LinearLayout(this);
@@ -73,7 +79,7 @@ public class WirdActivity extends Activity {
             chip.setText(PRAYERS[k]);
             chip.setTextSize(12);
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(dp(8), dp(8), dp(8), dp(8));
+            chip.setPadding(dp(6), dp(8), dp(6), dp(8));
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -89,14 +95,50 @@ public class WirdActivity extends Activity {
         }
         box.addView(bar);
 
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(12), 0, dp(6));
+
+        TextView smaller = new TextView(this);
+        smaller.setText("أ-");
+        smaller.setTextSize(14);
+        smaller.setGravity(Gravity.CENTER);
+        smaller.setPadding(dp(10), dp(6), dp(10), dp(6));
+        smaller.setBackgroundResource(R.drawable.bg_card);
+        smaller.setTextColor(Ui.col(this, R.attr.appFg));
+        smaller.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                changeSize(-2);
+            }
+        });
+        row.addView(smaller);
+
         sliceTitle = new TextView(this);
         sliceTitle.setText("");
         sliceTitle.setTextSize(15);
         sliceTitle.setTypeface(null, Typeface.BOLD);
         sliceTitle.setGravity(Gravity.CENTER);
         sliceTitle.setTextColor(Ui.col(this, R.attr.appFg));
-        sliceTitle.setPadding(0, dp(12), 0, dp(8));
-        box.addView(sliceTitle);
+        row.addView(sliceTitle, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView bigger = new TextView(this);
+        bigger.setText("أ+");
+        bigger.setTextSize(14);
+        bigger.setGravity(Gravity.CENTER);
+        bigger.setPadding(dp(10), dp(6), dp(10), dp(6));
+        bigger.setBackgroundResource(R.drawable.bg_card);
+        bigger.setTextColor(Ui.col(this, R.attr.appFg));
+        bigger.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                changeSize(2);
+            }
+        });
+        row.addView(bigger);
+        box.addView(row);
 
         pagesBox = new LinearLayout(this);
         pagesBox.setOrientation(LinearLayout.VERTICAL);
@@ -112,7 +154,7 @@ public class WirdActivity extends Activity {
         done.setTextColor(Ui.col(this, R.attr.appOnFg));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(18);
+        lp.topMargin = dp(16);
         done.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -125,6 +167,12 @@ public class WirdActivity extends Activity {
 
         sc.addView(box);
         setContentView(sc);
+        renderSlice();
+    }
+
+    private void changeSize(int delta) {
+        textSize = Math.max(MIN_SIZE, Math.min(MAX_SIZE, textSize + delta));
+        getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("quran_size", textSize).apply();
         renderSlice();
     }
 
@@ -151,7 +199,6 @@ public class WirdActivity extends Activity {
         }
     }
 
-    /** يرسم نصيب الصلاة المختارة بس. */
     private void renderSlice() {
         for (int k = 0; k < 5; k++) {
             TextView chip = chips[k];
@@ -166,121 +213,64 @@ public class WirdActivity extends Activity {
                 : PRAYERS[selected] + ": صفحة " + Quran.arabicNum(sl[0]) + " إلى " + Quran.arabicNum(sl[1]));
         pagesBox.removeAllViews();
         if (sl == null) return;
-        renderPages(pagesBox, sl[0], sl[1]);
-    }
-
-    private void renderPages(final LinearLayout box, int from, int to) {
-        for (int page = from; page <= to; page++) {
-            final int p = page;
-            final LinearLayout holder = new LinearLayout(this);
-            holder.setOrientation(LinearLayout.VERTICAL);
-            holder.setPadding(0, 0, 0, dp(10));
-            final TextView note = new TextView(this);
-            note.setText("صفحة " + Quran.arabicNum(p) + " - بتتحمّل…");
-            note.setTextSize(13);
-            note.setTextColor(Ui.col(this, R.attr.appDim));
-            holder.addView(note);
-            box.addView(holder);
-            Pages.load(this, p, new Pages.Cb() {
-                @Override
-                public void onPage(int pageNo, android.graphics.Bitmap bmp) {
-                    if (bmp != null) {
-                        holder.removeAllViews();
-                        android.widget.ImageView iv = new android.widget.ImageView(WirdActivity.this);
-                        iv.setImageBitmap(bmp);
-                        iv.setAdjustViewBounds(true);
-                        holder.addView(iv);
-                    } else {
-                        holder.removeAllViews();
-                        note.setText("صفحة " + Quran.arabicNum(pageNo) + " محتاجة نت أول مرة - وده نصها:");
-                        holder.addView(note);
-                        pageText(box, pageNo);
-                    }
-                }
-            });
+        for (int page = sl[0]; page <= sl[1]; page++) {
+            pagesBox.addView(pageView(page));
         }
     }
 
-    /** نص صفحة واحدة، لو الصورة مش متاحة. */
-    private void pageText(LinearLayout box, int page) {
-        String[] keys = readPages();
-        if (keys == null || page > keys.length) return;
-        int[] from = key(keys[page - 1]);
-        int[] to = page < keys.length ? key(keys[page]) : null;
-        if (from == null) return;
-        int surah = from[0], ayah = from[1];
-        int guard = 0;
-        while (guard++ < 60) {
-            if (to != null && (surah > to[0] || (surah == to[0] && ayah >= to[1]))) break;
-            String line = ayahText(surah, ayah);
-            if (line == null) break;
-            TextView tv = text(line + "  ﴿" + Quran.arabicNum(ayah) + "﴾", 19);
-            tv.setLineSpacing(dp(8), 1f);
-            box.addView(tv);
-            ayah++;
-            int count = ayatInSurah(surah);
-            if (ayah > count) {
-                surah++;
-                ayah = 1;
-                if (surah > 114) break;
-            }
-        }
-    }
+    /** صفحة مصحف كنص: عنوان الصفحة، واسم السورة لو بدأت فيها، وآياتها بأرقامها. */
+    private View pageView(int page) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card);
+        card.setPadding(dp(14), dp(10), dp(14), dp(14));
 
-    private TextView text(String s, int size) {
-        TextView tv = new TextView(this);
-        tv.setText(s);
-        tv.setTextSize(size);
-        tv.setTextColor(Ui.col(this, R.attr.appFg));
-        tv.setPadding(0, 0, 0, dp(10));
-        return tv;
-    }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(12);
+        card.setLayoutParams(lp);
 
-    private String[] readPages() {
-        try {
-            BufferedReader r = new BufferedReader(new InputStreamReader(
-                    getAssets().open("quran/pages.txt"), "UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = r.readLine()) != null) sb.append(line).append('\n');
-            r.close();
-            return sb.toString().split("\n");
-        } catch (Exception e) {
-            return null;
-        }
-    }
+        TextView head = new TextView(this);
+        head.setText("صفحة " + Quran.arabicNum(page));
+        head.setTextSize(12);
+        head.setTextColor(Ui.col(this, R.attr.appDim));
+        head.setGravity(Gravity.CENTER);
+        head.setPadding(0, 0, 0, dp(8));
+        card.addView(head);
 
-    private int[] key(String s) {
-        try {
-            String[] p = s.trim().split(":");
-            return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private String ayahText(int surah, int ayah) {
-        try {
-            BufferedReader r = new BufferedReader(new InputStreamReader(
-                    getAssets().open(String.format(java.util.Locale.US, "quran/%03d.txt", surah)), "UTF-8"));
-            String line;
-            int i = 0;
-            while ((line = r.readLine()) != null) {
-                i++;
-                if (i == ayah) {
-                    r.close();
-                    return line;
+        List<int[]> ayat = QuranText.pageAyahs(this, page);
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        int currentSurah = -1;
+        for (int[] ref : ayat) {
+            int surah = ref[0], ayah = ref[1];
+            if (surah != currentSurah) {
+                currentSurah = surah;
+                Quran.Surah s = Quran.surah(this, surah);
+                if (sb.length() > 0) sb.append("\n");
+                sb.append("\n").append("سورة ").append(s == null ? "" : s.name).append("\n");
+                if (Quran.hasBismillah(surah) && ayah == 1) {
+                    sb.append("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n");
                 }
             }
-            r.close();
-        } catch (Exception ignored) {
+            String text = QuranText.ayahText(this, surah, ayah);
+            sb.append(text);
+            int numStart = sb.length();
+            sb.append(" ﴿").append(Quran.arabicNum(ayah)).append("﴾ ");
+            sb.setSpan(new ForegroundColorSpan(Ui.col(this, R.attr.appDim)), numStart, sb.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new RelativeSizeSpan(0.7f), numStart, sb.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        return null;
-    }
 
-    private int ayatInSurah(int surah) {
-        for (Quran.Surah s : Quran.surahs(this)) if (s.number == surah) return s.ayat;
-        return 0;
+        TextView body = new TextView(this);
+        body.setText(sb);
+        body.setTextSize(textSize);
+        body.setTypeface(QuranText.font(this));
+        body.setTextColor(Ui.col(this, R.attr.appFg));
+        body.setLineSpacing(dp(10), 1.05f);
+        body.setTextDirection(View.TEXT_DIRECTION_RTL);
+        card.addView(body);
+        return card;
     }
 
     private int dp(int v) {
