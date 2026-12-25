@@ -102,6 +102,16 @@ public final class Audio {
         return r.base + String.format(Locale.US, "%03d", surah) + ".mp3";
     }
 
+
+    /** جزء عم (٧٨..١١٤) بصوت العفاسي محفوظ جوّه التطبيق، بيشتغل من غير نت. */
+    public static boolean juzBundled(Reciter r, int surah) {
+        return r != null && "alafasy".equals(r.id) && surah >= 78 && surah <= 114;
+    }
+
+    public static String juzAsset(int surah) {
+        return "juz_amma/" + String.format(Locale.US, "%03d", surah) + ".m4a";
+    }
+
     public static File localFile(Context c, Reciter r, int surah) {
         // جوه التطبيق نفسه (مش على الميموري بره) عشان السورة تتخزن في البرنامج
         File dir = new File(c.getFilesDir(), "surahs");
