@@ -202,6 +202,14 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.KhatmaActivity --ez demo true
             sleep 4
             adb exec-out screencap -p > khatma_dark.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.WirdActivity --ei day 5
+            sleep 8
+            adb exec-out screencap -p > wird_prayer.png
+            adb shell input tap 700 330 || true
+            sleep 5
+            adb exec-out screencap -p > wird_other_prayer.png
+
 
             echo "== light mode follows the system"
             adb shell cmd uimode night no
@@ -369,6 +377,8 @@ jobs:
             tafsir_dark.png
             reciter_dark.png
             khatma_dark.png
+            wird_prayer.png
+            wird_other_prayer.png
             dedication_dark.png
             dedication_light.png
             surah_offline.png
