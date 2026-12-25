@@ -243,13 +243,15 @@ public class WirdActivity extends Activity {
         int currentSurah = -1;
         for (int[] ref : ayat) {
             int surah = ref[0], ayah = ref[1];
+            // عنوان السورة والبسملة بيظهروا بس لو السورة فعلا بادئة في الصفحة دي
             if (surah != currentSurah) {
                 currentSurah = surah;
-                Quran.Surah s = Quran.surah(this, surah);
-                if (sb.length() > 0) sb.append("\n");
-                sb.append("\n").append("سورة ").append(s == null ? "" : s.name).append("\n");
-                if (Quran.hasBismillah(surah) && ayah == 1) {
-                    sb.append("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n");
+                if (ayah == 1) {
+                    Quran.Surah s = Quran.surah(this, surah);
+                    sb.append("سورة ").append(s == null ? "" : s.name).append("\n");
+                    if (Quran.hasBismillah(surah)) {
+                        sb.append("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ\n");
+                    }
                 }
             }
             String text = QuranText.ayahText(this, surah, ayah);
