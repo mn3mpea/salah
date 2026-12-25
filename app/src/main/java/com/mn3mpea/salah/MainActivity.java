@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
         rowMethod = findViewById(R.id.rowMethod);
         rowStatus = findViewById(R.id.rowStatus);
         rowNotif = findViewById(R.id.rowNotif);
-        if (rowNotif != null) rowNotif.setVisibility(View.GONE);
+        if (rowNotif != null) rowNotif.setVisibility(View.VISIBLE);
         rowTheme = findViewById(R.id.rowTheme);
         rowUpdate = findViewById(R.id.rowUpdate);
         updateCard = findViewById(R.id.updateCard);
@@ -102,28 +102,31 @@ public class MainActivity extends Activity {
                 chooseMethod();
             }
         });
-        rowNotif.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
-                } catch (Exception ignored) {
+        if (rowNotif != null) {
+            rowNotif.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, NotifySetupActivity.class));
                 }
-            }
-        });
+            });
+        }
         rowStatus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                // كارت التنبيه بيظهر مرة واحدة: أول ما يدوس عليه بيختفي خلاص،
+                // والتفاصيل تفضل متاحة من سطر «إعدادات الإشعارات» تحت.
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("notif_card_done", true).apply();
                 if (!Notify.allowed(MainActivity.this)) {
                     try {
                         startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                 .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                        render();
                         return;
                     } catch (Exception ignored) {
                     }
                 }
                 startActivity(new Intent(MainActivity.this, NotifySetupActivity.class));
+                render();
             }
         });
         findViewById(R.id.btnDuas).setOnClickListener(new View.OnClickListener() {
@@ -385,8 +388,11 @@ public class MainActivity extends Activity {
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
         rowStatus.setText(statusLine());
+        boolean notifCardDone = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("notif_card_done", false);
+        rowStatus.setVisibility(notifCardDone ? View.GONE : View.VISIBLE);
         rowStatus.setTextColor(Notify.allowed(this) && PrayerAlarm.canExact(this)
                 && PrayerAlarm.batteryUnrestricted(this) ? 0xFF3DDC84 : 0xFFFF7043);
+        if (rowNotif != null) rowNotif.setText("إعدادات الإشعارات والتنبيهات  ▾");
 
         for (int i = 0; i < 6; i++) {
             timeViews[i].setText(formatTime(t[i]));

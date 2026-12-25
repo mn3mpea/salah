@@ -78,6 +78,8 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
+            adb shell wm size 1080x1920 || true
+            adb shell wm density 440 || true
             adb shell su 0 setprop persist.sys.timezone Africa/Cairo || true
             adb shell settings put global auto_time_zone 0 || true
             echo "== install the previous build"
@@ -93,7 +95,7 @@ jobs:
             echo "== seed a khatma so today's wird shows on the home screen"
             NOW=$(date +%s000); START=$((NOW - 5*86400000))
             XML1='<?xml version="1.0" encoding="utf-8" standalone="yes" ?>'
-            XML2="<map><int name=\"kh_days\" value=\"30\" /><long name=\"kh_start\" value=\"$START\" /><int name=\"kh_done\" value=\"100\" /></map>"
+            XML2="<map><int name=\"kh_days\" value=\"30\" /><long name=\"kh_start\" value=\"$START\" /><int name=\"kh_done\" value=\"100\" /><boolean name=\"notif_card_done\" value=\"true\" /></map>"
             printf '%s\n%s\n' "$XML1" "$XML2" > /tmp/salah_prefs.xml
             cat /tmp/salah_prefs.xml
             adb shell run-as com.mn3mpea.salah mkdir -p shared_prefs
@@ -230,13 +232,12 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
-            adb exec-out screencap -p > main_light.png
-            adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.MainActivity
-            sleep 5
             adb exec-out screencap -p > dedication_light.png
-            adb shell input tap 540 1200
+            adb shell input tap 540 1200 || true
             sleep 2
+            adb shell input keyevent 4 || true
+            sleep 3
+            adb exec-out screencap -p > main_light.png
             adb shell input swipe 540 1900 540 600
             sleep 3
             adb exec-out screencap -p > main_light_scrolled.png
