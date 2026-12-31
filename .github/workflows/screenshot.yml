@@ -299,17 +299,9 @@ jobs:
             sleep 3
             adb shell settings put global auto_time 0 || true
             adb shell settings put global auto_time_zone 0 || true
-            LINE=$(grep '^TIMECHECK Maadi' /tmp/times.txt | head -1)
-            echo "TIMES: $LINE"
-            MH=$(echo "$LINE" | sed -n 's/.*maghrib=\([0-9][0-9]\):\([0-9][0-9]\).*/\1 \2/p')
-            HH=$(echo "$MH" | cut -d' ' -f1)
-            MM=$(echo "$MH" | cut -d' ' -f2)
-            TOT=$((10#$HH * 60 + 10#$MM - 3))
-            SH=$(printf '%02d' $((TOT / 60)))
-            SM=$(printf '%02d' $((TOT % 60)))
-            DAY=$(TZ=Africa/Cairo date +%m%d%Y)
-            echo "MAGHRIB IS AT $HH:$MM, setting the clock to $SH:$SM"
-            adb shell "date ${DAY:0:4}${SH}${SM}${DAY:4:4}.00" || true
+            rm -rf /tmp/tc2 && mkdir -p /tmp/tc2
+            javac -encoding UTF-8 -d /tmp/tc2 app/src/main/java/com/mn3mpea/salah/PrayerTimes.java tools/TimeCheck.java
+            LINE=$(java -cp /tmp/tc2 TimeCheck | grep '^TIMECHECK Maadi' | head -1); MH=$(echo "$LINE" | sed -n 's/.*maghrib=\([0-9][0-9]\):\([0-9][0-9]\).*/\1 \2/p'); HH=$(echo "$MH" | cut -d' ' -f1); MM=$(echo "$MH" | cut -d' ' -f2); TOT=$(echo "${HH:-17} ${MM:-02}" | awk '{print $1*60+$2-3}'); SH=$(printf '%02d' $((TOT/60))); SM=$(printf '%02d' $((TOT%60))); MD=$(TZ=Africa/Cairo date +%m%d); YR=$(TZ=Africa/Cairo date +%Y); echo "TIMES: $LINE"; echo "MAGHRIB $HH:$MM -> clock goes to $SH:$SM"; adb shell "date ${MD}${SH}${SM}${YR}.00" || true
             echo "CLOCK SET TO: $(adb shell date)"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
