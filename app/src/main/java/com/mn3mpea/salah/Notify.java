@@ -47,6 +47,11 @@ public final class Notify {
 
     /** إشعار الصلاة نفسه. خدمة النداء بتستخدمه كإشعارها عشان ميبقاش فيه إشعار زيادة. */
     public static Notification build(Context c, String title, String body, int id) {
+        return build(c, title, body, id, false);
+    }
+
+    /** withStop: بيضيف زرار «إيقاف النداء» اللي بيقفل الصوت ويسيبه هو يختار. */
+    public static Notification build(Context c, String title, String body, int id, boolean withStop) {
         ensureChannel(c);
         Intent open = new Intent(c, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -67,6 +72,16 @@ public final class Notify {
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis())
                 .setContentIntent(pi);
+        if (withStop) {
+            Intent stop = new Intent(c, AdhanService.class);
+            stop.setAction(AdhanService.ACTION_STOP);
+            int sf = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) sf |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent spi = PendingIntent.getService(c, 1, stop, sf);
+            b.addAction(new Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(c, android.R.drawable.ic_lock_silent_mode),
+                    "إيقاف النداء", spi).build());
+        }
         if (Build.VERSION.SDK_INT < 26) {
             b.setPriority(Notification.PRIORITY_HIGH);
         }

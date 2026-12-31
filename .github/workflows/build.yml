@@ -44,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
-          NOTES=$(printf 'الإصدار %s\n\nالجديد في النسخة:\n- إهداء: مصطفى احمد عبدالرحيم وعبدالسلام مغربي مع الأسماء اللي قبلهم\n- النداء بقى يطلع في نفس لحظة الإشعار، مرة واحدة بس\n- الإشعار في وقته: منبه دقيق بيفضل شغال حتى لو التطبيق مقفول والشاشة مقفولة\n- شيلنا إشعار «التطبيق شغال» اللي كان قاعد في الشريط' "$VER")
+          NOTES=$(printf 'الإصدار %s\n\nالجديد في النسخة:\n- النداء بقى أذان الحرم المكي مسجّل جوّه التطبيق، بيشتغل من غير نت\n- زرار «إيقاف النداء» في الإشعار لو عايز تسكته\n- لو الملف ما اشتغلش لأي سبب، بيرجع للنداء بالكلام بدل السكوت' "$VER")
           CODE=$(sed -n 's/.*versionCode \([0-9]*\)/\1/p' app/build.gradle | head -1)
           SIZE=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk)
           printf '{"versionCode": %s, "versionName": "%s", "size": %s}\n' "$CODE" "$VER" "$SIZE" > version.json

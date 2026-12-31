@@ -335,6 +335,37 @@ jobs:
             sleep 5
             adb exec-out screencap -p > notify_setup.png
 
+            echo "== ADHAN AUDIO PROOF: real prayer, app killed, screen off, audio must start and keep playing"
+            adb shell am force-stop com.mn3mpea.salah
+            adb logcat -c || true
+            adb shell am start -n com.mn3mpea.salah/.MainActivity
+            sleep 8
+            adb shell input keyevent 3
+            sleep 2
+            adb shell am kill com.mn3mpea.salah
+            sleep 1
+            echo "PROCESS: $(adb shell pidof com.mn3mpea.salah || echo dead)"
+            adb shell input keyevent 26
+            sleep 2
+            echo "SCREEN: $(adb shell dumpsys power | grep -m1 mWakefulness)"
+            adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "المغرب" --es time "5:05 م" --ei idx -1
+            sleep 8
+            echo "PLAYBACK STATE:"
+            adb shell dumpsys audio | grep -E "USAGE_ALARM|state:" | head -12 || true
+            adb shell cmd statusbar expand-notifications || true
+            sleep 3
+            adb exec-out screencap -p > adhan_notification.png
+            adb shell input keyevent 4 || true
+            sleep 14
+            echo "ADHAN LOG:"
+            adb logcat -d -s SalahAdhan | tail -30 || true
+            echo "STOP BUTTON:"
+            adb shell am startservice -n com.mn3mpea.salah/.AdhanService -a com.mn3mpea.salah.STOP_ADHAN || true
+            sleep 4
+            adb logcat -d -s SalahAdhan | tail -5 || true
+            echo "PLAYBACK AFTER STOP:"
+            adb shell dumpsys audio | grep -E "USAGE_ALARM" | head -5 || true
+
             echo "== UPDATE CARD: fake a newer version.json, capture the card and the download"
             gh release download latest -p version.json -O /tmp/real-version.json || true
             cat /tmp/real-version.json || true
@@ -384,6 +415,7 @@ jobs:
             tafsir_offline.png
             ontime_proof.png
             notify_setup.png
+            adhan_notification.png
             main_dark.png
             main_light.png
             quran_list_dark.png

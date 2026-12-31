@@ -3,39 +3,59 @@ package com.mn3mpea.salah;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
-
-import java.util.Locale;
 
 /**
  * بيطلع الإشعار والنداء مع بعض في نفس اللحظة.
- * الإشعار نفسه هو إشعار الخدمة، فالصوت مش بيتقطع لو التطبيق مقفول أو الشاشة مقفولة،
- * ولما النداء يخلص الإشعار بيفضل في الشريط (مش بيتشال).
+ * الإشعار زي ما هو، والصوت بقى أذان الحرم المكي المحفوظ جوّه التطبيق،
+ * فبيشتغل من غير نت، والشاشة مقفولة، والتطبيق مقفول.
+ * لو الملف ما اشتغلش لأي سبب، بيرجع للنداء بالكلام بدل ما يبقى سكوت.
  */
 public class AdhanService extends Service {
 
     private static final String TAG = "SalahAdhan";
+    public static final String ACTION_STOP = "com.mn3mpea.salah.STOP_ADHAN";
     private static final String EXTRA_TITLE = "title";
     private static final String EXTRA_BODY = "body";
     private static final String EXTRA_SPEECH = "speech";
     private static final int NOTIF_ID = 1;
-    private static final long MAX_MS = 30000L;
+    private static final long MAX_MS = 240000L;
 
-    private TextToSpeech tts;
+    private MediaPlayer player;
     private PowerManager.WakeLock wake;
+    private String title;
+    private String body;
+    private String speech;
+    private boolean usingTts;
+    private boolean finished;
     private final Handler handler = new Handler(Looper.getMainLooper());
+
     private final Runnable giveUp = new Runnable() {
         @Override
         public void run() {
             Log.w(TAG, "adhan timeout");
             finish();
+        }
+    };
+
+    private final Runnable progress = new Runnable() {
+        @Override
+        public void run() {
+            if (player == null || finished) return;
+            try {
+                Log.i(TAG, "adhan playing " + (player.getCurrentPosition() / 1000)
+                        + "s of " + (player.getDuration() / 1000) + "s");
+            } catch (Throwable ignored) {
+            }
+            handler.postDelayed(this, 5000);
         }
     };
 
@@ -57,16 +77,26 @@ public class AdhanService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        String title = intent == null ? null : intent.getStringExtra(EXTRA_TITLE);
-        String body = intent == null ? null : intent.getStringExtra(EXTRA_BODY);
-        String speech = intent == null ? null : intent.getStringExtra(EXTRA_SPEECH);
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            Log.i(TAG, "adhan stopped by the user");
+            finish();
+            return START_NOT_STICKY;
+        }
+        if (intent != null) {
+            String t = intent.getStringExtra(EXTRA_TITLE);
+            String b = intent.getStringExtra(EXTRA_BODY);
+            String s = intent.getStringExtra(EXTRA_SPEECH);
+            if (t != null) title = t;
+            if (b != null) body = b;
+            if (s != null) speech = s;
+        }
         if (title == null) title = "حان وقت الصلاة";
         if (body == null) body = "قوم صلّي";
         if (speech == null) speech = "قوم صلّي";
 
         // إشعار الصلاة نفسه هو إشعار الخدمة: مفيش إشعار زيادة، والصوت مش بيتقطع.
         try {
-            startForeground(NOTIF_ID, Notify.build(this, title, body, NOTIF_ID));
+            startForeground(NOTIF_ID, Notify.build(this, title, body, NOTIF_ID, true));
         } catch (Throwable t) {
             Log.w(TAG, "startForeground failed: " + t);
             Notify.post(this, title, body, NOTIF_ID);
@@ -74,63 +104,78 @@ public class AdhanService extends Service {
         acquireWake();
         handler.removeCallbacks(giveUp);
         handler.postDelayed(giveUp, MAX_MS);
-        speak(speech);
+        startAudio();
         return START_NOT_STICKY;
     }
 
-    private void speak(final String line) {
-        Log.i(TAG, "adhan start: " + line);
+    /** أذان الحرم من ملف جوّه التطبيق، على مسار المنبه. */
+    private void startAudio() {
         try {
-            tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+            player = new MediaPlayer();
+            if (Build.VERSION.SDK_INT >= 21) {
+                player.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build());
+            }
+            AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.adhan_haram);
+            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
-                public void onInit(int status) {
-                    if (status != TextToSpeech.SUCCESS) {
-                        Log.w(TAG, "tts init failed: " + status);
-                        finish();
+                public void onPrepared(MediaPlayer mp) {
+                    Log.i(TAG, "adhan audio ready: " + mp.getDuration() + " ms, usage=ALARM");
+                    try {
+                        mp.start();
+                        Log.i(TAG, "adhan audio started");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "adhan audio start failed: " + t);
+                        fallbackToSpeech();
                         return;
                     }
-                    try {
-                        int r = tts.setLanguage(new Locale("ar"));
-                        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-                            Log.w(TAG, "arabic voice missing on this phone");
-                            tts.setLanguage(Locale.getDefault());
-                        }
-                        tts.setSpeechRate(0.92f);
-                        if (Build.VERSION.SDK_INT >= 21) {
-                            tts.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
-                                    .build());
-                        }
-                        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                            @Override
-                            public void onStart(String id) {
-                                Log.i(TAG, "adhan speaking");
-                            }
-
-                            @Override
-                            public void onDone(String id) {
-                                Log.i(TAG, "adhan done");
-                                finish();
-                            }
-
-                            @Override
-                            public void onError(String id) {
-                                Log.w(TAG, "adhan error");
-                                finish();
-                            }
-                        });
-                        tts.speak(line, TextToSpeech.QUEUE_FLUSH, null, "adhan");
-                    } catch (Throwable t) {
-                        Log.w(TAG, "tts setup failed: " + t);
-                        finish();
-                    }
+                    handler.postDelayed(progress, 5000);
                 }
             });
+            player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer mp) {
+                    Log.i(TAG, "adhan audio done");
+                    finish();
+                }
+            });
+            player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer mp, int what, int extra) {
+                    Log.w(TAG, "adhan audio error what=" + what + " extra=" + extra);
+                    fallbackToSpeech();
+                    return true;
+                }
+            });
+            player.prepareAsync();
         } catch (Throwable t) {
-            Log.w(TAG, "tts create failed: " + t);
-            finish();
+            Log.w(TAG, "adhan audio failed: " + t);
+            fallbackToSpeech();
         }
+    }
+
+    /** لو الصوت ما اشتغلش: النداء بالكلام زي النسخة اللي قبل كده. */
+    private void fallbackToSpeech() {
+        if (usingTts || finished) return;
+        usingTts = true;
+        Log.w(TAG, "falling back to the spoken call");
+        releasePlayer();
+        Adhan.speak(this, speech, new Runnable() {
+            @Override
+            public void run() {
+                handler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        Log.i(TAG, "spoken call done");
+                        finish();
+                    }
+                });
+            }
+        });
     }
 
     private void acquireWake() {
@@ -152,28 +197,37 @@ public class AdhanService extends Service {
         wake = null;
     }
 
+    private void releasePlayer() {
+        try {
+            if (player != null) {
+                if (player.isPlaying()) player.stop();
+                player.release();
+            }
+        } catch (Throwable ignored) {
+        }
+        player = null;
+    }
+
     private void finish() {
-        handler.removeCallbacks(giveUp);
+        if (finished) return;
+        finished = true;
+        handler.removeCallbacksAndMessages(null);
+        releasePlayer();
+        releaseWake();
         try {
             if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH);
             else stopForeground(false);
         } catch (Throwable ignored) {
         }
-        releaseWake();
-        try {
-            if (tts != null) {
-                tts.stop();
-                tts.shutdown();
-            }
-        } catch (Throwable ignored) {
-        }
-        tts = null;
+        // الإشعار بيفضل في الشريط، بس من غير زرار الإيقاف
+        if (title != null) Notify.post(this, title, body, NOTIF_ID);
         stopSelf();
     }
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(giveUp);
+        handler.removeCallbacksAndMessages(null);
+        releasePlayer();
         releaseWake();
         super.onDestroy();
     }
