@@ -71,7 +71,8 @@ public class AdhanService extends Service {
         } catch (Throwable t) {
             Log.w(TAG, "service refused: " + t);
             Notify.post(c, title, body, NOTIF_ID);
-            Adhan.speak(c, speech);
+            // بنشغّل أذان الحرم من غير خدمة بدل ما نسيبه سكوت
+            Adhan.playFile(c, speech, null);
         }
     }
 

@@ -1,6 +1,9 @@
 package com.mn3mpea.salah;
 
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
@@ -8,13 +11,68 @@ import android.util.Log;
 
 import java.util.Locale;
 
-/** النداء بالكلام: احتياطي لو أذان الحرم اللي جوّه التطبيق ما اشتغلش. */
+/** النداء من غير خدمة: أذان الحرم من الملف، ولو الملف ما اشتغلش، النداء بالكلام. */
 public final class Adhan {
 
     private static final String TAG = "SalahAdhan";
     private static TextToSpeech tts;
 
     private Adhan() {
+    }
+
+    /** بيشغّل أذان الحرم من غير خدمة (لو النظام رفض يشغّل الخدمة). */
+    public static void playFile(final Context c, final String speech, final Runnable onDone) {
+        try {
+            final MediaPlayer mp = new MediaPlayer();
+            if (Build.VERSION.SDK_INT >= 21) {
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build());
+            }
+            AssetFileDescriptor afd = c.getResources().openRawResourceFd(R.raw.adhan_haram);
+            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override
+                public void onPrepared(MediaPlayer p) {
+                    try {
+                        p.start();
+                        Log.i(TAG, "inline adhan started: " + p.getDuration() + " ms");
+                    } catch (Throwable t) {
+                        Log.w(TAG, "inline adhan start failed: " + t);
+                        done(onDone);
+                    }
+                }
+            });
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer p) {
+                    Log.i(TAG, "inline adhan done");
+                    try {
+                        p.release();
+                    } catch (Throwable ignored) {
+                    }
+                    done(onDone);
+                }
+            });
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer p, int what, int extra) {
+                    Log.w(TAG, "inline adhan error what=" + what + " extra=" + extra);
+                    try {
+                        p.release();
+                    } catch (Throwable ignored) {
+                    }
+                    speak(c, speech, onDone);
+                    return true;
+                }
+            });
+            mp.prepareAsync();
+        } catch (Throwable t) {
+            Log.w(TAG, "inline adhan failed: " + t);
+            speak(c, speech, onDone);
+        }
     }
 
     public static void speak(Context c, String line) {
