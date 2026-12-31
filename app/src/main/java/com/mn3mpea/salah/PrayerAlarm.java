@@ -19,18 +19,21 @@ public final class PrayerAlarm {
     public static final String EXTRA_TIME = "time";
     public static final String EXTRA_INDEX = "idx";
 
-    private static final int SLOTS = 6;
+    private static final int SLOTS = 10;
     private static final int BASE = 100;
+    private static final int TEST_ID = 555;
 
     private PrayerAlarm() {
     }
 
+    /**
+     * هل النظام بيدينا منبه دقيق؟ من أندرويد ١٤ التطبيق بياخد الصلاحية تلقائي
+     * من غير ما المستخدم يعمل حاجة، وبعدها setAlarmClock بيصحّي التليفون في نفس الدقيقة.
+     */
     public static boolean canExact(Context c) {
-        if (Build.VERSION.SDK_INT >= 31) {
-            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-            return am != null && am.canScheduleExactAlarms();
-        }
-        return true;
+        if (Build.VERSION.SDK_INT < 31) return true;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        return am != null && am.canScheduleExactAlarms();
     }
 
     public static boolean batteryUnrestricted(Context c) {
@@ -67,7 +70,7 @@ public final class PrayerAlarm {
         boolean exact = canExact(c);
 
         int slot = 0;
-        for (int dayOffset = 0; dayOffset < 2 && slot < SLOTS; dayOffset++) {
+        for (int dayOffset = 0; dayOffset < 3 && slot < SLOTS; dayOffset++) {
             Calendar day = (Calendar) now.clone();
             day.add(Calendar.DAY_OF_MONTH, dayOffset);
             Calendar midnight = (Calendar) day.clone();
@@ -96,20 +99,42 @@ public final class PrayerAlarm {
                 if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
                 PendingIntent pi = PendingIntent.getBroadcast(c, BASE + slot, i, flags);
 
-                if (exact) {
-                    // منبه حقيقي زي منبه الساعة: بيصحّي الجهاز وبيظهر في شريط الحالة،
-                    // وده أقوى نوع مسموح على أجهزة زي شاومي.
-                    try {
-                        am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, pi), pi);
-                    } catch (Throwable ignored) {
-                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
-                    }
-                } else {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
-                }
+                setAlarm(am, when, pi, exact);
                 slot++;
             }
         }
+    }
+
+    /**
+     * منبه حقيقي زي منبه الساعة: بيصحّي الجهاز، وبيبان في شريط الحالة،
+     * والنظام بيعامله زي منبه الساعة بتاع التليفون فمش بيأخره.
+     */
+    private static void setAlarm(AlarmManager am, long when, PendingIntent pi, boolean exact) {
+        if (exact) {
+            try {
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, pi), pi);
+                return;
+            } catch (Throwable ignored) {
+            }
+        }
+        try {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            return;
+        } catch (Throwable ignored) {
+        }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+    }
+
+    /** تجربة حقيقية من نفس مسار المنبه: بيوصل بعد كام ثانية حتى لو التطبيق مقفول. */
+    public static void testIn(Context c, int seconds) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, AlarmReceiver.class);
+        i.setAction(ACTION_TEST);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getBroadcast(c, TEST_ID, i, flags);
+        setAlarm(am, System.currentTimeMillis() + seconds * 1000L, pi, false);
     }
 
     public static void cancelAll(Context c, AlarmManager am) {

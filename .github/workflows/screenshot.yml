@@ -66,7 +66,7 @@ jobs:
         run: |
           mkdir -p /tmp/tc
           javac -encoding UTF-8 -d /tmp/tc app/src/main/java/com/mn3mpea/salah/PrayerTimes.java tools/TimeCheck.java
-          java -cp /tmp/tc TimeCheck
+          java -cp /tmp/tc TimeCheck | tee /tmp/times.txt
 
       - name: Install and screenshot on emulator
         uses: ReactiveCircus/android-emulator-runner@v2
@@ -294,31 +294,54 @@ jobs:
             adb shell input keyevent 4 || true
             sleep 2
 
-            echo "== ALARM CHECK: set the clock to 14:40 and watch the Asr alarm fire at 14:41"
+            echo "== ON-TIME PROOF: real prayer alarm, app killed, screen off"
             adb root || true
             sleep 3
             adb shell settings put global auto_time 0 || true
             adb shell settings put global auto_time_zone 0 || true
-            adb shell "date 122114402026.00" || true
-            sleep 1
-            adb shell date
+            LINE=$(grep '^TIMECHECK Maadi' /tmp/times.txt | head -1)
+            echo "TIMES: $LINE"
+            MH=$(echo "$LINE" | sed -n 's/.*maghrib=\([0-9][0-9]\):\([0-9][0-9]\).*/\1 \2/p')
+            HH=$(echo "$MH" | cut -d' ' -f1)
+            MM=$(echo "$MH" | cut -d' ' -f2)
+            TOT=$((10#$HH * 60 + 10#$MM - 3))
+            SH=$(printf '%02d' $((TOT / 60)))
+            SM=$(printf '%02d' $((TOT % 60)))
+            DAY=$(TZ=Africa/Cairo date +%m%d%Y)
+            echo "MAGHRIB IS AT $HH:$MM, setting the clock to $SH:$SM"
+            adb shell "date ${DAY:0:4}${SH}${SM}${DAY:4:4}.00" || true
+            echo "CLOCK SET TO: $(adb shell date)"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
-            sleep 10
-            echo "ALARM SCHEDULED:"
-            adb shell dumpsys alarm | grep -A5 "com.mn3mpea.salah" | head -60
-            echo "ALARM NOW: $(adb shell date)"
-            sleep 75
-            echo "ALARM AFTER WAIT: $(adb shell date)"
-            echo "TTS PROOF:"
-            adb shell settings get secure tts_default_synth || true
-            adb shell logcat -d | grep -i -E "TextToSpeech|TtsService|speak" | tail -30 || true
-            adb shell dumpsys audio | grep -i -B2 -A4 "AudioPlaybackConfiguration" | tail -20 || true
-            echo "ALARM NOTIFICATIONS:"
-            adb shell dumpsys notification --noredact | grep -i -A4 "com.mn3mpea.salah" | head -40
+            sleep 12
+            echo "ALARMS SCHEDULED:"
+            adb shell dumpsys alarm | grep -A4 "com.mn3mpea.salah" | head -40
+            adb shell input keyevent 3
+            sleep 2
+            adb shell am kill com.mn3mpea.salah
+            sleep 1
+            echo "PROCESS: $(adb shell pidof com.mn3mpea.salah || echo dead)"
+            adb shell input keyevent 26
+            sleep 2
+            echo "SCREEN: $(adb shell dumpsys power | grep -m1 mWakefulness)"
+            echo "waiting for the prayer minute..."
+            sleep 200
+            echo "CLOCK NOW: $(adb shell date)"
+            echo "NOTIFICATIONS AFTER THE ALARM:"
+            adb shell dumpsys notification --noredact | grep -E "pkg=com.mn3mpea.salah|postTime|android.title" | head -30 || true
+            echo "ADHAN LOG:"
+            adb logcat -d -s SalahAdhan | tail -20 || true
+            echo "TTS ENGINE: $(adb shell settings get secure tts_default_synth || true)"
+            adb shell input keyevent 224
+            sleep 2
             adb shell cmd statusbar expand-notifications || true
             sleep 3
-            adb exec-out screencap -p > alarm_check.png
+            adb exec-out screencap -p > ontime_proof.png
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb shell am start -n com.mn3mpea.salah/.NotifySetupActivity
+            sleep 5
+            adb exec-out screencap -p > notify_setup.png
 
             echo "== UPDATE CARD: fake a newer version.json, capture the card and the download"
             gh release download latest -p version.json -O /tmp/real-version.json || true
@@ -367,7 +390,8 @@ jobs:
             surah20_mixed_dark.png
             about_sources.png
             tafsir_offline.png
-            alarm_check.png
+            ontime_proof.png
+            notify_setup.png
             main_dark.png
             main_light.png
             quran_list_dark.png

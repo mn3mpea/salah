@@ -1,8 +1,6 @@
 package com.mn3mpea.salah;
 
 import android.app.Activity;
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -45,9 +43,11 @@ public class NotifySetupActivity extends Activity {
                     try {
                         startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                                 Uri.parse("package:" + getPackageName())));
+                        return;
                     } catch (Exception ignored) {
                     }
                 }
+                openNotificationSettings();
             }
         });
 
@@ -58,9 +58,11 @@ public class NotifySetupActivity extends Activity {
                     try {
                         startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                                 Uri.parse("package:" + getPackageName())));
+                        return;
                     } catch (Exception ignored) {
                     }
                 }
+                openAppDetails();
             }
         });
 
@@ -74,7 +76,7 @@ public class NotifySetupActivity extends Activity {
         findViewById(R.id.btnTest).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                testNotification();
+                testAlarm();
             }
         });
     }
@@ -88,9 +90,18 @@ public class NotifySetupActivity extends Activity {
         }
     }
 
+    private void openAppDetails() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** شاشة التشغيل التلقائي في شاومي، ولو مش موجودة نفتح بيانات التطبيق. */
     private void openAutostart() {
-        String[] candidates = {"miui.intent.action.OP_AUTO_START", "miui.intent.action.APP_PERM_EDITOR"};
-        for (String action : candidates) {
+        String[] actions = {"miui.intent.action.OP_AUTO_START", "miui.intent.action.APP_PERM_EDITOR"};
+        for (String action : actions) {
             try {
                 Intent i = new Intent(action);
                 i.addCategory(Intent.CATEGORY_DEFAULT);
@@ -100,27 +111,18 @@ public class NotifySetupActivity extends Activity {
             } catch (Exception ignored) {
             }
         }
-        try {
-            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.parse("package:" + getPackageName())));
-        } catch (Exception ignored) {
-        }
+        openAppDetails();
     }
 
-    /** إشعار تجريبي فوري. لو الإذن مقفول بنقوله على الشاشة بدل ما نعمل حاجة من غير ما نبان. */
-    private void testNotification() {
-        Notify.ensureChannel(this);
+    /** تجربة حقيقية: منبه من نفس مسار منبه الصلاة، بعد ٥ ثواني. */
+    private void testAlarm() {
         if (!Notify.allowed(this)) {
             stNotif.setText("الإشعارات مقفولة للتطبيق — افتح الإعدادات واسمح بالإشعارات، وبعدين جرّب تاني.");
-            try {
-                startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
-            } catch (Exception ignored) {
-            }
+            openNotificationSettings();
             return;
         }
-        Notify.post(this, "إشعار تجريبي", "لو شفت الرسالة دي يبقى الإشعارات شغالة تمام.", 999);
-        stNotif.setText("تم: الإشعار المفروض يكون ظهر دلوقتي فوق");
+        PrayerAlarm.testIn(this, 5);
+        stNotif.setText("تمام: بعد ٥ ثواني هيوصل الإشعار والنداء. اقفل التطبيق واقفل الشاشة وسيبه، لازم يوصل برضه.");
     }
 
     @Override
@@ -141,15 +143,17 @@ public class NotifySetupActivity extends Activity {
         stNotif.setTextColor(Ui.col(this, n ? R.attr.appFg : R.attr.appDim));
 
         boolean e = PrayerAlarm.canExact(this);
-        stExact.setText(e ? "مضبوط ✓ الإشعار بيجي في نفس الدقيقة"
-                : "مش مضبوط — النظام ممكن يأخر الإشعار دقايق");
+        stExact.setText(e ? "مضبوط ✓ المنبه بيصحّي التليفون في نفس الدقيقة"
+                : "مش مضبوط — النظام ممكن يأخر الإشعار. دوس الزرار واسمح بالمنبه الدقيق");
         stExact.setTextColor(Ui.col(this, e ? R.attr.appFg : R.attr.appDim));
 
         boolean b = PrayerAlarm.batteryUnrestricted(this);
-        stBattery.setText(b ? "التطبيق مش متقيد ✓" : "النظام ممكن يقفل التطبيق ويضيع الإشعار");
+        stBattery.setText(b ? "من غير قيود ✓"
+                : "النظام ممكن يقفل التطبيق ويأخر الإشعار — خلي البطارية «بدون قيود» (No restrictions)");
         stBattery.setTextColor(Ui.col(this, b ? R.attr.appFg : R.attr.appDim));
 
-        stAutostart.setText("على شاومي: فعّل «التشغيل التلقائي» عشان الإشعار يفضل شغال بعد ما تقفل التليفون");
+        stAutostart.setText("الإعدادات ← التطبيقات ← إدارة التطبيقات ← أوقات الصلاة ← التشغيل التلقائي (Autostart): فعّله\n"
+                + "ونفس الشاشة: حفظ الطاقة (Battery saver) ← بدون قيود (No restrictions)");
         stAutostart.setTextColor(Ui.col(this, R.attr.appDim));
     }
 }

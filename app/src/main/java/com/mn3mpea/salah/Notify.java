@@ -11,7 +11,7 @@ import android.os.Build;
 /** إنشاء قناة الإشعارات وإظهارها. */
 public final class Notify {
 
-    public static final String CHANNEL = "prayers_v2";
+    public static final String CHANNEL = "prayers_v3";
 
     public static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -27,6 +27,7 @@ public final class Notify {
                         .build());
         ch.enableLights(true);
         ch.setBypassDnd(false);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
     }
 
@@ -36,15 +37,17 @@ public final class Notify {
             return false;
         }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        return nm != null && nm.areNotificationsEnabled();
+        if (nm == null || !nm.areNotificationsEnabled()) return false;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = nm.getNotificationChannel(CHANNEL);
+            if (ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
+        }
+        return true;
     }
 
-    public static void post(Context c, String title, String body, int id) {
-        if (!allowed(c)) return;
+    /** إشعار الصلاة نفسه. خدمة النداء بتستخدمه كإشعارها عشان ميبقاش فيه إشعار زيادة. */
+    public static Notification build(Context c, String title, String body, int id) {
         ensureChannel(c);
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-
         Intent open = new Intent(c, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -59,10 +62,21 @@ public final class Notify {
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setSmallIcon(R.drawable.ic_stat_minaret)
                 .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setShowWhen(true)
+                .setWhen(System.currentTimeMillis())
                 .setContentIntent(pi);
         if (Build.VERSION.SDK_INT < 26) {
             b.setPriority(Notification.PRIORITY_HIGH);
         }
-        nm.notify(id, b.build());
+        return b.build();
+    }
+
+    public static void post(Context c, String title, String body, int id) {
+        if (!allowed(c)) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        nm.notify(id, build(c, title, body, id));
     }
 }

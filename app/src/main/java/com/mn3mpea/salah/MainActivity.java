@@ -592,7 +592,6 @@ public class MainActivity extends Activity {
         }
         render();
         PrayerAlarm.schedule(this, lat, lng, methodIndex);
-        GuardService.start(this);
         handler.post(tick);
     }
 
