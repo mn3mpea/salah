@@ -334,7 +334,7 @@ public class QaActivity extends Activity {
         });
     }
 
-    /** المصدر كامل تحت الإجابة: نوعه ومرجعه ونصه، والدرجة لو موجودة. */
+    /** المصدر تحت الإجابة: المرجع، وجزء النص اللي بيجاوب، وزر للنص الكامل. */
     private View citation(JSONObject c) {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.HORIZONTAL);
@@ -354,15 +354,14 @@ public class QaActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView head = new TextView(this);
-        String ref = c.optString("ref", "");
-        head.setText(kindName(c.optString("kind")) + " · " + ref);
+        head.setText(kindName(c.optString("kind")) + " · " + arabicOnly(c.optString("ref", "")));
         head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         head.setTypeface(Type.ui(this));
         head.setTextColor(Ui.col(this, R.attr.appGoldDim));
         col.addView(head);
 
-        TextView ar = new TextView(this);
-        ar.setText(c.optString("ar", ""));
+        final String full = c.optString("ar", "").trim();
+        final TextView ar = new TextView(this);
         ar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         ar.setTypeface(Type.display(this));
         ar.setTextColor(Ui.col(this, R.attr.appFg));
@@ -371,7 +370,27 @@ public class QaActivity extends Activity {
         ar.setPadding(0, dp(6), 0, 0);
         col.addView(ar);
 
-        String grade = c.optString("grade", "");
+        final boolean longText = full.length() > 220;
+        ar.setText(longText ? trimmed(full) : full);
+
+        if (longText) {
+            final TextView more = new TextView(this);
+            more.setText("النص كامل");
+            more.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            more.setTypeface(Type.ui(this));
+            more.setTextColor(Ui.col(this, R.attr.appGoldDim));
+            more.setPadding(0, dp(6), 0, 0);
+            more.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ar.setText(full);
+                    more.setVisibility(View.GONE);
+                }
+            });
+            col.addView(more);
+        }
+
+        String grade = arabicGrade(c.optString("grade", ""));
         if (!TextUtils.isEmpty(grade)) {
             TextView g = new TextView(this);
             g.setText(grade);
@@ -382,6 +401,44 @@ public class QaActivity extends Activity {
             col.addView(g);
         }
         return wrap;
+    }
+
+    /** أول جزء من النص عند حد كلمة، عشان الكارت ما يبقاش أطول من الإجابة. */
+    private static String trimmed(String text) {
+        if (text.length() <= 220) return text;
+        int cut = text.lastIndexOf(' ', 220);
+        if (cut < 120) cut = 220;
+        return text.substring(0, cut).trim() + " …";
+    }
+
+    /** أسماء المحدّثين والحكام بالعربي، ومفيش حرف لاتيني في حاجة بيقراها. */
+    private static String arabicGrade(String grade) {
+        if (TextUtils.isEmpty(grade)) return "";
+        String g = grade;
+        g = g.replace("Ahmad Muhammad Shakir", "أحمد محمد شاكر");
+        g = g.replace("Zubair Ali Zai", "زبير علي زئي");
+        g = g.replace("Al-Albani", "الألباني").replace("Albani", "الألباني");
+        g = g.replace("Darussalam", "دار السلام");
+        g = g.replace("Muhammad Muhsin Khan", "محمد محسن خان");
+        g = g.replace("Sahih", "صحيح").replace("Sahih", "صحيح");
+        g = g.replace("Hasan", "حسن");
+        g = g.replace("Da'if", "ضعيف").replace("Daif", "ضعيف");
+        g = g.replace("Mauquf", "موقوف").replace("Marfu", "مرفوع");
+        return arabicOnly(g);
+    }
+
+    /** بيسيب العربي والأرقام والعلامات، وبيشيل أي لاتيني. */
+    private static String arabicOnly(String text) {
+        if (TextUtils.isEmpty(text)) return "";
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            boolean latin = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+            if (!latin) sb.append(ch);
+        }
+        String out = sb.toString().replaceAll("\\s{2,}", " ").trim();
+        out = out.replaceAll("^[\\s\\-–—·,،]+", "").replaceAll("[\\s\\-–—·,،]+$", "");
+        return out;
     }
 
     private void addNote(String text) {

@@ -114,6 +114,6 @@
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
             android:paddingTop="8dp"
-            android:paddingBottom="48dp" />
+            android:paddingBottom="80dp" />
     </ScrollView>
 </LinearLayout>

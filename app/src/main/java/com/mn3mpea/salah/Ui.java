@@ -66,6 +66,9 @@ public final class Ui {
             if (plain) {
                 if ("display".equals(tv.getTag())) Type.display(tv, false);
                 else Type.ui(tv);
+                // الخط بيتغير بعد أول قياس، فلازم نعيد الرسم عشان مفيش سطر يتقطع
+                tv.requestLayout();
+                tv.invalidate();
             }
             return;
         }

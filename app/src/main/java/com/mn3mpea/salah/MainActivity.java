@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private String placeLabel = Cities.NAMES[0];
 
     private TextView tvHijri, tvDate, tvNextName, tvNextTime;
-    private TextView tvH1, tvU1, tvH2, tvU2, tvWaw, tvPlaceLine, tvAdhkarLine;
+    private TextView tvHero, tvHeroUnit, tvPlaceLine, tvAdhkarLine;
     private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
     private LinearLayout updateCard, timesContainer;
     private TextView tvUpdateTitle, tvUpdateNotes;
@@ -77,11 +77,9 @@ public class MainActivity extends Activity {
         tvHijri = findViewById(R.id.tvHijri);
         tvNextName = findViewById(R.id.tvNextName);
         tvNextTime = findViewById(R.id.tvNextTime);
-        tvH1 = findViewById(R.id.tvH1);
-        tvU1 = findViewById(R.id.tvU1);
-        tvH2 = findViewById(R.id.tvH2);
-        tvU2 = findViewById(R.id.tvU2);
-        tvWaw = findViewById(R.id.tvWaw);
+        tvHero = findViewById(R.id.tvHero);
+        tvHeroUnit = findViewById(R.id.tvHeroUnit);
+        tvHero.setTypeface(Type.uiLight(this));
         tvPlaceLine = findViewById(R.id.tvPlaceLine);
         tvAdhkarLine = findViewById(R.id.tvAdhkarLine);
         tvWirdTitle = findViewById(R.id.tvWirdTitle);
@@ -380,32 +378,21 @@ public class MainActivity extends Activity {
 
         double left = nextTime - cur;
         if (Double.isNaN(nextTime) || left <= 0) {
-            tvWaw.setVisibility(View.GONE);
-            tvH1.setText("--");
-            tvU1.setText("");
-            tvH2.setText("");
-            tvU2.setText("");
+            tvHero.setText("--:--");
+            tvHeroUnit.setText("");
         } else if (left * 60.0 < 1.0) {
-            tvWaw.setVisibility(View.GONE);
-            tvH1.setText("دقيقة");
-            tvU1.setText("");
-            tvH2.setText("");
-            tvU2.setText("");
+            tvHero.setText("دقيقة");
+            tvHeroUnit.setText("باقي");
         } else {
             int totalMinutes = (int) Math.floor(left * 60.0);
             int h = totalMinutes / 60;
             int m = totalMinutes % 60;
-            tvWaw.setVisibility(View.VISIBLE);
             if (h > 0) {
-                tvH1.setText(Quran.arabicNum(h));
-                tvU1.setText("ساعة");
-                tvH2.setText(two(m));
-                tvU2.setText("دقيقة");
+                tvHero.setText(Quran.arabicNum(h) + ":" + two(m));
+                tvHeroUnit.setText("ساعة : دقيقة");
             } else {
-                tvH1.setText(Quran.arabicNum(m));
-                tvU1.setText("دقيقة");
-                tvH2.setText(two((int) (left * 3600.0) % 60));
-                tvU2.setText("ثانية");
+                tvHero.setText(Quran.arabicNum(m) + ":" + two((int) (left * 3600.0) % 60));
+                tvHeroUnit.setText("دقيقة : ثانية");
             }
         }
 

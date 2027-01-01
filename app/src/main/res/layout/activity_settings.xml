@@ -21,9 +21,10 @@
             android:layout_height="wrap_content"
             android:gravity="right"
             android:tag="display"
+            android:maxLines="1"
             android:text="الإعدادات"
             android:textColor="?attr/appFg"
-            android:textSize="28sp" />
+            android:textSize="26sp" />
 
         <TextView
             android:id="@+id/tvSettingsSub"
