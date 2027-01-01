@@ -1,11 +1,12 @@
 package com.mn3mpea.salah;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.DialogInterface;
+import android.graphics.drawable.ColorDrawable;
+import android.view.Window;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -69,7 +70,8 @@ public class QaActivity extends Activity {
                 ask(input.getText().toString());
             }
         });
-        final String preset = getIntent().getStringExtra("ask");
+        String presetExtra = getIntent().getStringExtra("ask");
+        final String preset = presetExtra == null ? null : presetExtra.replace('_', ' ');
         if (!TextUtils.isEmpty(preset)) {
             input.postDelayed(new Runnable() {
                 @Override
@@ -94,17 +96,54 @@ public class QaActivity extends Activity {
         });
     }
 
+    /** تعلّم من الأول: شيت بنفس لغة التطبيق، مش نافذة رمادية. */
     private void showLessons() {
         final String[] names = {"الوضوء", "الصلاة", "الغسل", "الصيام", "الزكاة", "الوسواس"};
-        new AlertDialog.Builder(this)
-                .setTitle("تعلّم من الأول")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        ask(names[which]);
-                    }
-                })
-                .show();
+
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundColor(Ui.col(this, R.attr.appCard));
+        panel.setPadding(dp(24), dp(22), dp(24), dp(10));
+
+        TextView title = new TextView(this);
+        title.setText("تعلّم من الأول");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        title.setTypeface(Type.display(this));
+        title.setTextColor(Ui.col(this, R.attr.appGold));
+        title.setPadding(0, 0, 0, dp(10));
+        panel.addView(title);
+
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        for (int i = 0; i < names.length; i++) {
+            final String name = names[i];
+            TextView row = new TextView(this);
+            row.setText(name);
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            row.setTypeface(Type.ui(this));
+            row.setTextColor(Ui.col(this, R.attr.appFg));
+            row.setPadding(0, dp(15), 0, dp(15));
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    dialog.dismiss();
+                    ask(name);
+                }
+            });
+            panel.addView(row);
+            View line = new View(this);
+            line.setBackgroundColor(Ui.col(this, R.attr.appLine));
+            panel.addView(line, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+        }
+
+        dialog.setContentView(panel);
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Ui.col(this, R.attr.appCard)));
+        }
+        dialog.show();
     }
 
     private void ask(String text) {
