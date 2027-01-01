@@ -20,6 +20,19 @@ public final class Adhan {
     private Adhan() {
     }
 
+    /**
+     * الملف الأساسي Ogg، وفيه نسخة قصيرة WAV جوّه التطبيق كمان.
+     * لو فك الترميز فشل لأي سبب، بنجرّب الـ WAV قبل ما نروح للكلام،
+     * عشان النداء ما يبقاش ساكت على جهاز مش بيفك Ogg.
+     */
+    static void playResource(Context c, MediaPlayer mp, boolean fallback) throws java.io.IOException {
+        int res = fallback ? R.raw.adhan_fallback : R.raw.adhan_haram;
+        android.content.res.AssetFileDescriptor afd = c.getResources().openRawResourceFd(res);
+        mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+        afd.close();
+        Log.i(TAG, "adhan source: " + (fallback ? "wav fallback" : "ogg"));
+    }
+
     /** بيشغّل أذان الحرم من غير خدمة (لو النظام رفض يشغّل الخدمة). */
     public static void playFile(final Context c, final String speech, final Runnable onDone) {
         final int prevVolume = AdhanVolume.raise(c);
@@ -32,9 +45,7 @@ public final class Adhan {
                         .build());
             }
             mp.setVolume(1f, 1f);
-            AssetFileDescriptor afd = c.getResources().openRawResourceFd(R.raw.adhan_haram);
-            mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            afd.close();
+            playResource(c, mp, false);
             mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer p) {
@@ -68,6 +79,35 @@ public final class Adhan {
                         p.release();
                     } catch (Throwable ignored) {
                     }
+                    try {
+                        final MediaPlayer w = new MediaPlayer();
+                        if (Build.VERSION.SDK_INT >= 21) {
+                            w.setAudioAttributes(new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                    .build());
+                        }
+                        playResource(c, w, true);
+                        w.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                            @Override
+                            public void onPrepared(MediaPlayer q) {
+                                q.start();
+                                Log.i(TAG, "wav fallback playing");
+                            }
+                        });
+                        w.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                            @Override
+                            public void onCompletion(MediaPlayer q) {
+                                q.release();
+                                AdhanVolume.restore(c, prevVolume);
+                                done(onDone);
+                            }
+                        });
+                        w.prepareAsync();
+                        return true;
+                    } catch (Throwable t) {
+                        Log.w(TAG, "wav fallback failed: " + t);
+                    }
                     AdhanVolume.restore(c, prevVolume);
                     speak(c, speech, onDone);
                     return true;
@@ -96,10 +136,14 @@ public final class Adhan {
                         return;
                     }
                     try {
-                        int r = tts.setLanguage(new Locale("ar"));
-                        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-                            tts.setLanguage(Locale.getDefault());
+                        int avail = tts.isLanguageAvailable(new Locale("ar"));
+                        if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            // مفيش صوت عربي متسطّب: بنسكت بدل ما نحاول ننزّله من النت
+                            Log.w(TAG, "no offline arabic voice: " + avail);
+                            done(onDone);
+                            return;
                         }
+                        tts.setLanguage(new Locale("ar"));
                         tts.setSpeechRate(0.92f);
                         if (Build.VERSION.SDK_INT >= 21) {
                             tts.setAudioAttributes(new android.media.AudioAttributes.Builder()

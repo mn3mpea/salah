@@ -8,4 +8,5 @@
     <attr name="appOnFg" format="color" />
     <attr name="appGold" format="color" />
     <attr name="appGoldDim" format="color" />
+    <attr name="appGreen" format="color" />
 </resources>

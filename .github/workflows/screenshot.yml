@@ -64,9 +64,10 @@ jobs:
             sleep 3
             adb shell pm grant com.mn3mpea.salah android.permission.POST_NOTIFICATIONS || true
             adb shell pm grant com.mn3mpea.salah android.permission.ACCESS_FINE_LOCATION || true
+            adb shell dumpsys deviceidle whitelist +com.mn3mpea.salah || true
             adb emu geo fix 31.2922 29.9894 || true
             adb shell cmd uimode night yes
-            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<int name="city" value="0" />\n<int name="method" value="0" />\n<int name="theme_mode" value="3" />\n<boolean name="notif_card_done" value="true" />\n<boolean name="onboarded" value="true" />\n<int name="kh_days" value="30" />\n<long name="kh_start" value="%s" />\n<int name="kh_done" value="100" />\n<string name="adh_%s_morning">9,9,9,9,9,9,9,0,0,0</string>\n<string name="adh_%s_evening">9,9,9,9,9,0,0,0</string>\n</map>\n' "$(( $(date +%s) * 1000 - 432000000 ))" "$(adb shell date +%F | tr -d '\r')" "$(adb shell date +%F | tr -d '\r')" > /tmp/salah_prefs.xml
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<int name="city" value="0" />\n<int name="method" value="0" />\n<int name="theme_mode" value="3" />\n<boolean name="notif_card_done" value="false" />\n<boolean name="onboarded" value="true" />\n<int name="kh_days" value="30" />\n<long name="kh_start" value="%s" />\n<int name="kh_done" value="100" />\n<string name="adh_%s_morning">9,9,9,9,9,9,9,0,0,0</string>\n<string name="adh_%s_evening">9,9,9,9,9,0,0,0</string>\n</map>\n' "$(( $(date +%s) * 1000 - 432000000 ))" "$(adb shell date +%F | tr -d '\r')" "$(adb shell date +%F | tr -d '\r')" > /tmp/salah_prefs.xml
             cat /tmp/salah_prefs.xml
             adb push /tmp/salah_prefs.xml /data/local/tmp/salah.xml
             adb shell run-as com.mn3mpea.salah mkdir -p shared_prefs
@@ -79,7 +80,7 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 7
-            adb shell input tap 540 1170 || true
+            adb shell input tap 200 220 || true
             sleep 3
             adb exec-out screencap -p > 02_home.png
             adb shell input swipe 540 1700 540 900
@@ -137,6 +138,11 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity
             sleep 4
+            adb exec-out screencap -p > 13f_qa_history_restored.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --ez showHistory true
+            sleep 4
+            adb exec-out screencap -p > 13g_qa_history_list.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity --ez teach true
             sleep 4
@@ -146,9 +152,13 @@ jobs:
             sleep 4
             adb exec-out screencap -p > 14_tasbeeh.png
             adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.PrayerLogActivity
+            sleep 4
+            adb exec-out screencap -p > 14b_prayer_log.png
+            adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
-            adb shell input tap 540 1170 || true
+            adb shell input tap 200 220 || true
             sleep 2
             adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "٣:٤١ م" --ei idx -1
             sleep 5
@@ -161,9 +171,42 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 7
-            adb shell input tap 540 1170 || true
+            adb shell input tap 200 220 || true
             sleep 3
             adb exec-out screencap -p > 16_home_light.png
+            adb shell input keyevent 3
+            sleep 2
+            adb shell input swipe 540 1900 540 600
+            sleep 3
+            adb exec-out screencap -p > 17_icon.png
+            adb shell input keyevent 4
+            adb shell svc wifi disable || true
+            adb shell svc data disable || true
+            adb shell settings put global airplane_mode_on 1
+            adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true || true
+            sleep 4
+            adb shell ping -c 1 -W 2 8.8.8.8 && echo STILL_ONLINE || echo "network is off"
+            adb logcat -c
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "٣:٤١ م" --ei idx -1
+            sleep 9
+            adb logcat -d -s SalahAdhan | tail -25
+            adb shell cmd statusbar expand-notifications || true
+            sleep 3
+            adb exec-out screencap -p > 18_adhan_offline.png
+            adb shell input keyevent 4 || true
+            adb shell dumpsys audio | grep -E "USAGE_ALARM" | tail -3 || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 112
+            sleep 6
+            adb shell input tap 630 228
+            sleep 7
+            adb exec-out screencap -p > 19_quran_offline.png
+            adb logcat -d | grep -iE "MediaPlayer|NuPlayer|AudioTrack|AwesomePlayer" | tail -12 || true
+            adb shell settings put global airplane_mode_on 0
+            adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true
+            adb shell svc wifi enable || true
+            adb shell svc data enable || true
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
       - name: Commit the screenshots into the repo
         run: |

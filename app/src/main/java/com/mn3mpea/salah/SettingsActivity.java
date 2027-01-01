@@ -25,6 +25,7 @@ public class SettingsActivity extends Activity {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        Defaults.apply(this);
         container = findViewById(R.id.settingsContainer);
         // العنوان بيتبني في الكود عشان يفضل سطر واحد مهما كان حجم الشاشة
         LinearLayout root = findViewById(R.id.settingsRoot);

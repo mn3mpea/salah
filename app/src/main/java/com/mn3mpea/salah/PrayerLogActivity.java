@@ -71,7 +71,7 @@ public class PrayerLogActivity extends Activity {
             row.setText((on ? "✓  " : "○  ") + NAMES[i]);
             row.setTextSize(19);
             row.setPadding(dp(16), dp(16), dp(16), dp(16));
-            row.setTextColor(on ? 0xFFC9A45C : Ui.col(this, R.attr.appFg));
+            row.setTextColor(on ? 0xFF3DDC84 : Ui.col(this, R.attr.appFg));
             row.setBackgroundResource(R.drawable.bg_card);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
