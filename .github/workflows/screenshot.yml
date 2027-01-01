@@ -58,38 +58,16 @@ jobs:
             adb shell pm grant com.mn3mpea.salah android.permission.ACCESS_FINE_LOCATION || true
             adb emu geo fix 31.2922 29.9894 || true
             adb shell cmd uimode night yes
-
-            DATE=$(adb shell date +%F | tr -d '\r')
-            NOW=$(date +%s000); START=$((NOW - 5*86400000))
-            echo "seeding prefs for $DATE"
-            {
-              echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>'
-              echo '<map>'
-              echo '  <int name="city" value="0" />'
-              echo '  <int name="method" value="0" />'
-              echo '  <int name="theme_mode" value="3" />'
-              echo '  <boolean name="notif_card_done" value="true" />'
-              echo '  <boolean name="onboarded" value="true" />'
-              echo "  <int name=\"kh_days\" value=\"30\" />"
-              echo "  <long name=\"kh_start\" value=\"$START\" />"
-              echo '  <int name="kh_done" value="100" />'
-              echo "  <string name=\"adh_${DATE}_morning\">9,9,9,9,9,9,9,0,0,0</string>"
-              echo "  <string name=\"adh_${DATE}_evening\">9,9,9,9,9,0,0,0</string>"
-              echo '</map>'
-            } > /tmp/salah_prefs.xml
+            printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<int name="city" value="0" />\n<int name="method" value="0" />\n<int name="theme_mode" value="3" />\n<boolean name="notif_card_done" value="true" />\n<boolean name="onboarded" value="true" />\n<int name="kh_days" value="30" />\n<long name="kh_start" value="%s" />\n<int name="kh_done" value="100" />\n<string name="adh_%s_morning">9,9,9,9,9,9,9,0,0,0</string>\n<string name="adh_%s_evening">9,9,9,9,9,0,0,0</string>\n</map>\n' "$(( $(date +%s) * 1000 - 432000000 ))" "$(adb shell date +%F | tr -d '\r')" "$(adb shell date +%F | tr -d '\r')" > /tmp/salah_prefs.xml
             cat /tmp/salah_prefs.xml
             adb push /tmp/salah_prefs.xml /data/local/tmp/salah.xml
             adb shell run-as com.mn3mpea.salah mkdir -p shared_prefs
             adb shell "run-as com.mn3mpea.salah sh -c 'cat /data/local/tmp/salah.xml > shared_prefs/salah.xml'"
             adb shell "run-as com.mn3mpea.salah cat shared_prefs/salah.xml"
-
-            echo "== 1. الإهداء"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.DedicationActivity
             sleep 6
             adb exec-out screencap -p > 01_dedication.png
-
-            echo "== 2. الرئيسية"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 7
@@ -101,8 +79,6 @@ jobs:
             adb shell input swipe 540 1700 540 900
             sleep 3
             adb exec-out screencap -p > 03_home_scrolled.png
-
-            echo "== 3. أذكار الصباح"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.AdhkarActivity --es set morning
             sleep 7
@@ -110,14 +86,10 @@ jobs:
             adb shell input swipe 540 1600 540 800
             sleep 3
             adb exec-out screencap -p > 05_adhkar_morning_scrolled.png
-
-            echo "== 4. أذكار المساء"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.AdhkarActivity --es set evening
             sleep 6
             adb exec-out screencap -p > 06_adhkar_evening.png
-
-            echo "== 5. القرآن"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QuranActivity
             sleep 6
@@ -130,14 +102,10 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 2 --ez tajweed false
             sleep 6
             adb exec-out screencap -p > 09_surah_plain.png
-
-            echo "== 6. الإعدادات"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.SettingsActivity
             sleep 5
             adb exec-out screencap -p > 10_settings.png
-
-            echo "== 7. الأدعية والختمة والورد والسؤال"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.DuasActivity
             sleep 5
@@ -154,8 +122,6 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.TasbeehActivity
             sleep 4
             adb exec-out screencap -p > 14_tasbeeh.png
-
-            echo "== 8. الإشعار وقت الصلاة (نصه زي ما هو)"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
@@ -169,8 +135,6 @@ jobs:
             sleep 3
             adb exec-out screencap -p > 15_notification.png
             adb shell input keyevent 4 || true
-
-            echo "== 9. الوضع النهاري"
             adb shell cmd uimode night no
             adb shell run-as com.mn3mpea.salah sh -c 'sed -i "s/theme_mode\" value=\"3/theme_mode\" value=\"2/" shared_prefs/salah.xml' || true
             adb shell am force-stop com.mn3mpea.salah
@@ -181,10 +145,7 @@ jobs:
             adb shell input keyevent 4 || true
             sleep 3
             adb exec-out screencap -p > 16_home_light.png
-
-            echo "== crashes?"
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
-
       - name: Commit the screenshots into the repo
         run: |
           mkdir -p shots/5.0
