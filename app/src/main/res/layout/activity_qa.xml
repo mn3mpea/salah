@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/appBg"
+    android:gravity="center"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="34dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="1dp"
+        android:background="?attr/appGold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:gravity="center"
+        android:tag="display"
+        android:text="قريبًا"
+        android:textColor="?attr/appGold"
+        android:textSize="30sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:gravity="center"
+        android:lineSpacingExtra="10dp"
+        android:tag="display"
+        android:text="هنا هيكون فيه مكان تسأل فيه عن دينك وتلاقي إجابة موثوقة، بإذن الله."
+        android:textColor="?attr/appFg"
+        android:textSize="20sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:lineSpacingExtra="6dp"
+        android:text="الجزء ده لسه بيتظبط، ومش هنكتب إجابات من عندنا."
+        android:textColor="?attr/appDim"
+        android:textSize="13sp" />
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="30dp"
+        android:background="?attr/appGold" />
+</LinearLayout>

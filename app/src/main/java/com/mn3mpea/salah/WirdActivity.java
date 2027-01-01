@@ -53,10 +53,10 @@ public class WirdActivity extends Activity {
         TextView title = new TextView(this);
         title.setText("ورد اليوم " + Quran.arabicNum(day) + " - اليوم " + Quran.arabicNum(day)
                 + " من " + Quran.arabicNum(days));
-        title.setTextSize(19);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTextSize(24);
+        title.setTypeface(Type.display(this));
         title.setGravity(Gravity.CENTER);
-        title.setTextColor(Ui.col(this, R.attr.appFg));
+        title.setTextColor(Ui.col(this, R.attr.appGold));
         box.addView(title);
 
         int startPage = Khatma.targetByDay(this, day - 1) + 1;

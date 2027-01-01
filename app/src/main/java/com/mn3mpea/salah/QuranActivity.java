@@ -147,8 +147,9 @@ public class QuranActivity extends Activity {
 
             TextView num = new TextView(QuranActivity.this);
             num.setText(Quran.arabicNum(s.number));
-            num.setTextSize(15);
-            num.setTextColor(Ui.col(QuranActivity.this, R.attr.appDim));
+            num.setTextSize(13);
+            num.setTextColor(Ui.col(QuranActivity.this, R.attr.appGoldDim));
+            num.setTypeface(Type.ui(QuranActivity.this));
             num.setGravity(Gravity.CENTER);
             row.addView(num, new LinearLayout.LayoutParams(dp(40), LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -158,15 +159,16 @@ public class QuranActivity extends Activity {
 
             TextView name = new TextView(QuranActivity.this);
             name.setText("سورة " + s.name);
-            name.setTextSize(18);
+            name.setTextSize(21);
             name.setTextColor(Ui.col(QuranActivity.this, R.attr.appFg));
-            name.setTypeface(null, Typeface.BOLD);
+            name.setTypeface(Type.display(QuranActivity.this));
             text.addView(name);
 
             TextView meta = new TextView(QuranActivity.this);
             meta.setText(Quran.arabicNum(s.ayat) + " آية · " + s.place);
             meta.setTextSize(12);
             meta.setTextColor(Ui.col(QuranActivity.this, R.attr.appDim));
+            meta.setTypeface(Type.ui(QuranActivity.this));
             meta.setPadding(0, dp(3), 0, 0);
             text.addView(meta);
 

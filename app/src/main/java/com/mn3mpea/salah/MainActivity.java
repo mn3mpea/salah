@@ -149,6 +149,12 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, QuranActivity.class));
             }
         });
+        findViewById(R.id.btnQa).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, QaActivity.class));
+            }
+        });
         findViewById(R.id.btnQibla).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

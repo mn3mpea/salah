@@ -221,6 +221,20 @@
             android:textColor="?attr/appOnFg"
             android:textSize="17sp" />
 
+
+        <TextView
+            android:id="@+id/btnQa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:paddingTop="15dp"
+            android:paddingBottom="15dp"
+            android:text="اسأل · سؤال في الدين"
+            android:textColor="?attr/appFg"
+            android:textSize="15sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
