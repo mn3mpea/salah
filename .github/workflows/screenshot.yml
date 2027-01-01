@@ -164,4 +164,11 @@ jobs:
           git config user.email "salah@users.noreply.github.com"
           git add shots/5.0
           git commit -m "لقطات 5.0 من المحاكي" || echo "nothing to commit"
-          git push origin HEAD:main || true
+          for i in 1 2 3 4; do git fetch origin main && git rebase origin/main && git push origin HEAD:main && break || sleep 5; done
+
+      - name: Keep the screenshots as an artifact too
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-5.0
+          path: "*.png"
