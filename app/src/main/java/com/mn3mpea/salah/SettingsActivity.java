@@ -26,6 +26,8 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
         container = findViewById(R.id.settingsContainer);
+        android.widget.TextView title = findViewById(R.id.tvSettingsTitle);
+        title.setTypeface(Type.display(this));
         TextView sub = findViewById(R.id.tvSettingsSub);
         sub.setText("المكان والحساب والمظهر والتنبيهات");
         TextView ver = findViewById(R.id.tvVersion);
