@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private String placeLabel = Cities.NAMES[0];
 
     private TextView tvHijri, tvDate, tvNextName, tvNextTime;
-    private TextView tvH1, tvU1, tvH2, tvU2, tvPlaceLine, tvAdhkarLine;
+    private TextView tvH1, tvU1, tvH2, tvU2, tvWaw, tvPlaceLine, tvAdhkarLine;
     private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
     private LinearLayout updateCard, timesContainer;
     private TextView tvUpdateTitle, tvUpdateNotes;
@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
         tvU1 = findViewById(R.id.tvU1);
         tvH2 = findViewById(R.id.tvH2);
         tvU2 = findViewById(R.id.tvU2);
+        tvWaw = findViewById(R.id.tvWaw);
         tvPlaceLine = findViewById(R.id.tvPlaceLine);
         tvAdhkarLine = findViewById(R.id.tvAdhkarLine);
         tvWirdTitle = findViewById(R.id.tvWirdTitle);
@@ -245,7 +246,7 @@ public class MainActivity extends Activity {
             int from = done + 1;
             int to = Math.min(Khatma.TOTAL_PAGES, done + portion);
             tvWirdBody.setText("من صفحة " + Quran.arabicNum(from) + " لصفحة " + Quran.arabicNum(to)
-                    + " · " + Quran.arabicNum(portion) + " صفحات");
+                    + " · " + Quran.arabicNum(portion) + (portion >= 3 && portion <= 10 ? " صفحات" : " صفحة"));
         }
         tvWirdProgress.setText("خلصت " + Quran.arabicNum(done) + " من "
                 + Quran.arabicNum(Khatma.TOTAL_PAGES) + " صفحة");
@@ -379,11 +380,13 @@ public class MainActivity extends Activity {
 
         double left = nextTime - cur;
         if (Double.isNaN(nextTime) || left <= 0) {
+            tvWaw.setVisibility(View.GONE);
             tvH1.setText("--");
             tvU1.setText("");
             tvH2.setText("");
             tvU2.setText("");
         } else if (left * 60.0 < 1.0) {
+            tvWaw.setVisibility(View.GONE);
             tvH1.setText("دقيقة");
             tvU1.setText("");
             tvH2.setText("");
@@ -392,6 +395,7 @@ public class MainActivity extends Activity {
             int totalMinutes = (int) Math.floor(left * 60.0);
             int h = totalMinutes / 60;
             int m = totalMinutes % 60;
+            tvWaw.setVisibility(View.VISIBLE);
             if (h > 0) {
                 tvH1.setText(Quran.arabicNum(h));
                 tvU1.setText("ساعة");

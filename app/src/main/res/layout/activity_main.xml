@@ -39,11 +39,12 @@
             android:id="@+id/tvNextName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="52dp"
+            android:layout_marginTop="40dp"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:tag="display"
             android:textColor="?attr/appGold"
-            android:textSize="30sp" />
+            android:textSize="34sp" />
 
         <LinearLayout
             android:id="@+id/heroRow"
@@ -58,9 +59,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:tag="display"
                 android:textColor="?attr/appFg"
-                android:textSize="78sp" />
+                android:textSize="66sp" />
 
             <TextView
                 android:id="@+id/tvU1"
@@ -73,13 +75,25 @@
                 android:textSize="15sp" />
 
             <TextView
+                android:id="@+id/tvWaw"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="10dp"
+                android:paddingBottom="10dp"
+                android:text="و"
+                android:textColor="?attr/appDim"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/tvH2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:tag="display"
                 android:textColor="?attr/appFg"
-                android:textSize="78sp" />
+                android:textSize="66sp" />
 
             <TextView
                 android:id="@+id/tvU2"
@@ -113,7 +127,7 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="2dp"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="24dp"
             android:background="?attr/appLine">
 
             <View
@@ -129,7 +143,7 @@
             android:id="@+id/timesContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="20dp"
             android:baselineAligned="false"
             android:orientation="horizontal" />
 
