@@ -58,6 +58,8 @@ public class MainActivity extends Activity {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        // لو النداء اتقطع قبل ما يرجّع صوت المنبه، بنرجّعه هنا
+        AdhanVolume.recoverStale(this);
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         cityIndex = prefs.getInt("city", 0);

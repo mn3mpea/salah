@@ -22,6 +22,7 @@ public final class Adhan {
 
     /** بيشغّل أذان الحرم من غير خدمة (لو النظام رفض يشغّل الخدمة). */
     public static void playFile(final Context c, final String speech, final Runnable onDone) {
+        final int prevVolume = AdhanVolume.raise(c);
         try {
             final MediaPlayer mp = new MediaPlayer();
             if (Build.VERSION.SDK_INT >= 21) {
@@ -30,6 +31,7 @@ public final class Adhan {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build());
             }
+            mp.setVolume(1f, 1f);
             AssetFileDescriptor afd = c.getResources().openRawResourceFd(R.raw.adhan_haram);
             mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
@@ -41,6 +43,7 @@ public final class Adhan {
                         Log.i(TAG, "inline adhan started: " + p.getDuration() + " ms");
                     } catch (Throwable t) {
                         Log.w(TAG, "inline adhan start failed: " + t);
+                        AdhanVolume.restore(c, prevVolume);
                         done(onDone);
                     }
                 }
@@ -53,6 +56,7 @@ public final class Adhan {
                         p.release();
                     } catch (Throwable ignored) {
                     }
+                    AdhanVolume.restore(c, prevVolume);
                     done(onDone);
                 }
             });
@@ -64,6 +68,7 @@ public final class Adhan {
                         p.release();
                     } catch (Throwable ignored) {
                     }
+                    AdhanVolume.restore(c, prevVolume);
                     speak(c, speech, onDone);
                     return true;
                 }
@@ -71,6 +76,7 @@ public final class Adhan {
             mp.prepareAsync();
         } catch (Throwable t) {
             Log.w(TAG, "inline adhan failed: " + t);
+            AdhanVolume.restore(c, prevVolume);
             speak(c, speech, onDone);
         }
     }

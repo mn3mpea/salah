@@ -36,6 +36,7 @@ public class AdhanService extends Service {
     private String speech;
     private boolean usingTts;
     private boolean finished;
+    private int prevVolume = -1;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private final Runnable giveUp = new Runnable() {
@@ -112,6 +113,8 @@ public class AdhanService extends Service {
     /** أذان الحرم من ملف جوّه التطبيق، على مسار المنبه. */
     private void startAudio() {
         try {
+            // صوت المنبه لأعلى درجة قبل النداء، ونرجّعه زي ما كان أول ما يخلص
+            prevVolume = AdhanVolume.raise(this);
             player = new MediaPlayer();
             if (Build.VERSION.SDK_INT >= 21) {
                 player.setAudioAttributes(new AudioAttributes.Builder()
@@ -119,6 +122,8 @@ public class AdhanService extends Service {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build());
             }
+            player.setVolume(1f, 1f);
+            Log.i(TAG, "player volume 1.0");
             AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.adhan_haram);
             player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
             afd.close();
@@ -214,6 +219,8 @@ public class AdhanService extends Service {
         finished = true;
         handler.removeCallbacksAndMessages(null);
         releasePlayer();
+        AdhanVolume.restore(this, prevVolume);
+        prevVolume = -1;
         releaseWake();
         try {
             if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH);
@@ -229,6 +236,8 @@ public class AdhanService extends Service {
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         releasePlayer();
+        AdhanVolume.restore(this, prevVolume);
+        prevVolume = -1;
         releaseWake();
         super.onDestroy();
     }

@@ -56,6 +56,19 @@ jobs:
           B=$("$APKSIGNER" verify --print-certs new.apk | grep -i 'SHA-256' | head -1 | awk '{print $NF}')
           if [ "$A" = "$B" ]; then echo "SAME SIGNING KEY: $A"; else echo "DIFFERENT SIGNING KEY"; exit 1; fi
 
+      - name: Measure the adhan file inside both APKs
+        run: |
+          rm -rf /tmp/ao /tmp/an && mkdir -p /tmp/ao /tmp/an
+          unzip -o -q old.apk 'res/raw/adhan_haram.ogg' -d /tmp/ao
+          unzip -o -q new.apk 'res/raw/adhan_haram.ogg' -d /tmp/an
+          ls -l /tmp/ao/res/raw/adhan_haram.ogg /tmp/an/res/raw/adhan_haram.ogg
+          for pair in "OLD /tmp/ao/res/raw/adhan_haram.ogg" "NEW /tmp/an/res/raw/adhan_haram.ogg"; do
+            set -- $pair
+            echo "== $1: $(stat -c%s "$2") bytes"
+            ffprobe -hide_banner -v error -show_entries stream=codec_name,sample_rate,channels -of default=nw=1 "$2"
+            ffmpeg -hide_banner -nostats -i "$2" -af ebur128=peak=true -f null - 2>&1 | sed -n '/Summary/,$p' | grep -E 'I:|LRA:|Peak:'
+          done
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -339,6 +352,8 @@ jobs:
             sleep 150
             echo "ADHAN FULL LENGTH:"
             adb logcat -d -s SalahAdhan | grep -E "audio ready|audio started|adhan playing|audio done" | tail -30 || true
+            echo "VOLUME RAISE AND RESTORE IN THE REAL ALARM:"
+            adb logcat -d -s SalahAdhan | grep -E "alarm volume|player volume" | tail -10 || true
             echo "PLAYBACK AFTER THE END:"
             adb shell dumpsys audio | grep -E "usage=USAGE_ALARM" | tail -4 || true
 
@@ -361,6 +376,31 @@ jobs:
             adb logcat -d -s SalahAdhan | tail -8 || true
             echo "PLAYBACK AFTER STOP:"
             adb shell dumpsys audio | grep -E "usage=USAGE_ALARM" | tail -4 || true
+
+            echo "== ADHAN VOLUME: alarm volume at the bottom, screen off, app killed"
+            adb shell settings put global zen_mode 1 || true
+            adb shell media volume --stream 4 --set 1 || adb shell cmd media_session volume --stream 4 --set 1 || true
+            echo "ALARM VOLUME BEFORE:"
+            adb shell dumpsys audio | grep -A6 'STREAM_ALARM' | grep -E 'STREAM_ALARM|Current' | head -4 || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell input keyevent 26
+            sleep 2
+            adb logcat -c
+            adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "2:41 م" --ei idx -1
+            sleep 12
+            echo "ALARM VOLUME WHILE THE ADHAN PLAYS:"
+            adb shell dumpsys audio | grep -A6 'STREAM_ALARM' | grep -E 'STREAM_ALARM|Current' | head -4 || true
+            echo "VOLUME LOG WHILE PLAYING:"
+            adb logcat -d -s SalahAdhan | grep -E "alarm volume|player volume|audio ready|audio started|adhan playing" | head -12 || true
+            echo "PROCESS WHILE PLAYING: $(adb shell pidof com.mn3mpea.salah || echo dead)"
+            adb shell am startservice -n com.mn3mpea.salah/.AdhanService -a com.mn3mpea.salah.STOP_ADHAN || true
+            sleep 6
+            echo "ALARM VOLUME AFTER THE STOP:"
+            adb shell dumpsys audio | grep -A6 'STREAM_ALARM' | grep -E 'STREAM_ALARM|Current' | head -4 || true
+            echo "VOLUME LOG AFTER THE STOP:"
+            adb logcat -d -s SalahAdhan | grep -E "alarm volume|stopped by the user" | head -12 || true
+            adb shell settings put global zen_mode 0 || true
+            adb shell input keyevent 224 || true
 
             echo "== UPDATE CARD: fake a newer version.json, capture the card and the download"
             gh release download latest -p version.json -O /tmp/real-version.json || true

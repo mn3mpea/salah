@@ -44,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
-          NOTES=$(printf 'الإصدار %s\n\nالجديد في النسخة:\n- النداء بقى أذان الحرم المكي مسجّل جوّه التطبيق، بيشتغل من غير نت\n- زرار «إيقاف النداء» في الإشعار لو عايز تسكته\n- لو الملف ما اشتغلش لأي سبب، بيرجع للنداء بالكلام بدل السكوت' "$VER")
+          NOTES=$(printf 'الإصدار %s\n\nالجديد في النسخة:\n- الأذان بقى أعلى بكتير: الصوت نفسه اتظبط على أعلى مستوى مسموع من غير تشويش\n- وقت النداء التطبيق بيرفع صوت المنبه لآخره، وبيرجّعه زي ما كان أول ما النداء يخلص\n- باقي كل حاجة زي ما هي: نفس الإشعار، ونفس زرار «إيقاف النداء»، ومنبه في وقته بالظبط' "$VER")
           CODE=$(sed -n 's/.*versionCode \([0-9]*\)/\1/p' app/build.gradle | head -1)
           SIZE=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk)
           printf '{"versionCode": %s, "versionName": "%s", "size": %s}\n' "$CODE" "$VER" "$SIZE" > version.json

@@ -10,5 +10,7 @@ public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         PrayerAlarm.reschedule(context);
+        // لو التليفون قفل والنداء شغال، صوت المنبه بيرجع زي ما كان
+        AdhanVolume.recoverStale(context);
     }
 }
