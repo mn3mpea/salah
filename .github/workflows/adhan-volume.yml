@@ -1,0 +1,79 @@
+name: adhan-volume
+
+# إثبات صوت النداء: المنبه على أقل درجة، والشاشة مقفولة، والتطبيق مقفول،
+# والنداء بيشتغل لآخره، وبعدها بنشوف الصوت رجع زي ما كان.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Decode signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/salah.jks"
+
+      - name: Build APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/salah.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleDebug --no-daemon -q
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Raise and restore on the emulator
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.mn3mpea.salah android.permission.POST_NOTIFICATIONS || true
+
+            echo "== المنبه على أقل درجة قبل النداء"
+            adb shell cmd media_session volume --stream 4 --set 1 || adb shell media volume --stream 4 --set 1 || true
+            adb shell dumpsys audio | grep -A4 'STREAM_ALARM:' | grep -E 'STREAM_ALARM|Current'
+
+            adb shell am start -n com.mn3mpea.salah/.MainActivity || true
+            sleep 8
+            adb shell input keyevent 3
+            sleep 2
+            adb shell am kill com.mn3mpea.salah || true
+            adb shell input keyevent 26
+            sleep 2
+            echo "PROCESS BEFORE: $(adb shell pidof com.mn3mpea.salah || echo dead)"
+            echo "SCREEN: $(adb shell dumpsys power | grep -m1 mWakefulness)"
+
+            adb logcat -c
+            adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "2:41 م" --ei idx -1
+            sleep 20
+            echo "== أثناء النداء"
+            adb shell dumpsys audio | grep -A4 'STREAM_ALARM:' | grep -E 'STREAM_ALARM|Current'
+
+            echo "== النداء لآخره (١٧٦ ثانية)"
+            sleep 175
+            echo "== بعد ما النداء خلص"
+            adb shell dumpsys audio | grep -A4 'STREAM_ALARM:' | grep -E 'STREAM_ALARM|Current'
+            echo "VOLUME LOG:"
+            adb logcat -d -s SalahAdhan | grep -E "alarm volume|player volume|audio ready|audio done|stopped by the user" | tail -20
+            echo "PLAYBACK PROGRESS:"
+            adb logcat -d -s SalahAdhan | grep -E "adhan playing" | tail -4
+            echo "CRASHES:"
+            adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -10 || true
