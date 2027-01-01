@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ليل: أسود دافي بمسحة خضرا، وأخضر غامق هادي، وذهب صغير -->
+    <!-- ليل: أسود هادي، أخضر غامق هو اللون، والذهبي لمسة واحدة صغيرة -->
     <color name="bg">#0F1211</color>
     <color name="surface">#151A18</color>
     <color name="fg">#EDE7DB</color>
@@ -8,6 +8,7 @@
     <color name="line">#26302B</color>
     <color name="accent">#4E8A72</color>
     <color name="accent_dim">#35604F</color>
+    <color name="green">#5FAF8B</color>
     <color name="gold">#B08D4F</color>
     <color name="icon_bg">#16302A</color>
     <!-- نهار: ورق كريمي وحبر غامق -->
@@ -18,5 +19,6 @@
     <color name="line_light">#DED9CC</color>
     <color name="accent_light">#2E5C4A</color>
     <color name="accent_dim_light">#6E8F80</color>
+    <color name="green_light">#2E7D57</color>
     <color name="gold_light">#8A6B2C</color>
 </resources>

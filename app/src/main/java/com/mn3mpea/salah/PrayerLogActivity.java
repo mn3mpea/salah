@@ -99,7 +99,7 @@ public class PrayerLogActivity extends Activity {
                 tick.setText(on ? "✓" : "○");
                 tick.setTextSize(17);
                 tick.setGravity(Gravity.CENTER);
-                tick.setTextColor(on ? Ui.col(this, R.attr.appGold) : Ui.col(this, R.attr.appDim));
+                tick.setTextColor(on ? Ui.col(this, R.attr.appGreen) : Ui.col(this, R.attr.appDim));
                 LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(dp(34), dp(34));
                 tick.setLayoutParams(tp);
                 tick.setOnClickListener(new View.OnClickListener() {

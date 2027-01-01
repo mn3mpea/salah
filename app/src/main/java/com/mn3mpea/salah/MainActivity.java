@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         tvNextTime = findViewById(R.id.tvNextTime);
         tvHero = findViewById(R.id.tvHero);
         tvHeroUnit = findViewById(R.id.tvHeroUnit);
-        tvHero.setTypeface(Type.uiLight(this));
+        tvHero.setTypeface(Type.ui(this));
         tvPlaceLine = findViewById(R.id.tvPlaceLine);
         tvSebha = findViewById(R.id.tvSebha);
         tvAdhkarCount = findViewById(R.id.tvAdhkarCount);
@@ -417,7 +417,7 @@ public class MainActivity extends Activity {
         rowStatus.setText(okNotif ? "الإشعارات: مضبوطة ✓"
                 : "الإشعارات: محتاجة إذن — دوس هنا");
         rowStatus.setVisibility(View.VISIBLE);
-        rowStatus.setTextColor(okNotif ? Ui.col(this, R.attr.appGold) : 0xFFB4643C);
+        rowStatus.setTextColor(okNotif ? Ui.col(this, R.attr.appGreen) : 0xFFC2703C);
         if (rowNotif != null) rowNotif.setText("إعدادات الإشعارات والتنبيهات  ▾");
         String set = Adhkar.currentSet(this);
         java.util.List<Adhkar.Item> items = Adhkar.set(this, set);

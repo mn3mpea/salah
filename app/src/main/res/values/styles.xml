@@ -10,6 +10,7 @@
         <item name="appOnFg">@color/bg</item>
         <item name="appGold">@color/accent</item>
         <item name="appGoldDim">@color/accent_dim</item>
+        <item name="appGreen">@color/green</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
@@ -29,6 +30,7 @@
         <item name="appOnFg">@color/bg</item>
         <item name="appGold">@color/accent</item>
         <item name="appGoldDim">@color/accent_dim</item>
+        <item name="appGreen">@color/green</item>
         <item name="android:windowBackground">@color/surface</item>
         <item name="android:statusBarColor">@color/surface</item>
         <item name="android:navigationBarColor">@color/surface</item>
@@ -48,6 +50,7 @@
         <item name="appOnFg">@color/bg_light</item>
         <item name="appGold">@color/accent_light</item>
         <item name="appGoldDim">@color/accent_dim_light</item>
+        <item name="appGreen">@color/green_light</item>
         <item name="android:windowBackground">@color/bg_light</item>
         <item name="android:statusBarColor">@color/bg_light</item>
         <item name="android:navigationBarColor">@color/bg_light</item>

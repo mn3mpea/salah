@@ -26,8 +26,8 @@
 
             <ImageView
                 android:id="@+id/icLogo"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
                 android:contentDescription="@string/app_name"
                 android:src="@drawable/ic_minaret" />
 
@@ -38,8 +38,8 @@
                 android:letterSpacing="0.06"
                 android:tag="display"
                 android:text="@string/app_name"
-                android:textColor="?attr/appFg"
-                android:textSize="26sp" />
+                android:textColor="@color/gold"
+                android:textSize="20sp" />
         </LinearLayout>
 
         <!-- التاريخ -->
@@ -87,37 +87,36 @@
             android:includeFontPadding="false"
             android:tag="display"
             android:textColor="?attr/appFg"
-            android:textSize="30sp" />
-
-        <TextView
-            android:id="@+id/tvHero"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.03"
-            android:maxLines="1"
-            android:textColor="?attr/appFg"
-            android:textSize="74sp" />
-
-        <TextView
-            android:id="@+id/tvHeroUnit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:textColor="?attr/appDim"
-            android:textSize="13sp" />
+            android:textSize="22sp" />
 
         <TextView
             android:id="@+id/tvNextTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:textColor="?attr/appFg"
             android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/tvHero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/appFg"
+            android:textSize="36sp" />
+
+        <TextView
+            android:id="@+id/tvHeroUnit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:textColor="?attr/appDim"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tvPlaceLine"
