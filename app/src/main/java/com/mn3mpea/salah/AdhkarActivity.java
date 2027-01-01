@@ -197,10 +197,9 @@ public class AdhkarActivity extends Activity {
         Adhkar.Item item = items.get(index);
         int left = Math.max(0, item.count - counts[index]);
         if (left == 0) {
-            counter.setText("تم ✓");
-            counter.setTextColor(Ui.col(this, R.attr.appOnFg));
-            counter.setBackgroundResource(R.drawable.bg_ring_done);
-            counter.setBackgroundResource(R.drawable.bg_button);
+            counter.setText("✓");
+            counter.setTextColor(Ui.col(this, R.attr.appGold));
+            counter.setBackgroundResource(R.drawable.bg_chip_on);
         } else {
             counter.setText(Quran.arabicNum(left));
             counter.setTextColor(Ui.col(this, R.attr.appGold));

@@ -124,9 +124,7 @@ public class AdhanService extends Service {
             }
             player.setVolume(1f, 1f);
             Log.i(TAG, "player volume 1.0");
-            AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.adhan_haram);
-            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            afd.close();
+            Adhan.playResource(this, player, false);
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
@@ -153,7 +151,37 @@ public class AdhanService extends Service {
                 @Override
                 public boolean onError(MediaPlayer mp, int what, int extra) {
                     Log.w(TAG, "adhan audio error what=" + what + " extra=" + extra);
-                    fallbackToSpeech();
+                    // جرّب النسخة القصيرة WAV قبل ما تسيب النداء للكلام
+                    try {
+                        releasePlayer();
+                        player = new MediaPlayer();
+                        if (Build.VERSION.SDK_INT >= 21) {
+                            player.setAudioAttributes(new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                    .build());
+                        }
+                        player.setVolume(1f, 1f);
+                        Adhan.playResource(AdhanService.this, player, true);
+                        player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                            @Override
+                            public void onPrepared(MediaPlayer p2) {
+                                p2.start();
+                                Log.i(TAG, "wav fallback playing");
+                            }
+                        });
+                        player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                            @Override
+                            public void onCompletion(MediaPlayer p2) {
+                                Log.i(TAG, "wav fallback done");
+                                finish();
+                            }
+                        });
+                        player.prepareAsync();
+                    } catch (Throwable t) {
+                        Log.w(TAG, "wav fallback failed: " + t);
+                        fallbackToSpeech();
+                    }
                     return true;
                 }
             });

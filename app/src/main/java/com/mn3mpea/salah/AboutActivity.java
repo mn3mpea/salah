@@ -24,6 +24,7 @@ public class AboutActivity extends Activity {
         sc.addView(box);
 
         add(box, "المصادر والتراخيص", 24, true);
+        add(box, "سبحة — أوقات الصلاة والأذكار والقرآن. النسخة " + Ping.versionName(this), 14, false);
         add(box, "نص القرآن الكريم: مشروع تنزيل (Tanzil Project)، برخصة Creative Commons Attribution 3.0. "
                 + "النص منسوخ كما هو بدون تغيير. المصدر: tanzil.net", 15, false);
         add(box, "ضبط التجويد: بيانات quran-ws/quran-tajweed، برخصة Creative Commons Attribution 4.0 "

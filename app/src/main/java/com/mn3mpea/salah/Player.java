@@ -33,11 +33,24 @@ public final class Player {
             mp = new MediaPlayer();
             if (f.exists()) {
                 mp.setDataSource(f.getAbsolutePath());
-            } else if (Audio.juzBundled(r, surah)) {
+            } else if (surah >= 78 && surah <= 114) {
+                // جزء عمّ محفوظ جوّه التطبيق بصوت العفاسي: بيشتغل بدون نت مع أي قارئ مختار
                 android.content.res.AssetFileDescriptor afd = c.getAssets().openFd(Audio.juzAsset(surah));
                 mp.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
                 afd.close();
+                if (!Audio.juzBundled(r, surah)) {
+                    android.widget.Toast.makeText(c,
+                            "السورة دي محفوظة جوّه التطبيق بصوت العفاسي — بتشتغل بدون نت",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
             } else {
+                if (!online(c)) {
+                    android.widget.Toast.makeText(c,
+                            "السورة دي محتاجة إنترنت أو تنزيل. جزء عمّ شغال بدون نت من غير تنزيل.",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    cb.onState(false, "استمع");
+                    return;
+                }
                 mp.setDataSource(Audio.url(r, surah));
             }
             key = k;
@@ -57,6 +70,9 @@ public final class Player {
             mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override
                 public boolean onError(MediaPlayer mediaPlayer, int what, int extra) {
+                    android.widget.Toast.makeText(c,
+                            "الصوت مش راضي يشتغل — جرّب قارئ تاني أو نزّل السورة",
+                            android.widget.Toast.LENGTH_LONG).show();
                     cb.onState(false, "استمع");
                     return true;
                 }
@@ -64,6 +80,19 @@ public final class Player {
             mp.prepareAsync();
         } catch (Throwable t) {
             cb.onState(false, "استمع");
+        }
+    }
+
+    /** هل فيه نت دلوقتي؟ عشان نقول له الحقيقة بدل ما يسكت. */
+    static boolean online(Context c) {
+        try {
+            android.net.ConnectivityManager cm =
+                    (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            android.net.NetworkInfo n = cm.getActiveNetworkInfo();
+            return n != null && n.isConnected();
+        } catch (Throwable t) {
+            return true;
         }
     }
 

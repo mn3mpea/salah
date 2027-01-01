@@ -44,8 +44,9 @@ public class MainActivity extends Activity {
     private String placeLabel = Cities.NAMES[0];
 
     private TextView tvHijri, tvDate, tvNextName, tvNextTime;
-    private TextView tvHero, tvHeroUnit, tvPlaceLine, tvAdhkarLine;
+    private TextView tvHero, tvHeroUnit, tvPlaceLine;
     private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
+    private TextView tvSebha, tvAdhkarCount, tvAdhkarHint, tvAdhkarTitle;
     private LinearLayout updateCard, timesContainer;
     private TextView tvUpdateTitle, tvUpdateNotes;
     private View heroBar;
@@ -65,6 +66,7 @@ public class MainActivity extends Activity {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Defaults.apply(this);
         AdhanVolume.recoverStale(this);
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -81,7 +83,10 @@ public class MainActivity extends Activity {
         tvHeroUnit = findViewById(R.id.tvHeroUnit);
         tvHero.setTypeface(Type.uiLight(this));
         tvPlaceLine = findViewById(R.id.tvPlaceLine);
-        tvAdhkarLine = findViewById(R.id.tvAdhkarLine);
+        tvSebha = findViewById(R.id.tvSebha);
+        tvAdhkarCount = findViewById(R.id.tvAdhkarCount);
+        tvAdhkarHint = findViewById(R.id.tvAdhkarHint);
+        tvAdhkarTitle = findViewById(R.id.tvAdhkarTitle);
         tvWirdTitle = findViewById(R.id.tvWirdTitle);
         tvWirdBody = findViewById(R.id.tvWirdBody);
         tvWirdProgress = findViewById(R.id.tvWirdProgress);
@@ -112,10 +117,36 @@ public class MainActivity extends Activity {
                 openAdhkar(null);
             }
         });
-        tvAdhkarLine.setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.cardSebha).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0) + 1;
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", n).apply();
+                try {
+                    android.os.Vibrator vb = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                    if (vb != null) vb.vibrate(16);
+                } catch (Throwable ignored) {
+                }
+                renderSebha();
+            }
+        });
+        findViewById(R.id.cardSebha).setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                startActivity(new Intent(MainActivity.this, TasbeehActivity.class));
+                return true;
+            }
+        });
+        findViewById(R.id.cardAdhkar).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 openAdhkar(null);
+            }
+        });
+        findViewById(R.id.cardWird).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, KhatmaActivity.class));
             }
         });
         findViewById(R.id.btnKhatma).setOnClickListener(new View.OnClickListener() {
@@ -253,6 +284,11 @@ public class MainActivity extends Activity {
         btnWirdDone.setTextColor(Ui.col(this, marked ? R.attr.appDim : R.attr.appGold));
     }
 
+    private void renderSebha() {
+        int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0);
+        if (tvSebha != null) tvSebha.setText(Quran.arabicNum(n));
+    }
+
     /** مواقيت النهاردة في سطر واحد هادي: الاسم فوق والوقت تحته. */
     private void buildTimeRow() {
         timesContainer.removeAllViews();
@@ -333,7 +369,14 @@ public class MainActivity extends Activity {
         String hijri = Hijri.today();
         tvHijri.setText(hijri.isEmpty() ? "" : hijri);
         tvPlaceLine.setText(placeLabel + " · " + PrayerTimes.METHOD_NAMES[methodIndex]);
-        tvAdhkarLine.setText(Adhkar.line(this, Adhkar.currentSet(this)) + "   ←");
+        renderSebha();
+        String set = Adhkar.currentSet(this);
+        java.util.List<Adhkar.Item> items = Adhkar.set(this, set);
+        int done = Adhkar.doneCount(this, set);
+        tvAdhkarTitle.setText(Adhkar.MORNING.equals(set) ? "أذكار الصباح" : "أذكار المساء");
+        tvAdhkarCount.setText(done >= items.size() && !items.isEmpty()
+                ? "تم ✓" : Quran.arabicNum(done) + " / " + Quran.arabicNum(items.size()));
+        tvAdhkarHint.setText(done >= items.size() && !items.isEmpty() ? "خلصتها النهاردة" : "دوس تكمّل");
         renderWird();
 
         for (int i = 0; i < 6; i++) {

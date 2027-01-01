@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ليل: أسود دافي وذهبي -->
-    <color name="bg">#0A0907</color>
-    <color name="surface">#12100C</color>
-    <color name="fg">#F3EDE1</color>
-    <color name="dim">#8C8578</color>
-    <color name="line">#241F17</color>
-    <color name="gold">#C9A45C</color>
-    <color name="gold_dim">#8A6E33</color>
+    <!-- ليل: أسود دافي بمسحة خضرا، وأخضر غامق هادي، وذهب صغير -->
+    <color name="bg">#0F1211</color>
+    <color name="surface">#151A18</color>
+    <color name="fg">#EDE7DB</color>
+    <color name="dim">#93998F</color>
+    <color name="line">#26302B</color>
+    <color name="accent">#4E8A72</color>
+    <color name="accent_dim">#35604F</color>
+    <color name="gold">#B08D4F</color>
+    <color name="icon_bg">#16302A</color>
     <!-- نهار: ورق كريمي وحبر غامق -->
-    <color name="bg_light">#F6F1E7</color>
-    <color name="surface_light">#FFFCF5</color>
-    <color name="fg_light">#17140E</color>
-    <color name="dim_light">#6B6357</color>
-    <color name="line_light">#E1D8C4</color>
-    <color name="gold_light">#96762F</color>
-    <color name="gold_dim_light">#B79A5B</color>
+    <color name="bg_light">#F6F2E9</color>
+    <color name="surface_light">#FFFDF7</color>
+    <color name="fg_light">#171A17</color>
+    <color name="dim_light">#5F665F</color>
+    <color name="line_light">#DED9CC</color>
+    <color name="accent_light">#2E5C4A</color>
+    <color name="accent_dim_light">#6E8F80</color>
+    <color name="gold_light">#8A6B2C</color>
 </resources>

@@ -164,6 +164,39 @@ jobs:
             adb shell input tap 540 1170 || true
             sleep 3
             adb exec-out screencap -p > 16_home_light.png
+            adb shell input keyevent 3
+            sleep 2
+            adb shell input swipe 540 1900 540 600
+            sleep 3
+            adb exec-out screencap -p > 17_icon.png
+            adb shell input keyevent 4
+            adb shell svc wifi disable || true
+            adb shell svc data disable || true
+            adb shell settings put global airplane_mode_on 1
+            adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true || true
+            sleep 4
+            adb shell ping -c 1 -W 2 8.8.8.8 && echo STILL_ONLINE || echo "network is off"
+            adb logcat -c
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "٣:٤١ م" --ei idx -1
+            sleep 9
+            adb logcat -d -s SalahAdhan | tail -25
+            adb shell cmd statusbar expand-notifications || true
+            sleep 3
+            adb exec-out screencap -p > 18_adhan_offline.png
+            adb shell input keyevent 4 || true
+            adb shell dumpsys audio | grep -E "USAGE_ALARM" | tail -3 || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.SurahActivity --ei surah 112
+            sleep 6
+            adb shell input tap 630 228
+            sleep 7
+            adb exec-out screencap -p > 19_quran_offline.png
+            adb logcat -d | grep -iE "MediaPlayer|NuPlayer|AudioTrack|AwesomePlayer" | tail -12 || true
+            adb shell settings put global airplane_mode_on 0
+            adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true
+            adb shell svc wifi enable || true
+            adb shell svc data enable || true
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true
       - name: Commit the screenshots into the repo
         run: |
