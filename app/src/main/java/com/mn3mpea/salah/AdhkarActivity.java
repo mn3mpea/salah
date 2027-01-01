@@ -156,9 +156,8 @@ public class AdhkarActivity extends Activity {
         counter.setTextSize(15);
         counter.setTypeface(Type.uiMedium(this));
         counter.setGravity(Gravity.CENTER);
-        counter.setMinWidth(dp(64));
-        counter.setPadding(dp(18), dp(8), dp(18), dp(8));
-        row.addView(counter);
+        counter.setGravity(Gravity.CENTER);
+        row.addView(counter, new LinearLayout.LayoutParams(dp(52), dp(52)));
         if (index < countViews.length) countViews[index] = counter;
 
         paintCounter(index, counter);

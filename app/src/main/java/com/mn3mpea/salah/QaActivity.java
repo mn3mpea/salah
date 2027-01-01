@@ -324,6 +324,14 @@ public class QaActivity extends Activity {
         lp.topMargin = dp(18);
         chat.addView(block);
         chat.addView(line, lp);
+
+        // الشاشة تروح على أول الإجابة، مش على آخر المراجع
+        scroll.post(new Runnable() {
+            @Override
+            public void run() {
+                scroll.smoothScrollTo(0, Math.max(0, block.getTop() - dp(12)));
+            }
+        });
     }
 
     /** المصدر كامل تحت الإجابة: نوعه ومرجعه ونصه، والدرجة لو موجودة. */

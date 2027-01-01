@@ -38,9 +38,9 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="left"
-            android:text="من الأول"
+            android:text="↺ من الأول"
             android:textColor="?attr/appDim"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
