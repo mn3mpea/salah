@@ -174,10 +174,10 @@ public class KhatmaActivity extends Activity {
             lp.setMargins(dp(4), dp(4), dp(4), dp(4));
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             bg.setCornerRadius(dp(10));
-            bg.setColor(done ? 0xFF1B5E20 : Ui.col(this, R.attr.appLine));
+            bg.setColor(done ? 0xFFC9A45C : Ui.col(this, R.attr.appLine));
             cell.setBackground(bg);
             cell.setTextColor(done ? 0xFFFFFFFF : Ui.col(this, R.attr.appFg));
-            if (d == today && !done) bg.setStroke(dp(2), 0xFF3DDC84);
+            if (d == today && !done) bg.setStroke(dp(2), 0xFFC9A45C);
             cell.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

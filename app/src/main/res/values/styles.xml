@@ -1,51 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- الوضع الغامق -->
+    <!-- الأساس: ليل — أسود وذهبي -->
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="appBg">#000000</item>
-        <item name="appFg">#FFFFFF</item>
-        <item name="appDim">#9E9E9E</item>
-        <item name="appLine">#242424</item>
-        <item name="appCard">#0B0B0B</item>
-        <item name="appOnFg">#000000</item>
+        <item name="appBg">@color/bg</item>
+        <item name="appFg">@color/fg</item>
+        <item name="appDim">@color/dim</item>
+        <item name="appLine">@color/line</item>
+        <item name="appCard">@color/surface</item>
+        <item name="appOnFg">@color/bg</item>
+        <item name="appGold">@color/gold</item>
+        <item name="appGoldDim">@color/gold_dim</item>
         <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">#000000</item>
-        <item name="android:navigationBarColor">#000000</item>
-        <item name="android:colorAccent">#FFFFFF</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#9E9E9E</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:textColorPrimary">@color/fg</item>
+        <item name="android:textColorSecondary">@color/dim</item>
+        <item name="android:windowAnimationStyle">@style/AppFade</item>
     </style>
 
-    <!-- الوضع الغامق (رمادي غامق) -->
+    <!-- غامق: نفس الفكرة بس أفتح درجة -->
     <style name="AppTheme.Dark" parent="android:Theme.Material.NoActionBar">
-        <item name="appBg">#121212</item>
-        <item name="appFg">#FFFFFF</item>
-        <item name="appDim">#A6A6A6</item>
-        <item name="appLine">#2E2E2E</item>
-        <item name="appCard">#1C1C1C</item>
-        <item name="appOnFg">#000000</item>
-        <item name="android:windowBackground">#121212</item>
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
-        <item name="android:colorAccent">#FFFFFF</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#A6A6A6</item>
+        <item name="appBg">@color/surface</item>
+        <item name="appFg">@color/fg</item>
+        <item name="appDim">@color/dim</item>
+        <item name="appLine">@color/line</item>
+        <item name="appCard">@color/bg</item>
+        <item name="appOnFg">@color/bg</item>
+        <item name="appGold">@color/gold</item>
+        <item name="appGoldDim">@color/gold_dim</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:textColorPrimary">@color/fg</item>
+        <item name="android:textColorSecondary">@color/dim</item>
+        <item name="android:windowAnimationStyle">@style/AppFade</item>
     </style>
 
-    <!-- الوضع الفاتح -->
+    <!-- نهار: ورق وحبر -->
     <style name="AppTheme.Light" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="appBg">#FFFFFF</item>
-        <item name="appFg">#121212</item>
-        <item name="appDim">#5E5E5E</item>
-        <item name="appLine">#E2E2E2</item>
-        <item name="appCard">#F5F5F5</item>
-        <item name="appOnFg">#FFFFFF</item>
+        <item name="appBg">@color/bg_light</item>
+        <item name="appFg">@color/fg_light</item>
+        <item name="appDim">@color/dim_light</item>
+        <item name="appLine">@color/line_light</item>
+        <item name="appCard">@color/surface_light</item>
+        <item name="appOnFg">@color/bg_light</item>
+        <item name="appGold">@color/gold_light</item>
+        <item name="appGoldDim">@color/gold_dim_light</item>
         <item name="android:windowBackground">@color/bg_light</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:colorAccent">#121212</item>
-        <item name="android:textColorPrimary">#121212</item>
-        <item name="android:textColorSecondary">#5E5E5E</item>
+        <item name="android:statusBarColor">@color/bg_light</item>
+        <item name="android:navigationBarColor">@color/bg_light</item>
+        <item name="android:colorAccent">@color/gold_light</item>
+        <item name="android:textColorPrimary">@color/fg_light</item>
+        <item name="android:textColorSecondary">@color/dim_light</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/AppFade</item>
+    </style>
+
+    <!-- انتقالات هادية بين الشاشات -->
+    <style name="AppFade" parent="android:Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/fade_out</item>
     </style>
 </resources>

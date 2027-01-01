@@ -126,7 +126,7 @@ public class QiblaActivity extends Activity implements SensorEventListener {
         float diff = Math.abs(((rot % 360) + 540) % 360 - 180);
         if (diff < 5) {
             degrees.setText("إنت في اتجاه القبلة ✓");
-            arrow.setTextColor(0xFF3DDC84);
+            arrow.setTextColor(0xFFC9A45C);
         } else {
             degrees.setText("لف التليفون لحد ما السهم يبقى لفوق");
             arrow.setTextColor(Ui.col(this, R.attr.appFg));

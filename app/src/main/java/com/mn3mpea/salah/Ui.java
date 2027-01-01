@@ -3,9 +3,16 @@ package com.mn3mpea.salah;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Typeface;
 import android.util.TypedValue;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
-/** الوضع الغامق والفاتح: تلقائي زي النظام، أو يختاره هو، والاختيار بيفضل محفوظ. */
+/**
+ * المظهر: ليل (أسود وذهبي) أو نهار (ورق وحبر)، وبيتبع النظام لو المستخدم عايز.
+ * وكمان بيحط الخطوط: أميري للنصوص الكبيرة، وIBM Plex Sans Arabic للواجهة.
+ */
 public final class Ui {
 
     public static final String PREFS = "salah";
@@ -38,8 +45,34 @@ public final class Ui {
         return isDark(c) ? R.style.AppTheme : R.style.AppTheme_Light;
     }
 
-    public static void apply(Activity a) {
+    public static void apply(final Activity a) {
         a.setTheme(styleRes(a));
+        // الخطوط بتتحط بعد ما الشاشة تترسم، عشان تلحق كل العناصر
+        a.getWindow().getDecorView().post(new Runnable() {
+            @Override
+            public void run() {
+                polish(a.getWindow().getDecorView());
+            }
+        });
+    }
+
+    /** بيحط خط الواجهة على كل نص لسه من غير خط، وأميري على النصوص المعلّمة. */
+    public static void polish(View root) {
+        if (root == null) return;
+        if (root instanceof TextView) {
+            TextView tv = (TextView) root;
+            Typeface tf = tv.getTypeface();
+            boolean plain = tf == null || tf.equals(Typeface.DEFAULT) || tf.equals(Typeface.DEFAULT_BOLD);
+            if (plain) {
+                if ("display".equals(tv.getTag())) Type.display(tv, false);
+                else Type.ui(tv);
+            }
+            return;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) polish(g.getChildAt(i));
+        }
     }
 
     public static int col(Context c, int attr) {
@@ -48,17 +81,21 @@ public final class Ui {
         return tv.data;
     }
 
+    public static int gold(Context c) {
+        return col(c, R.attr.appGold);
+    }
+
     public static String modeLabel(Context c) {
         int m = mode(c);
         if (m == MODE_DARK) return "غامق";
-        if (m == MODE_LIGHT) return "فاتح";
-        if (m == MODE_BLACK) return "أسود";
-        return "زي النظام (" + (isDark(c) ? "أسود" : "فاتح") + ")";
+        if (m == MODE_LIGHT) return "نهار";
+        if (m == MODE_BLACK) return "ليل";
+        return "زي النظام (" + (isDark(c) ? "ليل" : "نهار") + ")";
     }
 
     /** يلوّن الشعار بلون النص بتاع الوضع الحالي. */
     public static void tintLogo(Activity a) {
-        android.view.View v = a.findViewById(R.id.icLogo);
+        View v = a.findViewById(R.id.icLogo);
         if (v instanceof android.widget.ImageView) {
             ((android.widget.ImageView) v).setColorFilter(col(a, R.attr.appFg));
         }

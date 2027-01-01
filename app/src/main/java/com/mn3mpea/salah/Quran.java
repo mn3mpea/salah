@@ -106,7 +106,10 @@ public final class Quran {
     private static final char[] AR = {'٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'};
 
     public static String arabicNum(int n) {
-        String d = String.valueOf(n);
+        return arabicNum(String.valueOf(n));
+    }
+
+    public static String arabicNum(String d) {
         StringBuilder b = new StringBuilder(d.length());
         for (int i = 0; i < d.length(); i++) {
             char ch = d.charAt(i);

@@ -18,11 +18,12 @@ public class AboutActivity extends Activity {
         ScrollView sc = new ScrollView(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(20);
-        box.setPadding(p, p, p, p);
+        int p = dp(24);
+        box.setPadding(p, p, p, dp(40));
+        sc.setBackgroundColor(Ui.col(this, R.attr.appBg));
         sc.addView(box);
 
-        add(box, "المصادر والتراخيص", 20, true);
+        add(box, "المصادر والتراخيص", 24, true);
         add(box, "نص القرآن الكريم: مشروع تنزيل (Tanzil Project)، برخصة Creative Commons Attribution 3.0. "
                 + "النص منسوخ كما هو بدون تغيير. المصدر: tanzil.net", 15, false);
         add(box, "ضبط التجويد: بيانات quran-ws/quran-tajweed، برخصة Creative Commons Attribution 4.0 "
@@ -43,6 +44,10 @@ public class AboutActivity extends Activity {
                 + "فهرس الصفحات الرسمي بتاع تنزيل، فالختمة والورد بيتحسبوا بنفس تقسيم المصحف.", 15, false);
         add(box, "خط المصحف: Amiri Quran برخصة SIL Open Font License 1.1، محفوظ جوّه التطبيق ومش معتمد على خط الجهاز. "
                 + "github.com/aliftype/amiri", 15, false);
+        add(box, "خط الواجهة: IBM Plex Sans Arabic برخصة SIL Open Font License 1.1، محفوظ جوّه التطبيق. "
+                + "github.com/IBM/plex", 15, false);
+        add(box, "خط النصوص الكبيرة (أسماء الصلوات، الوقت الباقي، الأذكار والدعاء): Amiri برخصة SIL Open Font License 1.1، "
+                + "محفوظ جوّه التطبيق. github.com/aliftype/amiri", 15, false);
         add(box, "التفسير الميسر: بيتحمّل وقت الحاجة من Quran.com API ومش محفوظ جوه التطبيق. "
                 + "Quran data provided by Quran Foundation.", 15, false);
         add(box, "الترجمة الإنجليزية غير مضمّنة في التطبيق.", 15, false);
@@ -59,9 +64,14 @@ public class AboutActivity extends Activity {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextSize(size);
-        tv.setTextColor(Ui.col(this, R.attr.appFg));
-        tv.setLineSpacing(dp(6), 1f);
-        if (bold) tv.setTypeface(null, android.graphics.Typeface.BOLD);
+        tv.setTextColor(bold ? Ui.col(this, R.attr.appGold) : Ui.col(this, R.attr.appFg));
+        tv.setLineSpacing(dp(7), 1f);
+        if (bold) {
+            Type.display(tv, false);
+            tv.setTextSize(24);
+        } else {
+            Type.ui(tv);
+        }
         tv.setPadding(0, 0, 0, dp(14));
         tv.setAutoLinkMask(Linkify.WEB_URLS);
         box.addView(tv);
