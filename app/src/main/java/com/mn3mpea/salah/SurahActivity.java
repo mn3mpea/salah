@@ -227,7 +227,7 @@ public class SurahActivity extends Activity {
     }
 
     private void updateTajweedChip() {
-        btnTajweed.setText(tajweed ? "التجويد: مفعّل" : "التجويد: مقفول");
+        btnTajweed.setText(tajweed ? "التجويد ✓" : "التجويد ✕");
     }
 
     private CharSequence numberedTajweed(String tagged, int ayahNo) {

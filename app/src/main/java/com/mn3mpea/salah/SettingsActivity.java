@@ -26,8 +26,18 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
         container = findViewById(R.id.settingsContainer);
-        android.widget.TextView title = findViewById(R.id.tvSettingsTitle);
+        // العنوان بيتبني في الكود عشان يفضل سطر واحد مهما كان حجم الشاشة
+        LinearLayout root = findViewById(R.id.settingsRoot);
+        TextView title = new TextView(this);
+        title.setText("الإعدادات");
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 25);
         title.setTypeface(Type.display(this));
+        title.setTextColor(Ui.col(this, R.attr.appFg));
+        title.setSingleLine(true);
+        title.setGravity(Gravity.RIGHT);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        root.addView(title, 0, tp);
         TextView sub = findViewById(R.id.tvSettingsSub);
         sub.setText("المكان والحساب والمظهر والتنبيهات");
         TextView ver = findViewById(R.id.tvVersion);

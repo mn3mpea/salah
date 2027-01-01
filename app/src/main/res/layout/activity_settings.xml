@@ -7,6 +7,7 @@
     android:scrollbars="none">
 
     <LinearLayout
+        android:id="@+id/settingsRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -15,18 +16,6 @@
         android:paddingEnd="28dp"
         android:paddingTop="34dp"
         android:paddingBottom="40dp">
-
-        <TextView
-            android:id="@+id/tvSettingsTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="none"
-            android:gravity="right"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:text="الإعدادات"
-            android:textColor="?attr/appFg"
-            android:textSize="26sp" />
 
         <TextView
             android:id="@+id/tvSettingsSub"
