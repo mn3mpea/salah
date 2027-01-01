@@ -76,6 +76,14 @@ public class QaActivity extends Activity {
                 }
             }, 600);
         }
+        if (getIntent().getBooleanExtra("teach", false)) {
+            input.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    showLessons();
+                }
+            }, 500);
+        }
         findViewById(R.id.tvTeach).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
