@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -415,8 +416,8 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 View parent = (View) heroBar.getParent();
-                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) heroBar.getLayoutParams();
-                lp.width = Math.round(parent.getWidth() * f);
+                ViewGroup.LayoutParams lp = heroBar.getLayoutParams();
+                lp.width = Math.max(0, Math.round(parent.getWidth() * f));
                 heroBar.setLayoutParams(lp);
             }
         });

@@ -49,12 +49,15 @@ jobs:
           api-level: 33
           target: default
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
           script: |
             adb shell su 0 setprop persist.sys.timezone Africa/Cairo || true
             adb shell settings put global auto_time_zone 0 || true
             adb shell wm size 1080x2340
             adb shell wm density 440
+            adb shell wm size
+            adb shell wm density
             adb install -r new.apk
             adb root
             adb wait-for-device
