@@ -137,6 +137,11 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity
             sleep 4
+            adb exec-out screencap -p > 13f_qa_history_restored.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --ez showHistory true
+            sleep 4
+            adb exec-out screencap -p > 13g_qa_history_list.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity --ez teach true
             sleep 4
@@ -145,6 +150,10 @@ jobs:
             adb shell am start -n com.mn3mpea.salah/.TasbeehActivity
             sleep 4
             adb exec-out screencap -p > 14_tasbeeh.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.PrayerLogActivity
+            sleep 4
+            adb exec-out screencap -p > 14b_prayer_log.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6

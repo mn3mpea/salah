@@ -31,6 +31,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.text.SimpleDateFormat;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -50,6 +52,11 @@ public class QaActivity extends Activity {
     private EditText input;
     private boolean busy;
     private final List<String[]> history = new ArrayList<>();
+    private JSONArray convs;
+    private LinearLayout streamBlock;
+    private TextView streamBody;
+    private int convIndex = -1;
+    private TextView tvConvTitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +101,178 @@ public class QaActivity extends Activity {
                 showLessons();
             }
         });
+
+        tvConvTitle = findViewById(R.id.tvConvTitle);
+        convs = QaStore.load(this);
+        findViewById(R.id.tvHistory).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showHistory();
+            }
+        });
+        findViewById(R.id.tvNew).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startNew();
+            }
+        });
+        if (TextUtils.isEmpty(preset) && !getIntent().getBooleanExtra("teach", false)
+                && convs.length() > 0) {
+            openConv(convs.length() - 1);
+        }
+        if (getIntent().getBooleanExtra("showHistory", false)) {
+            input.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    showHistory();
+                }
+            }, 500);
+        }
+    }
+
+    /** نفتح محادثة قديمة زي ما كانت: أسئلته وردودها. */
+    private void openConv(int i) {
+        if (i < 0 || i >= convs.length()) return;
+        convIndex = i;
+        chat.removeAllViews();
+        history.clear();
+        JSONObject conv = convs.optJSONObject(i);
+        if (conv == null) return;
+        tvConvTitle.setText(conv.optString("title", "محادثة جديدة"));
+        JSONArray turns = conv.optJSONArray("turns");
+        if (turns == null || turns.length() == 0) {
+            empty.setVisibility(View.VISIBLE);
+            return;
+        }
+        empty.setVisibility(View.GONE);
+        for (int k = 0; k < turns.length(); k++) {
+            JSONObject t = turns.optJSONObject(k);
+            if (t == null) continue;
+            String q = t.optString("q", "");
+            String raw = t.optString("a", "");
+            if (!TextUtils.isEmpty(q)) addQuestion(q);
+            if (!TextUtils.isEmpty(raw)) {
+                try {
+                    addAnswer(new JSONObject(raw), q);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        scrollDown();
+    }
+
+    private void startNew() {
+        convIndex = -1;
+        chat.removeAllViews();
+        history.clear();
+        empty.setVisibility(View.VISIBLE);
+        if (tvConvTitle != null) tvConvTitle.setText("محادثة جديدة");
+    }
+
+    /** نحفظ السؤال والرد كامل على التليفون. */
+    private void persistTurn(String question, String raw) {
+        try {
+            JSONObject conv;
+            if (convIndex >= 0 && convIndex < convs.length()) {
+                conv = convs.getJSONObject(convIndex);
+            } else {
+                conv = QaStore.create(question, System.currentTimeMillis());
+                convs.put(conv);
+                convIndex = convs.length() - 1;
+            }
+            QaStore.addTurn(conv, question, raw);
+            QaStore.trim(convs);
+            if (convIndex >= convs.length()) convIndex = convs.length() - 1;
+            QaStore.save(this, convs);
+            tvConvTitle.setText(conv.optString("title", "محادثة جديدة"));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** السجل: محادثاته اللي فاتت، يتنقل بينها ويكمّل. */
+    private void showHistory() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundColor(Ui.col(this, R.attr.appCard));
+        panel.setPadding(dp(24), dp(22), dp(24), dp(12));
+
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        TextView title = new TextView(this);
+        title.setText("السجل");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        title.setTypeface(Type.display(this));
+        title.setTextColor(Ui.col(this, R.attr.appGold));
+        title.setPadding(0, 0, 0, dp(10));
+        panel.addView(title);
+
+        if (convs.length() == 0) {
+            TextView none = new TextView(this);
+            none.setText("لسه مفيش محادثات. أول سؤال يبدأ واحدة.");
+            none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            none.setTypeface(Type.ui(this));
+            none.setTextColor(Ui.col(this, R.attr.appDim));
+            none.setPadding(0, dp(8), 0, dp(16));
+            panel.addView(none);
+        }
+
+        for (int i = convs.length() - 1; i >= 0; i--) {
+            final int index = i;
+            final JSONObject conv = convs.optJSONObject(i);
+            if (conv == null) continue;
+
+            TextView row = new TextView(this);
+            int turns = QaStore.turnCount(conv);
+            String when = "";
+            try {
+                when = new SimpleDateFormat("d MMM · h:mm a", new Locale("ar"))
+                        .format(new java.util.Date(conv.optLong("at", 0)));
+            } catch (Throwable ignored) {
+            }
+            row.setText(conv.optString("title", "محادثة") + "\n"
+                    + when + " · " + Quran.arabicNum(turns) + " سؤال");
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            row.setTypeface(Type.ui(this));
+            row.setTextColor(i == convIndex ? Ui.col(this, R.attr.appGold) : Ui.col(this, R.attr.appFg));
+            row.setLineSpacing(dp(4), 1f);
+            row.setPadding(0, dp(13), 0, dp(13));
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    dialog.dismiss();
+                    openConv(index);
+                }
+            });
+            panel.addView(row);
+
+            View line = new View(this);
+            line.setBackgroundColor(Ui.col(this, R.attr.appLine));
+            panel.addView(line, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+        }
+
+        TextView fresh = new TextView(this);
+        fresh.setText("+  محادثة جديدة");
+        fresh.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        fresh.setTypeface(Type.ui(this));
+        fresh.setTextColor(Ui.col(this, R.attr.appGold));
+        fresh.setPadding(0, dp(16), 0, dp(10));
+        fresh.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                startNew();
+            }
+        });
+        panel.addView(fresh);
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(panel);
+        dialog.setContentView(sv);
+        Window w = dialog.getWindow();
+        if (w != null) w.setBackgroundDrawable(new ColorDrawable(Ui.col(this, R.attr.appCard)));
+        dialog.show();
     }
 
     /** تعلّم من الأول: شيت بنفس لغة التطبيق، مش نافذة رمادية. */
@@ -166,12 +345,20 @@ public class QaActivity extends Activity {
                 String failure = null;
                 for (int attempt = 0; attempt < 2 && body == null && failure == null; attempt++) {
                     try {
-                        body = post(message);
+                        body = postStream(message);
+                        if (body == null) body = post(message);
                     } catch (ServerError se) {
                         // 5xx: جرّب مرة كمان، وبعدها قول له بهدوء
                         if (attempt == 1) failure = "server";
                     } catch (Throwable t) {
-                        failure = "network";
+                        // الستريم مش متاح؟ الرد العادي زي الأول
+                        try {
+                            body = post(message);
+                        } catch (ServerError se2) {
+                            if (attempt == 1) failure = "server";
+                        } catch (Throwable t2) {
+                            failure = "network";
+                        }
                     }
                 }
                 final String b = body;
@@ -183,10 +370,12 @@ public class QaActivity extends Activity {
                         btnSend.setEnabled(true);
                         btnSend.setTextColor(Ui.col(QaActivity.this, R.attr.appOnFg));
                         thinking.setVisibility(View.GONE);
+                        streamClear();
                         boolean answered = false;
                         if (b != null) {
                             try {
                                 addAnswer(new JSONObject(b), message);
+                                persistTurn(message, b);
                                 answered = true;
                             } catch (Throwable t) {
                                 addNote("مش قادر أقرا الرد دلوقتي. جرب تاني بعد شوية.");
@@ -209,6 +398,28 @@ public class QaActivity extends Activity {
         }
     }
 
+    /** جسم الطلب: سؤاله وآخر ٤ أسئلة وردودها عشان المتابعة تفضل في السياق. */
+    private String bodyFor(String message) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("device_id", deviceId());
+        body.put("message", message);
+        JSONArray hist = new JSONArray();
+        for (String[] h : history) {
+            JSONObject o = new JSONObject();
+            o.put("role", h[0]);
+            o.put("content", h[1]);
+            if (h.length > 2 && !TextUtils.isEmpty(h[2])) {
+                try {
+                    o.put("citations", new JSONArray(h[2]));
+                } catch (Throwable ignored) {
+                }
+            }
+            hist.put(o);
+        }
+        body.put("history", hist);
+        return body.toString();
+    }
+
     private String post(String message) throws Exception {
         URL url = new URL(ENDPOINT);
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
@@ -219,19 +430,7 @@ public class QaActivity extends Activity {
         c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         c.setRequestProperty("Accept", "application/json");
 
-        JSONObject body = new JSONObject();
-        body.put("device_id", deviceId());
-        body.put("message", message);
-        JSONArray hist = new JSONArray();
-        for (String[] h : history) {
-            JSONObject o = new JSONObject();
-            o.put("role", h[0]);
-            o.put("text", h[1]);
-            hist.put(o);
-        }
-        body.put("history", hist);
-
-        byte[] out = body.toString().getBytes("UTF-8");
+        byte[] out = bodyFor(message).getBytes("UTF-8");
         c.setFixedLengthStreamingMode(out.length);
         OutputStream os = c.getOutputStream();
         os.write(out);
@@ -244,6 +443,107 @@ public class QaActivity extends Activity {
         if (code >= 500) throw new ServerError("5xx " + code);
         if (code >= 400) throw new Exception("4xx " + code);
         return text;
+    }
+
+    /** نفس الطلب على /chat/stream: الإجابة بتتكتب وهي بتوصل. */
+    private String postStream(String message) throws Exception {
+        URL url = new URL(ENDPOINT + "/stream");
+        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+        c.setRequestMethod("POST");
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(45000);
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        c.setRequestProperty("Accept", "text/event-stream");
+
+        byte[] out = bodyFor(message).getBytes("UTF-8");
+        c.setFixedLengthStreamingMode(out.length);
+        OutputStream os = c.getOutputStream();
+        os.write(out);
+        os.close();
+
+        int code = c.getResponseCode();
+        if (code >= 500) {
+            c.disconnect();
+            throw new ServerError("5xx " + code);
+        }
+        if (code >= 400) {
+            c.disconnect();
+            throw new Exception("4xx " + code);
+        }
+
+        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+        String event = null;
+        String doneJson = null;
+        String line;
+        while ((line = r.readLine()) != null) {
+            if (line.isEmpty()) {
+                event = null;
+                continue;
+            }
+            if (line.startsWith("event:")) {
+                event = line.substring(6).trim();
+                continue;
+            }
+            if (!line.startsWith("data:")) continue;
+            String data = line.substring(5).trim();
+            if ("delta".equals(event)) {
+                try {
+                    final String t = new JSONObject(data).optString("t", "");
+                    if (!t.isEmpty()) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                streamAppend(t);
+                            }
+                        });
+                    }
+                } catch (Throwable ignored) {
+                }
+            } else if ("done".equals(event)) {
+                doneJson = data;
+                break;
+            }
+        }
+        try {
+            r.close();
+        } catch (Throwable ignored) {
+        }
+        c.disconnect();
+        return doneJson;
+    }
+
+    /** الإجابة اللي بتتكتب دلوقتي، بتتشال وتحل محلها النسخة النهائية. */
+    private void streamStart() {
+        if (streamBlock != null) return;
+        streamBlock = new LinearLayout(this);
+        streamBlock.setOrientation(LinearLayout.VERTICAL);
+        streamBody = new TextView(this);
+        streamBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        streamBody.setTypeface(Type.display(this));
+        streamBody.setTextColor(Ui.col(this, R.attr.appFg));
+        streamBody.setLineSpacing(dp(9), 1f);
+        streamBody.setGravity(Gravity.RIGHT);
+        streamBlock.addView(streamBody);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        bp.topMargin = dp(18);
+        chat.addView(streamBlock, bp);
+        thinking.setVisibility(View.GONE);
+    }
+
+    private void streamAppend(String t) {
+        streamStart();
+        streamBody.append(t);
+        scrollDown();
+    }
+
+    private void streamClear() {
+        if (streamBlock != null) {
+            chat.removeView(streamBlock);
+            streamBlock = null;
+            streamBody = null;
+        }
     }
 
     private static String read(InputStream is) throws Exception {
@@ -266,8 +566,8 @@ public class QaActivity extends Activity {
         return id;
     }
 
-    private void remember(String role, String text) {
-        history.add(new String[]{role, text});
+    private void remember(String role, String text, JSONArray citations) {
+        history.add(new String[]{role, text, citations == null ? "" : citations.toString()});
         while (history.size() > 8) history.remove(0);
     }
 
@@ -294,7 +594,7 @@ public class QaActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         wp.topMargin = dp(10);
         chat.addView(wrap, wp);
-        remember("user", text);
+        remember("user", text, null);
     }
 
     private void addAnswer(JSONObject o, String question) {
@@ -303,7 +603,7 @@ public class QaActivity extends Activity {
             addNote("مفيش رد واضح. جرب تسأل بطريقة تانية.");
             return;
         }
-        remember("assistant", answer);
+        remember("assistant", answer, o.optJSONArray("citations"));
 
         LinearLayout block = new LinearLayout(this);
         block.setOrientation(LinearLayout.VERTICAL);

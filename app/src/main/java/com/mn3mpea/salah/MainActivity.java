@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvHijri, tvDate, tvNextName, tvNextTime;
+    private TextView tvHijri, tvDate, tvNextName, tvNextTime, rowStatus, rowNotif, rowPlace, rowMethod, rowTheme, rowUpdate, rowAbout;
     private TextView tvHero, tvHeroUnit, tvPlaceLine;
     private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
     private TextView tvSebha, tvAdhkarCount, tvAdhkarHint, tvAdhkarTitle;
@@ -87,6 +87,13 @@ public class MainActivity extends Activity {
         tvAdhkarCount = findViewById(R.id.tvAdhkarCount);
         tvAdhkarHint = findViewById(R.id.tvAdhkarHint);
         tvAdhkarTitle = findViewById(R.id.tvAdhkarTitle);
+        rowStatus = findViewById(R.id.rowStatus);
+        rowNotif = findViewById(R.id.rowNotif);
+        rowPlace = findViewById(R.id.rowCity);
+        rowMethod = findViewById(R.id.rowMethod);
+        rowTheme = findViewById(R.id.rowTheme);
+        rowUpdate = findViewById(R.id.rowUpdate);
+        rowAbout = findViewById(R.id.rowAbout);
         tvWirdTitle = findViewById(R.id.tvWirdTitle);
         tvWirdBody = findViewById(R.id.tvWirdBody);
         tvWirdProgress = findViewById(R.id.tvWirdProgress);
@@ -115,6 +122,29 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 openAdhkar(null);
+            }
+        });
+        TextView rowSebha = findViewById(R.id.rowSebha);
+        rowSebha.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0) + 1;
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", n).apply();
+                try {
+                    android.os.Vibrator vb = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                    if (vb != null) vb.vibrate(16);
+                } catch (Throwable ignored) {
+                }
+                renderSebha();
+            }
+        });
+        rowSebha.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", 0).apply();
+                renderSebha();
+                Toast.makeText(MainActivity.this, "السبحة رجعت من الأول", Toast.LENGTH_SHORT).show();
+                return true;
             }
         });
         findViewById(R.id.cardSebha).setOnClickListener(new View.OnClickListener() {
@@ -287,31 +317,40 @@ public class MainActivity extends Activity {
     private void renderSebha() {
         int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0);
         if (tvSebha != null) tvSebha.setText(Quran.arabicNum(n));
+        TextView row = findViewById(R.id.rowSebha);
+        if (row != null) {
+            row.setText("السبحة: " + Quran.arabicNum(n) + "  ·  دوس تسبّح (اضغط مطوّل تصفّر)");
+        }
     }
 
-    /** مواقيت النهاردة في سطر واحد هادي: الاسم فوق والوقت تحته. */
+    /** مواقيت النهاردة: سطر لكل صلاة زي ما كانت. */
     private void buildTimeRow() {
         timesContainer.removeAllViews();
         for (int i = 0; i < 6; i++) {
-            LinearLayout cell = new LinearLayout(this);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setGravity(Gravity.CENTER);
-            cell.setLayoutParams(new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(13), 0, dp(13));
 
             TextView name = new TextView(this);
             name.setText(PRAYER_NAMES[i]);
-            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-            name.setGravity(Gravity.CENTER);
-            cell.addView(name);
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            row.addView(name, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView time = new TextView(this);
-            time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            time.setGravity(Gravity.CENTER);
-            time.setPadding(0, dp(6), 0, 0);
-            cell.addView(time);
+            time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            row.addView(time, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-            timesContainer.addView(cell);
+            timesContainer.addView(row, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            View line = new View(this);
+            line.setBackgroundColor(Ui.col(this, R.attr.appLine));
+            timesContainer.addView(line, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+
             nameViews[i] = name;
             timeViews[i] = time;
         }
@@ -370,6 +409,16 @@ public class MainActivity extends Activity {
         tvHijri.setText(hijri.isEmpty() ? "" : hijri);
         tvPlaceLine.setText(placeLabel + " · " + PrayerTimes.METHOD_NAMES[methodIndex]);
         renderSebha();
+        rowPlace.setText("المكان: " + placeLabel + "  ▾");
+        rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
+        rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
+        boolean okNotif = Notify.allowed(this) && PrayerAlarm.canExact(this)
+                && PrayerAlarm.batteryUnrestricted(this);
+        rowStatus.setText(okNotif ? "الإشعارات: مضبوطة ✓"
+                : "الإشعارات: محتاجة إذن — دوس هنا");
+        rowStatus.setVisibility(View.VISIBLE);
+        rowStatus.setTextColor(okNotif ? Ui.col(this, R.attr.appGold) : 0xFFB4643C);
+        if (rowNotif != null) rowNotif.setText("إعدادات الإشعارات والتنبيهات  ▾");
         String set = Adhkar.currentSet(this);
         java.util.List<Adhkar.Item> items = Adhkar.set(this, set);
         int done = Adhkar.doneCount(this, set);
