@@ -31,6 +31,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * السؤال في الدين: إجابة من خدمة التطبيق مع مصادرها كاملة تحتها.
@@ -344,8 +346,9 @@ public class QaActivity extends Activity {
         });
     }
 
-    /** المصدر تحت الإجابة: المرجع، وجزء النص اللي بيجاوب، وزر للنص الكامل. */
+    /** المصدر تحت الإجابة: سطر واحد بيجاوب، وتحته اسم الكتاب والصفحة، وزر للتفصيل. */
     private View citation(JSONObject c) {
+        final String kind = c.optString("kind");
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
@@ -364,7 +367,7 @@ public class QaActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView head = new TextView(this);
-        head.setText(kindName(c.optString("kind")) + " · " + arabicOnly(c.optString("ref", "")));
+        head.setText(kindName(kind) + " · " + arabicDigits(arabicOnly(c.optString("ref", ""))));
         head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         head.setTypeface(Type.ui(this));
         head.setTextColor(Ui.col(this, R.attr.appGoldDim));
@@ -372,6 +375,17 @@ public class QaActivity extends Activity {
 
         final String full = c.optString("ar", "").trim();
         final String matn = matnOf(full);
+        final String quote;
+        final String attribution;
+        if ("f".equals(kind)) {
+            String[] qa = fiqhQuote(full);
+            quote = qa[0];
+            attribution = qa[1];
+        } else {
+            quote = trimmed(matn);
+            attribution = "";
+        }
+
         final TextView ar = new TextView(this);
         ar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         ar.setTypeface(Type.display(this));
@@ -379,14 +393,23 @@ public class QaActivity extends Activity {
         ar.setLineSpacing(dp(7), 1f);
         ar.setGravity(Gravity.RIGHT);
         ar.setPadding(0, dp(6), 0, 0);
+        ar.setText(quote);
         col.addView(ar);
 
-        final boolean longText = full.length() > matn.length() || matn.length() > 220;
-        ar.setText(longText ? trimmed(matn) : full);
+        if (!TextUtils.isEmpty(attribution)) {
+            TextView at = new TextView(this);
+            at.setText(arabicDigits(attribution));
+            at.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            at.setTypeface(Type.ui(this));
+            at.setTextColor(Ui.col(this, R.attr.appDim));
+            at.setPadding(0, dp(5), 0, 0);
+            col.addView(at);
+        }
 
-        if (longText) {
+        final boolean hasMore = full.length() > quote.length() + 10;
+        if (hasMore) {
             final TextView more = new TextView(this);
-            more.setText("النص كامل");
+            more.setText("f".equals(kind) ? "التفصيل" : "النص كامل");
             more.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             more.setTypeface(Type.ui(this));
             more.setTextColor(Ui.col(this, R.attr.appGoldDim));
@@ -394,7 +417,7 @@ public class QaActivity extends Activity {
             more.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    ar.setText(full);
+                    ar.setText("f".equals(kind) ? full : matn);
                     more.setVisibility(View.GONE);
                 }
             });
@@ -412,6 +435,34 @@ public class QaActivity extends Activity {
             col.addView(g);
         }
         return wrap;
+    }
+
+    /** من مدخل الفقه الطويل: جملة واحدة تخدم الإجابة، واسم الكتاب والصفحة. */
+    private static String[] fiqhQuote(String text) {
+        String first = text.split("\\|")[0].trim();
+        String attribution = "";
+        Matcher m = Pattern.compile("\\(([^)]+)\\)").matcher(first);
+        if (m.find()) attribution = m.group(1).trim();
+        String quote = first.replaceAll("\\([^)]*\\)", " ").trim();
+        quote = quote.replaceAll("\\s{2,}", " ");
+        if (quote.length() > 150) {
+            int cut = quote.lastIndexOf(' ', 150);
+            if (cut < 80) cut = 150;
+            quote = quote.substring(0, cut).trim() + " …";
+        }
+        return new String[]{quote, attribution};
+    }
+
+    /** أرقام عربية في المراجع والصفحات. */
+    private static String arabicDigits(String text) {
+        if (TextUtils.isEmpty(text)) return "";
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch >= '0' && ch <= '9') sb.append(Quran.arabicNum(ch - '0'));
+            else sb.append(ch);
+        }
+        return sb.toString();
     }
 
     /** متن الحديث بدون سند: بنبدأ من أول علامة متن معروفة. */

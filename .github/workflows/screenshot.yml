@@ -125,7 +125,7 @@ jobs:
             sleep 4
             adb exec-out screencap -p > 13_qa.png
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask "الوضوء"
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask "إزاي أتوضى؟"
             sleep 14
             adb exec-out screencap -p > 13b_qa_answer.png
             adb shell input swipe 540 1800 540 700
