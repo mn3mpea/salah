@@ -56,17 +56,18 @@ jobs:
           B=$("$APKSIGNER" verify --print-certs new.apk | grep -i 'SHA-256' | head -1 | awk '{print $NF}')
           if [ "$A" = "$B" ]; then echo "SAME SIGNING KEY: $A"; else echo "DIFFERENT SIGNING KEY"; exit 1; fi
 
-      - name: Measure the adhan file inside both APKs
+      - name: Measure the adhan file inside the old and the new APK
         run: |
           rm -rf /tmp/ao /tmp/an && mkdir -p /tmp/ao /tmp/an
-          unzip -o -q old.apk 'res/raw/adhan_haram.ogg' -d /tmp/ao
-          unzip -o -q new.apk 'res/raw/adhan_haram.ogg' -d /tmp/an
-          ls -l /tmp/ao/res/raw/adhan_haram.ogg /tmp/an/res/raw/adhan_haram.ogg
-          for pair in "OLD /tmp/ao/res/raw/adhan_haram.ogg" "NEW /tmp/an/res/raw/adhan_haram.ogg"; do
+          # النسخة اللي قبل التعديل: ملف الأذان من كوميت 4.2 نفسه
+          git show 7764eea:app/src/main/res/raw/adhan_haram.ogg > /tmp/ao/adhan_before.ogg
+          unzip -o -q new.apk 'res/raw/adhan_haram.ogg' -d /tmp/an || true
+          ls -l /tmp/ao/adhan_before.ogg /tmp/an/res/raw/adhan_haram.ogg || true
+          for pair in "BEFORE /tmp/ao/adhan_before.ogg" "AFTER /tmp/an/res/raw/adhan_haram.ogg"; do
             set -- $pair
             echo "== $1: $(stat -c%s "$2") bytes"
-            ffprobe -hide_banner -v error -show_entries stream=codec_name,sample_rate,channels -of default=nw=1 "$2"
-            ffmpeg -hide_banner -nostats -i "$2" -af ebur128=peak=true -f null - 2>&1 | sed -n '/Summary/,$p' | grep -E 'I:|LRA:|Peak:'
+            ffprobe -hide_banner -v error -show_entries stream=codec_name,sample_rate,channels -of default=nw=1 "$2" || true
+            ffmpeg -hide_banner -nostats -i "$2" -af ebur128=peak=true -f null - 2>&1 | sed -n '/Summary/,$p' | grep -E 'I:|LRA:|Peak:' || true
           done
 
       - name: Enable KVM
