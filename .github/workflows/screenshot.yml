@@ -53,6 +53,8 @@ jobs:
           script: |
             adb shell su 0 setprop persist.sys.timezone Africa/Cairo || true
             adb shell settings put global auto_time_zone 0 || true
+            adb shell wm size 1080x2340
+            adb shell wm density 440
             adb install -r new.apk
             adb root
             adb wait-for-device
@@ -74,9 +76,7 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 7
-            adb shell input tap 540 1200 || true
-            sleep 3
-            adb shell input keyevent 4 || true
+            adb shell input tap 540 1170 || true
             sleep 3
             adb exec-out screencap -p > 02_home.png
             adb shell input swipe 540 1700 540 900
@@ -122,15 +122,20 @@ jobs:
             sleep 4
             adb exec-out screencap -p > 13_qa.png
             adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask "الوضوء"
+            sleep 14
+            adb exec-out screencap -p > 13b_qa_answer.png
+            adb shell input swipe 540 1800 540 700
+            sleep 3
+            adb exec-out screencap -p > 13c_qa_citations.png
+            adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.TasbeehActivity
             sleep 4
             adb exec-out screencap -p > 14_tasbeeh.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
-            adb shell input tap 540 1200 || true
-            sleep 2
-            adb shell input keyevent 4 || true
+            adb shell input tap 540 1170 || true
             sleep 2
             adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "٣:٤١ م" --ei idx -1
             sleep 5
@@ -143,9 +148,7 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 7
-            adb shell input tap 540 1200 || true
-            sleep 3
-            adb shell input keyevent 4 || true
+            adb shell input tap 540 1170 || true
             sleep 3
             adb exec-out screencap -p > 16_home_light.png
             adb logcat -d | grep -i -E 'FATAL EXCEPTION|AndroidRuntime.*com.mn3mpea' | tail -20 || true

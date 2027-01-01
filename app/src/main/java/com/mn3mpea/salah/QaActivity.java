@@ -1,18 +1,440 @@
 package com.mn3mpea.salah;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 /**
- * مكان السؤال في الدين. الخدمة اللي هتجيب الإجابات لسه بتتبني،
- * فالشاشة دي بتقول الحقيقة بهدوء بدل ما تعرض صندوق سؤال مش شغال.
+ * السؤال في الدين: إجابة من خدمة التطبيق مع مصادرها كاملة تحتها.
+ * السؤال محتاج إنترنت، ومفيش أي حاجة بتتبعت غير معرّف عشوائي للتليفون.
  */
 public class QaActivity extends Activity {
+
+    private static final String ENDPOINT = "https://salah-ai.mn3m.workers.dev/chat";
+
+    private LinearLayout chat;
+    private ScrollView scroll;
+    private View empty;
+    private TextView thinking, btnSend;
+    private EditText input;
+    private boolean busy;
+    private final List<String[]> history = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qa);
+
+        chat = findViewById(R.id.chatContainer);
+        scroll = findViewById(R.id.chatScroll);
+        empty = findViewById(R.id.emptyState);
+        thinking = findViewById(R.id.tvThinking);
+        btnSend = findViewById(R.id.btnSend);
+        input = findViewById(R.id.etMessage);
+
+        btnSend.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ask(input.getText().toString());
+            }
+        });
+        final String preset = getIntent().getStringExtra("ask");
+        if (!TextUtils.isEmpty(preset)) {
+            input.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    ask(preset);
+                }
+            }, 600);
+        }
+        findViewById(R.id.tvTeach).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLessons();
+            }
+        });
+    }
+
+    private void showLessons() {
+        final String[] names = {"الوضوء", "الصلاة", "الغسل", "الصيام", "الزكاة", "الوسواس"};
+        new AlertDialog.Builder(this)
+                .setTitle("تعلّم من الأول")
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        ask(names[which]);
+                    }
+                })
+                .show();
+    }
+
+    private void ask(String text) {
+        final String message = text == null ? "" : text.trim();
+        if (message.isEmpty() || busy) return;
+        input.setText("");
+        empty.setVisibility(View.GONE);
+        hideKeyboard();
+        addQuestion(message);
+        busy = true;
+        btnSend.setEnabled(false);
+        btnSend.setTextColor(Ui.col(this, R.attr.appDim));
+        thinking.setVisibility(View.VISIBLE);
+        scrollDown();
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String body = null;
+                String failure = null;
+                for (int attempt = 0; attempt < 2 && body == null && failure == null; attempt++) {
+                    try {
+                        body = post(message);
+                    } catch (ServerError se) {
+                        // 5xx: جرّب مرة كمان، وبعدها قول له بهدوء
+                        if (attempt == 1) failure = "server";
+                    } catch (Throwable t) {
+                        failure = "network";
+                    }
+                }
+                final String b = body;
+                final String f = failure;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        busy = false;
+                        btnSend.setEnabled(true);
+                        btnSend.setTextColor(Ui.col(QaActivity.this, R.attr.appOnFg));
+                        thinking.setVisibility(View.GONE);
+                        if (b != null) {
+                            try {
+                                addAnswer(new JSONObject(b), message);
+                            } catch (Throwable t) {
+                                addNote("مش قادر أقرا الرد دلوقتي. جرب تاني بعد شوية.");
+                            }
+                        } else if ("server".equals(f)) {
+                            addNote("الخدمة مش رادة دلوقتي. جرب تاني بعد شوية.");
+                        } else {
+                            addNote("مش قادر أوصل للنت. اتأكد من الاتصال وجرب تاني.");
+                        }
+                        scrollDown();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private static class ServerError extends Exception {
+        ServerError(String m) {
+            super(m);
+        }
+    }
+
+    private String post(String message) throws Exception {
+        URL url = new URL(ENDPOINT);
+        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+        c.setRequestMethod("POST");
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(45000);
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        c.setRequestProperty("Accept", "application/json");
+
+        JSONObject body = new JSONObject();
+        body.put("device_id", deviceId());
+        body.put("message", message);
+        JSONArray hist = new JSONArray();
+        for (String[] h : history) {
+            JSONObject o = new JSONObject();
+            o.put("role", h[0]);
+            o.put("text", h[1]);
+            hist.put(o);
+        }
+        body.put("history", hist);
+
+        byte[] out = body.toString().getBytes("UTF-8");
+        c.setFixedLengthStreamingMode(out.length);
+        OutputStream os = c.getOutputStream();
+        os.write(out);
+        os.close();
+
+        int code = c.getResponseCode();
+        InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+        String text = read(is);
+        c.disconnect();
+        if (code >= 500) throw new ServerError("5xx " + code);
+        if (code >= 400) throw new Exception("4xx " + code);
+        return text;
+    }
+
+    private static String read(InputStream is) throws Exception {
+        if (is == null) return "";
+        BufferedReader r = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = r.readLine()) != null) sb.append(line).append('\n');
+        r.close();
+        return sb.toString();
+    }
+
+    /** معرّف عشوائي للتليفون، بيتخزن جوّه التطبيق، ومفيش أي حاجة تانية بتتبعت. */
+    private String deviceId() {
+        String id = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getString("qa_device", "");
+        if (TextUtils.isEmpty(id)) {
+            id = UUID.randomUUID().toString();
+            getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putString("qa_device", id).apply();
+        }
+        return id;
+    }
+
+    private void remember(String role, String text) {
+        history.add(new String[]{role, text});
+        while (history.size() > 8) history.remove(0);
+    }
+
+    // ——— الرسم ———
+
+    private void addQuestion(String text) {
+        TextView q = new TextView(this);
+        q.setText(text);
+        q.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        q.setTypeface(Type.ui(this));
+        q.setTextColor(Ui.col(this, R.attr.appFg));
+        q.setLineSpacing(dp(5), 1f);
+        q.setBackgroundResource(R.drawable.bg_card);
+        q.setPadding(dp(16), dp(12), dp(16), dp(12));
+        q.setGravity(Gravity.RIGHT);
+
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        wrap.setGravity(Gravity.END);
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        wp.topMargin = dp(10);
+        wp.leftMargin = dp(40);
+        wrap.addView(q);
+        chat.addView(wrap, wp);
+        remember("user", text);
+    }
+
+    private void addAnswer(JSONObject o, String question) {
+        String answer = o.optString("answer", "").trim();
+        if (answer.isEmpty()) {
+            addNote("مفيش رد واضح. جرب تسأل بطريقة تانية.");
+            return;
+        }
+        remember("assistant", answer);
+
+        LinearLayout block = new LinearLayout(this);
+        block.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        bp.topMargin = dp(18);
+        block.setLayoutParams(bp);
+
+        String lesson = o.optString("lesson", "");
+        if (!TextUtils.isEmpty(lesson)) {
+            TextView tag = new TextView(this);
+            tag.setText("درس · " + lessonName(lesson));
+            tag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            tag.setTypeface(Type.ui(this));
+            tag.setTextColor(Ui.col(this, R.attr.appGoldDim));
+            tag.setPadding(0, 0, 0, dp(8));
+            block.addView(tag);
+        }
+
+        final TextView body = new TextView(this);
+        body.setText(answer);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        body.setTypeface(Type.display(this));
+        body.setTextColor(Ui.col(this, R.attr.appFg));
+        body.setLineSpacing(dp(9), 1f);
+        body.setGravity(Gravity.RIGHT);
+        block.addView(body);
+
+        final StringBuilder copy = new StringBuilder(answer);
+
+        JSONArray cits = o.optJSONArray("citations");
+        if (cits != null && cits.length() > 0) {
+            for (int i = 0; i < cits.length(); i++) {
+                JSONObject c = cits.optJSONObject(i);
+                if (c == null) continue;
+                block.addView(citation(c));
+                copy.append("\n\n[").append(kindName(c.optString("kind")))
+                        .append("] ").append(c.optString("ref"))
+                        .append("\n").append(c.optString("ar"));
+            }
+        }
+
+        TextView copyBtn = new TextView(this);
+        copyBtn.setText("نسخ مع المراجع");
+        copyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        copyBtn.setTypeface(Type.ui(this));
+        copyBtn.setTextColor(Ui.col(this, R.attr.appGoldDim));
+        copyBtn.setPadding(0, dp(12), 0, 0);
+        copyBtn.setGravity(Gravity.LEFT);
+        copyBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                copyToClipboard(copy.toString());
+            }
+        });
+        block.addView(copyBtn);
+
+        body.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                copyToClipboard(copy.toString());
+                return true;
+            }
+        });
+
+        View line = new View(this);
+        line.setBackgroundColor(Ui.col(this, R.attr.appLine));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
+        lp.topMargin = dp(18);
+        chat.addView(block);
+        chat.addView(line, lp);
+    }
+
+    /** المصدر كامل تحت الإجابة: نوعه ومرجعه ونصه، والدرجة لو موجودة. */
+    private View citation(JSONObject c) {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        wp.topMargin = dp(14);
+        wrap.setLayoutParams(wp);
+
+        View bar = new View(this);
+        bar.setBackgroundColor(Ui.col(this, R.attr.appGoldDim));
+        wrap.addView(bar, new LinearLayout.LayoutParams(dp(2), LinearLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(12), 0, 0, 0);
+        wrap.addView(col, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView head = new TextView(this);
+        String ref = c.optString("ref", "");
+        head.setText(kindName(c.optString("kind")) + " · " + ref);
+        head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        head.setTypeface(Type.ui(this));
+        head.setTextColor(Ui.col(this, R.attr.appGoldDim));
+        col.addView(head);
+
+        TextView ar = new TextView(this);
+        ar.setText(c.optString("ar", ""));
+        ar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        ar.setTypeface(Type.display(this));
+        ar.setTextColor(Ui.col(this, R.attr.appFg));
+        ar.setLineSpacing(dp(7), 1f);
+        ar.setGravity(Gravity.RIGHT);
+        ar.setPadding(0, dp(6), 0, 0);
+        col.addView(ar);
+
+        String grade = c.optString("grade", "");
+        if (!TextUtils.isEmpty(grade)) {
+            TextView g = new TextView(this);
+            g.setText(grade);
+            g.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            g.setTypeface(Type.ui(this));
+            g.setTextColor(Ui.col(this, R.attr.appDim));
+            g.setPadding(0, dp(5), 0, 0);
+            col.addView(g);
+        }
+        return wrap;
+    }
+
+    private void addNote(String text) {
+        TextView n = new TextView(this);
+        n.setText(text);
+        n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        n.setTypeface(Type.ui(this));
+        n.setTextColor(Ui.col(this, R.attr.appDim));
+        n.setLineSpacing(dp(5), 1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(14);
+        n.setLayoutParams(lp);
+        chat.addView(n);
+    }
+
+    private void copyToClipboard(String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("سؤال في الدين", text));
+            Toast.makeText(this, "اتنسخ مع المراجع", Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void scrollDown() {
+        scroll.post(new Runnable() {
+            @Override
+            public void run() {
+                scroll.fullScroll(View.FOCUS_DOWN);
+            }
+        });
+    }
+
+    private void hideKeyboard() {
+        try {
+            InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (im != null) im.hideSoftInputFromWindow(input.getWindowToken(), 0);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static String kindName(String kind) {
+        if ("q".equals(kind)) return "قرآن";
+        if ("h".equals(kind)) return "حديث";
+        if ("f".equals(kind)) return "فقه";
+        if ("d".equals(kind)) return "دعاء";
+        return "مصدر";
+    }
+
+    private static String lessonName(String id) {
+        if ("wudu".equals(id)) return "الوضوء";
+        if ("prayer".equals(id)) return "الصلاة";
+        if ("ghusl".equals(id)) return "الغسل";
+        if ("fasting".equals(id)) return "الصيام";
+        if ("zakat".equals(id)) return "الزكاة";
+        if ("waswas".equals(id)) return "الوسواس";
+        return id;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }
