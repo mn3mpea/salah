@@ -134,9 +134,11 @@ public class QaActivity extends Activity {
                         btnSend.setEnabled(true);
                         btnSend.setTextColor(Ui.col(QaActivity.this, R.attr.appOnFg));
                         thinking.setVisibility(View.GONE);
+                        boolean answered = false;
                         if (b != null) {
                             try {
                                 addAnswer(new JSONObject(b), message);
+                                answered = true;
                             } catch (Throwable t) {
                                 addNote("مش قادر أقرا الرد دلوقتي. جرب تاني بعد شوية.");
                             }
@@ -145,7 +147,7 @@ public class QaActivity extends Activity {
                         } else {
                             addNote("مش قادر أوصل للنت. اتأكد من الاتصال وجرب تاني.");
                         }
-                        scrollDown();
+                        if (!answered) scrollDown();
                     }
                 });
             }
@@ -361,6 +363,7 @@ public class QaActivity extends Activity {
         col.addView(head);
 
         final String full = c.optString("ar", "").trim();
+        final String matn = matnOf(full);
         final TextView ar = new TextView(this);
         ar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         ar.setTypeface(Type.display(this));
@@ -370,8 +373,8 @@ public class QaActivity extends Activity {
         ar.setPadding(0, dp(6), 0, 0);
         col.addView(ar);
 
-        final boolean longText = full.length() > 220;
-        ar.setText(longText ? trimmed(full) : full);
+        final boolean longText = full.length() > matn.length() || matn.length() > 220;
+        ar.setText(longText ? trimmed(matn) : full);
 
         if (longText) {
             final TextView more = new TextView(this);
@@ -401,6 +404,18 @@ public class QaActivity extends Activity {
             col.addView(g);
         }
         return wrap;
+    }
+
+    /** متن الحديث بدون سند: بنبدأ من أول علامة متن معروفة. */
+    private static String matnOf(String text) {
+        String[] marks = {"قال رسول الله", "أن رسول الله", "عن النبي", "قال النبي", "أن النبي",
+                "رسول الله صلى الله عليه وسلم يقول", "قالت", "أن النبي صلى الله عليه وسلم"};
+        int best = -1;
+        for (String m : marks) {
+            int i = text.indexOf(m);
+            if (i > 0 && i < 520 && (best < 0 || i < best)) best = i;
+        }
+        return best > 0 ? text.substring(best) : text;
     }
 
     /** أول جزء من النص عند حد كلمة، عشان الكارت ما يبقاش أطول من الإجابة. */
