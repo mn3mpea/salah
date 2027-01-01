@@ -134,6 +134,7 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity
             sleep 4
+            adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity --ez teach true
             sleep 4
             adb exec-out screencap -p > 13d_teach.png

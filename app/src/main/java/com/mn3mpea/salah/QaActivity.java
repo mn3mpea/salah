@@ -235,6 +235,10 @@ public class QaActivity extends Activity {
     // ——— الرسم ———
 
     private void addQuestion(String text) {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        wrap.setPadding(dp(56), 0, 0, 0);
+
         TextView q = new TextView(this);
         q.setText(text);
         q.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
@@ -244,15 +248,12 @@ public class QaActivity extends Activity {
         q.setBackgroundResource(R.drawable.bg_card);
         q.setPadding(dp(16), dp(12), dp(16), dp(12));
         q.setGravity(Gravity.RIGHT);
+        wrap.addView(q, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        wrap.setGravity(Gravity.END);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         wp.topMargin = dp(10);
-        wp.leftMargin = dp(40);
-        wrap.addView(q);
         chat.addView(wrap, wp);
         remember("user", text);
     }
