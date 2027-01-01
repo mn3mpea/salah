@@ -271,7 +271,11 @@ public class QaActivity extends Activity {
         sv.addView(panel);
         dialog.setContentView(sv);
         Window w = dialog.getWindow();
-        if (w != null) w.setBackgroundDrawable(new ColorDrawable(Ui.col(this, R.attr.appCard)));
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Ui.col(this, R.attr.appCard)));
+            w.setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.92),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
         dialog.show();
     }
 
@@ -334,7 +338,7 @@ public class QaActivity extends Activity {
         addQuestion(message);
         busy = true;
         btnSend.setEnabled(false);
-        btnSend.setTextColor(Ui.col(this, R.attr.appDim));
+        btnSend.setTextColor(0xFF6E6E6E);
         thinking.setVisibility(View.VISIBLE);
         scrollDown();
 
@@ -652,7 +656,8 @@ public class QaActivity extends Activity {
         copyBtn.setTypeface(Type.ui(this));
         copyBtn.setTextColor(Ui.col(this, R.attr.appGoldDim));
         copyBtn.setPadding(0, dp(12), 0, 0);
-        copyBtn.setGravity(Gravity.LEFT);
+        copyBtn.setGravity(Gravity.END);
+        copyBtn.setPadding(dp(2), dp(12), dp(2), 0);
         copyBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

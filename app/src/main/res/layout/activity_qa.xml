@@ -211,7 +211,7 @@
             android:paddingTop="11dp"
             android:paddingBottom="11dp"
             android:text="اسأل"
-            android:textColor="?attr/appGold"
+            android:textColor="?attr/appOnFg"
             android:textSize="14sp" />
     </LinearLayout>
 </LinearLayout>
