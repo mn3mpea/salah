@@ -92,7 +92,11 @@ jobs:
             echo "== 2. الرئيسية"
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
-            sleep 9
+            sleep 7
+            adb shell input tap 540 1200 || true
+            sleep 3
+            adb shell input keyevent 4 || true
+            sleep 3
             adb exec-out screencap -p > 02_home.png
             adb shell input swipe 540 1700 540 900
             sleep 3
@@ -155,6 +159,10 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
             sleep 6
+            adb shell input tap 540 1200 || true
+            sleep 2
+            adb shell input keyevent 4 || true
+            sleep 2
             adb shell am broadcast -a com.mn3mpea.salah.PRAYER -n com.mn3mpea.salah/.AlarmReceiver --es name "العصر" --es time "٣:٤١ م" --ei idx -1
             sleep 5
             adb shell cmd statusbar expand-notifications || true
@@ -167,7 +175,11 @@ jobs:
             adb shell run-as com.mn3mpea.salah sh -c 'sed -i "s/theme_mode\" value=\"3/theme_mode\" value=\"2/" shared_prefs/salah.xml' || true
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity
-            sleep 8
+            sleep 7
+            adb shell input tap 540 1200 || true
+            sleep 3
+            adb shell input keyevent 4 || true
+            sleep 3
             adb exec-out screencap -p > 16_home_light.png
 
             echo "== crashes?"
