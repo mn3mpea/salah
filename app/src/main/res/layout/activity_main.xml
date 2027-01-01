@@ -39,7 +39,7 @@
             android:id="@+id/tvNextName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
+            android:layout_marginTop="24dp"
             android:gravity="center"
             android:includeFontPadding="false"
             android:tag="display"
@@ -127,7 +127,7 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="2dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="18dp"
             android:background="?attr/appLine">
 
             <View
@@ -143,7 +143,7 @@
             android:id="@+id/timesContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="14dp"
             android:baselineAligned="false"
             android:orientation="horizontal" />
 
@@ -151,7 +151,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="20dp"
             android:background="?attr/appLine" />
 
         <LinearLayout
@@ -159,8 +159,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingTop="22dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="2dp">
 
             <TextView
                 android:id="@+id/tvWirdTitle"
@@ -211,8 +211,8 @@
             android:id="@+id/tvAdhkarLine"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="20dp"
-            android:paddingBottom="20dp"
+            android:paddingTop="15dp"
+            android:paddingBottom="15dp"
             android:textColor="?attr/appFg"
             android:textSize="15sp" />
 
@@ -226,7 +226,7 @@
             android:id="@+id/btnQuran"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/bg_button"
             android:gravity="center"
             android:paddingTop="16dp"
