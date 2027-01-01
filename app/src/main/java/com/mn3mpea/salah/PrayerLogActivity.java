@@ -9,9 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Locale;
 
 /** سجل الصلوات: علّم على كل صلاة صليتها، وشوف آخر أسبوع. */
 public class PrayerLogActivity extends Activity {
@@ -64,65 +62,34 @@ public class PrayerLogActivity extends Activity {
                 + c.get(Calendar.DAY_OF_MONTH) + "_" + i;
     }
 
-    private String dayLabel(int offset) {
-        if (offset == 0) return "اليوم";
-        if (offset == 1) return "أمس";
-        Calendar c = Calendar.getInstance();
-        c.add(Calendar.DAY_OF_MONTH, -offset);
-        String name = new SimpleDateFormat("EEEE", new Locale("ar")).format(c.getTime());
-        String day = new SimpleDateFormat("d MMM", new Locale("ar")).format(c.getTime());
-        return name + " · " + day;
-    }
-
     private void render() {
         list.removeAllViews();
-        for (int d = 0; d < 7; d++) {
-            final int day = d;
-
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.bg_card);
-            card.setPadding(dp(14), dp(12), dp(14), dp(12));
-
-            TextView label = new TextView(this);
-            label.setText(dayLabel(d));
-            label.setTextSize(15);
-            label.setTextColor(d == 0 ? Ui.col(this, R.attr.appFg) : Ui.col(this, R.attr.appDim));
-            card.addView(label, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-            for (int i = 0; i < 5; i++) {
-                final int idx = i;
-                final boolean on = p.getBoolean(key(day, idx), false);
-                TextView tick = new TextView(this);
-                tick.setText(on ? "✓" : "○");
-                tick.setTextSize(17);
-                tick.setGravity(Gravity.CENTER);
-                tick.setTextColor(on ? Ui.col(this, R.attr.appGreen) : Ui.col(this, R.attr.appDim));
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(dp(34), dp(34));
-                tick.setLayoutParams(tp);
-                tick.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        p.edit().putBoolean(key(day, idx), !p.getBoolean(key(day, idx), false)).apply();
-                        render();
-                    }
-                });
-                card.addView(tick);
-            }
-
+        for (int i = 0; i < 5; i++) {
+            final int idx = i;
+            final boolean on = p.getBoolean(key(0, i), false);
+            TextView row = new TextView(this);
+            row.setText((on ? "✓  " : "○  ") + NAMES[i]);
+            row.setTextSize(19);
+            row.setPadding(dp(16), dp(16), dp(16), dp(16));
+            row.setTextColor(on ? 0xFF3DDC84 : Ui.col(this, R.attr.appFg));
+            row.setBackgroundResource(R.drawable.bg_card);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.setMargins(0, 0, 0, dp(10));
-            list.addView(card, lp);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    p.edit().putBoolean(key(0, idx), !p.getBoolean(key(0, idx), false)).apply();
+                    render();
+                }
+            });
+            list.addView(row, lp);
         }
-
         int done = 0, total = 35;
         for (int d = 0; d < 7; d++) {
             for (int i = 0; i < 5; i++) if (p.getBoolean(key(d, i), false)) done++;
         }
-        summary.setText(Quran.arabicNum(done) + " من " + Quran.arabicNum(total) + " صلاة  ·  آخر ٧ أيام");
+        summary.setText("آخر ٧ أيام: " + Quran.arabicNum(done) + " من " + Quran.arabicNum(total) + " صلاة");
     }
 
     private int dp(int v) {

@@ -100,7 +100,7 @@ public final class Ui {
     public static void tintLogo(Activity a) {
         View v = a.findViewById(R.id.icLogo);
         if (v instanceof android.widget.ImageView) {
-            ((android.widget.ImageView) v).setColorFilter(col(a, R.attr.appFg));
+            ((android.widget.ImageView) v).setColorFilter(null);
         }
     }
 }

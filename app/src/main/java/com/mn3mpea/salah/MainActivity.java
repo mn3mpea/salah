@@ -6,13 +6,13 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,10 +22,6 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/**
- * الشاشة الرئيسية: الصلاة الجاية والوقت الباقي هو أكبر حاجة في الشاشة،
- * وباقي التطبيق ساكت حواليه: مواقيت النهاردة، الورد، والأذكار.
- */
 public class MainActivity extends Activity {
 
     private static final String PREFS = "salah";
@@ -33,8 +29,6 @@ public class MainActivity extends Activity {
     private static final String[] PRAYER_NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
     private static final int[] PRAYERS = {PrayerTimes.FAJR, PrayerTimes.DHUHR, PrayerTimes.ASR,
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
-    private static final int[] SHOWN = {PrayerTimes.FAJR, PrayerTimes.SUNRISE, PrayerTimes.DHUHR,
-            PrayerTimes.ASR, PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
 
     private final Handler handler = new Handler();
     private int cityIndex = 0;
@@ -43,13 +37,11 @@ public class MainActivity extends Activity {
     private double lng = Cities.LNG[0];
     private String placeLabel = Cities.NAMES[0];
 
-    private TextView tvHijri, tvDate, tvNextName, tvNextTime, rowStatus, rowNotif, rowPlace, rowMethod, rowTheme, rowUpdate, rowAbout;
-    private TextView tvHero, tvHeroUnit, tvPlaceLine;
-    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone;
-    private TextView tvSebha, tvAdhkarCount, tvAdhkarHint, tvAdhkarTitle;
-    private LinearLayout updateCard, timesContainer;
+    private TextView tvHijri, tvDate, tvNextName, tvNextTime, tvCountdown, rowPlace, rowMethod, rowStatus, rowTheme, rowUpdate;
+    private TextView tvWirdTitle, tvWirdBody, tvWirdProgress, btnWirdDone, tvTasbeehCard, rowNotif;
+    private LinearLayout updateCard;
     private TextView tvUpdateTitle, tvUpdateNotes;
-    private View heroBar;
+    private LinearLayout timesContainer;
     private final TextView[] timeViews = new TextView[6];
     private final TextView[] nameViews = new TextView[6];
 
@@ -63,10 +55,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Defaults.apply(this);
         Ui.apply(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        Defaults.apply(this);
+        // لو النداء اتقطع قبل ما يرجّع صوت المنبه، بنرجّعه هنا
         AdhanVolume.recoverStale(this);
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -77,39 +70,81 @@ public class MainActivity extends Activity {
 
         tvDate = findViewById(R.id.tvDate);
         tvHijri = findViewById(R.id.tvHijri);
-        tvNextName = findViewById(R.id.tvNextName);
-        tvNextTime = findViewById(R.id.tvNextTime);
-        tvHero = findViewById(R.id.tvHero);
-        tvHeroUnit = findViewById(R.id.tvHeroUnit);
-        tvHero.setTypeface(Type.ui(this));
-        tvPlaceLine = findViewById(R.id.tvPlaceLine);
-        tvSebha = findViewById(R.id.tvSebha);
-        tvAdhkarCount = findViewById(R.id.tvAdhkarCount);
-        tvAdhkarHint = findViewById(R.id.tvAdhkarHint);
-        tvAdhkarTitle = findViewById(R.id.tvAdhkarTitle);
-        rowStatus = findViewById(R.id.rowStatus);
-        rowNotif = findViewById(R.id.rowNotif);
-        rowPlace = findViewById(R.id.rowCity);
-        rowMethod = findViewById(R.id.rowMethod);
-        rowTheme = findViewById(R.id.rowTheme);
-        rowUpdate = findViewById(R.id.rowUpdate);
-        rowAbout = findViewById(R.id.rowAbout);
         tvWirdTitle = findViewById(R.id.tvWirdTitle);
         tvWirdBody = findViewById(R.id.tvWirdBody);
         tvWirdProgress = findViewById(R.id.tvWirdProgress);
         btnWirdDone = findViewById(R.id.btnWirdDone);
-        heroBar = findViewById(R.id.heroBar);
+        tvTasbeehCard = findViewById(R.id.tvTasbeehCard);
+        tvNextName = findViewById(R.id.tvNextName);
+        tvNextTime = findViewById(R.id.tvNextTime);
+        tvCountdown = findViewById(R.id.tvCountdown);
+        rowPlace = findViewById(R.id.rowCity);
+        rowMethod = findViewById(R.id.rowMethod);
+        rowStatus = findViewById(R.id.rowStatus);
+        rowNotif = findViewById(R.id.rowNotif);
+        if (rowNotif != null) rowNotif.setVisibility(View.VISIBLE);
+        rowTheme = findViewById(R.id.rowTheme);
+        rowUpdate = findViewById(R.id.rowUpdate);
         updateCard = findViewById(R.id.updateCard);
         tvUpdateTitle = findViewById(R.id.tvUpdateTitle);
         tvUpdateNotes = findViewById(R.id.tvUpdateNotes);
+        Ui.tintLogo(this);
         timesContainer = findViewById(R.id.timesContainer);
 
-        buildTimeRow();
+        buildTimeRows();
 
-        findViewById(R.id.rowSettings).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btnAsk).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+                startActivity(new Intent(MainActivity.this, QaActivity.class));
+            }
+        });
+        findViewById(R.id.btnTeach).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(MainActivity.this, QaActivity.class);
+                i.putExtra("teach", true);
+                startActivity(i);
+            }
+        });
+
+        rowPlace.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                choosePlace();
+            }
+        });
+        rowMethod.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                chooseMethod();
+            }
+        });
+        if (rowNotif != null) {
+            rowNotif.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startActivity(new Intent(MainActivity.this, NotifySetupActivity.class));
+                }
+            });
+        }
+        rowStatus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // كارت التنبيه بيظهر مرة واحدة: أول ما يدوس عليه بيختفي خلاص،
+                // والتفاصيل تفضل متاحة من سطر «إعدادات الإشعارات» تحت.
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("notif_card_done", true).apply();
+                if (!Notify.allowed(MainActivity.this)) {
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                        render();
+                        return;
+                    } catch (Exception ignored) {
+                    }
+                }
+                startActivity(new Intent(MainActivity.this, NotifySetupActivity.class));
+                render();
             }
         });
         findViewById(R.id.btnDuas).setOnClickListener(new View.OnClickListener() {
@@ -121,62 +156,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnAdhkar).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openAdhkar(null);
-            }
-        });
-        TextView rowSebha = findViewById(R.id.rowSebha);
-        rowSebha.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0) + 1;
-                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", n).apply();
-                try {
-                    android.os.Vibrator vb = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
-                    if (vb != null) vb.vibrate(16);
-                } catch (Throwable ignored) {
-                }
-                renderSebha();
-            }
-        });
-        rowSebha.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", 0).apply();
-                renderSebha();
-                Toast.makeText(MainActivity.this, "السبحة رجعت من الأول", Toast.LENGTH_SHORT).show();
-                return true;
-            }
-        });
-        findViewById(R.id.cardSebha).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0) + 1;
-                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", n).apply();
-                try {
-                    android.os.Vibrator vb = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
-                    if (vb != null) vb.vibrate(16);
-                } catch (Throwable ignored) {
-                }
-                renderSebha();
-            }
-        });
-        findViewById(R.id.cardSebha).setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                startActivity(new Intent(MainActivity.this, TasbeehActivity.class));
-                return true;
-            }
-        });
-        findViewById(R.id.cardAdhkar).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openAdhkar(null);
-            }
-        });
-        findViewById(R.id.cardWird).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, KhatmaActivity.class));
+                startActivity(new Intent(MainActivity.this, AdhkarActivity.class));
             }
         });
         findViewById(R.id.btnKhatma).setOnClickListener(new View.OnClickListener() {
@@ -210,10 +190,30 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, QuranActivity.class));
             }
         });
-        findViewById(R.id.btnQa).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.rowTheme).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, QaActivity.class));
+                chooseTheme();
+            }
+        });
+        tvTasbeehCard.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0) + 1;
+                getSharedPreferences(Ui.PREFS, MODE_PRIVATE).edit().putInt("tasbeeh", n).apply();
+                try {
+                    android.os.Vibrator vb = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                    if (vb != null) vb.vibrate(18);
+                } catch (Throwable ignored) {
+                }
+                renderWird();
+            }
+        });
+        tvTasbeehCard.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                startActivity(new Intent(MainActivity.this, TasbeehActivity.class));
+                return true;
             }
         });
         findViewById(R.id.btnQibla).setOnClickListener(new View.OnClickListener() {
@@ -234,7 +234,13 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, PrayerLogActivity.class));
             }
         });
-        findViewById(R.id.rowUpdate).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.rowAbout).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
+        rowUpdate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 checkUpdate(true);
@@ -275,13 +281,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void openAdhkar(String which) {
-        Intent i = new Intent(MainActivity.this, AdhkarActivity.class);
-        if (which != null) i.putExtra(AdhkarActivity.EXTRA_SET, which);
-        startActivity(i);
-    }
-
-    /** ورد الختمة النهاردة — سطر واحد هادي. */
+    /** ورد الختمة النهاردة — ظاهر أول ما يفتح التطبيق. */
     private void renderWird() {
         if (!Khatma.active(this)) {
             tvWirdTitle.setText("ورد الختمة");
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
         int done = Khatma.done(this);
         int portion = Khatma.todayPortion(this);
         boolean marked = Khatma.markedToday(this);
-        tvWirdTitle.setText("ورد النهاردة · اليوم " + Quran.arabicNum(day) + " من " + Quran.arabicNum(days));
+        tvWirdTitle.setText("ورد النهاردة — اليوم " + Quran.arabicNum(day) + " من " + Quran.arabicNum(days));
         if (marked) {
             tvWirdBody.setText("خلصت ورد النهاردة ✓ ربنا يتقبل");
         } else if (portion <= 0) {
@@ -305,41 +305,35 @@ public class MainActivity extends Activity {
             int from = done + 1;
             int to = Math.min(Khatma.TOTAL_PAGES, done + portion);
             tvWirdBody.setText("من صفحة " + Quran.arabicNum(from) + " لصفحة " + Quran.arabicNum(to)
-                    + " · " + Quran.arabicNum(portion) + (portion >= 3 && portion <= 10 ? " صفحات" : " صفحة"));
+                    + " — " + Quran.arabicNum(portion) + " صفحة");
+        }
+        if (tvTasbeehCard != null) {
+            int tn = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0);
+            tvTasbeehCard.setText("السبحة: " + Quran.arabicNum(tn) + "  ·  دوس تسبّح (اضغط مطوّل للشاشة الكبيرة)");
         }
         tvWirdProgress.setText("خلصت " + Quran.arabicNum(done) + " من "
                 + Quran.arabicNum(Khatma.TOTAL_PAGES) + " صفحة");
         btnWirdDone.setText(marked ? "متسجل ✓" : "تم، خلّصت الورد");
         btnWirdDone.setEnabled(!marked);
-        btnWirdDone.setTextColor(Ui.col(this, marked ? R.attr.appDim : R.attr.appGold));
     }
 
-    private void renderSebha() {
-        int n = getSharedPreferences(Ui.PREFS, MODE_PRIVATE).getInt("tasbeeh", 0);
-        if (tvSebha != null) tvSebha.setText(Quran.arabicNum(n));
-        TextView row = findViewById(R.id.rowSebha);
-        if (row != null) {
-            row.setText("السبحة: " + Quran.arabicNum(n) + "  ·  دوس تسبّح (اضغط مطوّل تصفّر)");
-        }
-    }
-
-    /** مواقيت النهاردة: سطر لكل صلاة زي ما كانت. */
-    private void buildTimeRow() {
+    private void buildTimeRows() {
         timesContainer.removeAllViews();
         for (int i = 0; i < 6; i++) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(13), 0, dp(13));
+            row.setPadding(0, dp(12), 0, dp(12));
 
             TextView name = new TextView(this);
             name.setText(PRAYER_NAMES[i]);
-            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            row.addView(name, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            name.setTextSize(18);
+            name.setTextColor(Ui.col(this, R.attr.appFg));
+            row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView time = new TextView(this);
-            time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            time.setTextSize(18);
+            time.setTextColor(Ui.col(this, R.attr.appFg));
             row.addView(time, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -407,29 +401,19 @@ public class MainActivity extends Activity {
         tvDate.setText(new SimpleDateFormat("EEEE d MMMM yyyy", new Locale("ar")).format(now.getTime()));
         String hijri = Hijri.today();
         tvHijri.setText(hijri.isEmpty() ? "" : hijri);
-        tvPlaceLine.setText(placeLabel + " · " + PrayerTimes.METHOD_NAMES[methodIndex]);
-        renderSebha();
+        renderWird();
         rowPlace.setText("المكان: " + placeLabel + "  ▾");
         rowMethod.setText("طريقة الحساب: " + PrayerTimes.METHOD_NAMES[methodIndex] + "  ▾");
         rowTheme.setText("المظهر: " + Ui.modeLabel(this) + "  ▾");
-        boolean okNotif = Notify.allowed(this) && PrayerAlarm.canExact(this)
-                && PrayerAlarm.batteryUnrestricted(this);
-        rowStatus.setText(okNotif ? "الإشعارات: مضبوطة ✓"
-                : "الإشعارات: محتاجة إذن — دوس هنا");
-        rowStatus.setVisibility(View.VISIBLE);
-        rowStatus.setTextColor(okNotif ? Ui.col(this, R.attr.appGreen) : 0xFFC2703C);
+        rowStatus.setText(statusLine());
+        boolean notifCardDone = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("notif_card_done", false);
+        rowStatus.setVisibility(notifCardDone ? View.GONE : View.VISIBLE);
+        rowStatus.setTextColor(Notify.allowed(this) && PrayerAlarm.canExact(this)
+                && PrayerAlarm.batteryUnrestricted(this) ? 0xFF3DDC84 : 0xFFFF7043);
         if (rowNotif != null) rowNotif.setText("إعدادات الإشعارات والتنبيهات  ▾");
-        String set = Adhkar.currentSet(this);
-        java.util.List<Adhkar.Item> items = Adhkar.set(this, set);
-        int done = Adhkar.doneCount(this, set);
-        tvAdhkarTitle.setText(Adhkar.MORNING.equals(set) ? "أذكار الصباح" : "أذكار المساء");
-        tvAdhkarCount.setText(done >= items.size() && !items.isEmpty()
-                ? "تم ✓" : Quran.arabicNum(done) + " / " + Quran.arabicNum(items.size()));
-        tvAdhkarHint.setText(done >= items.size() && !items.isEmpty() ? "خلصتها النهاردة" : "دوس تكمّل");
-        renderWird();
 
         for (int i = 0; i < 6; i++) {
-            timeViews[i].setText(formatTime(t[SHOWN[i]]));
+            timeViews[i].setText(formatTime(t[i]));
         }
 
         int next = -1;
@@ -440,82 +424,41 @@ public class MainActivity extends Activity {
             }
         }
         double nextTime;
-        double prevTime;
         if (next < 0) {
             Calendar tomorrow = (Calendar) now.clone();
             tomorrow.add(Calendar.DAY_OF_MONTH, 1);
             double[] t2 = PrayerTimes.times(tomorrow.get(Calendar.YEAR), tomorrow.get(Calendar.MONTH) + 1,
                     tomorrow.get(Calendar.DAY_OF_MONTH), lat, lng, tz, methodIndex);
-            prevTime = t[PrayerTimes.ISHA];
             next = PrayerTimes.FAJR;
             nextTime = Double.isNaN(t2[PrayerTimes.FAJR]) ? Double.NaN : t2[PrayerTimes.FAJR] + 24.0;
-            if (Double.isNaN(prevTime)) prevTime = cur - 1;
         } else {
             nextTime = t[next];
-            prevTime = Double.NaN;
-            for (int i = PRAYERS.length - 1; i >= 0; i--) {
-                int idx = PRAYERS[i];
-                if (!Double.isNaN(t[idx]) && t[idx] <= cur) {
-                    prevTime = t[idx];
-                    break;
-                }
-            }
-            if (Double.isNaN(prevTime)) prevTime = cur - 1;
         }
 
-        int nameIdx = 0;
-        for (int i = 0; i < SHOWN.length; i++) if (SHOWN[i] == next) nameIdx = i;
-        tvNextName.setText(PRAYER_NAMES[nameIdx]);
+        tvNextName.setText(PRAYER_NAMES[next]);
         tvNextTime.setText(formatTime(nextTime));
-
-        double left = nextTime - cur;
-        if (Double.isNaN(nextTime) || left <= 0) {
-            tvHero.setText("--:--");
-            tvHeroUnit.setText("");
-        } else if (left * 60.0 < 1.0) {
-            tvHero.setText("دقيقة");
-            tvHeroUnit.setText("باقي");
-        } else {
-            int totalMinutes = (int) Math.floor(left * 60.0);
-            int h = totalMinutes / 60;
-            int m = totalMinutes % 60;
-            if (h > 0) {
-                tvHero.setText(Quran.arabicNum(h) + ":" + two(m));
-                tvHeroUnit.setText("ساعة : دقيقة");
-            } else {
-                tvHero.setText(Quran.arabicNum(m) + ":" + two((int) (left * 3600.0) % 60));
-                tvHeroUnit.setText("دقيقة : ثانية");
-            }
-        }
-
-        final float f;
-        double span = nextTime - prevTime;
-        if (span <= 0 || Double.isNaN(nextTime)) {
-            f = 0f;
-        } else {
-            f = (float) Math.max(0, Math.min(1, (cur - prevTime) / span));
-        }
-        heroBar.post(new Runnable() {
-            @Override
-            public void run() {
-                View parent = (View) heroBar.getParent();
-                ViewGroup.LayoutParams lp = heroBar.getLayoutParams();
-                lp.width = Math.max(0, Math.round(parent.getWidth() * f));
-                heroBar.setLayoutParams(lp);
-            }
-        });
+        tvCountdown.setText(Double.isNaN(nextTime) ? "" : "باقي " + remaining(nextTime - cur));
 
         for (int i = 0; i < 6; i++) {
-            boolean isNext = (SHOWN[i] == next);
-            nameViews[i].setTextColor(Ui.col(this, isNext ? R.attr.appGold : R.attr.appDim));
+            boolean isNext = (i == next);
+            nameViews[i].setTypeface(null, isNext ? Typeface.BOLD : Typeface.NORMAL);
+            timeViews[i].setTypeface(null, isNext ? Typeface.BOLD : Typeface.NORMAL);
+            nameViews[i].setTextColor(Ui.col(this, isNext ? R.attr.appFg : R.attr.appDim));
             timeViews[i].setTextColor(Ui.col(this, isNext ? R.attr.appFg : R.attr.appDim));
-            nameViews[i].setTypeface(isNext ? Type.uiMedium(this) : Type.ui(this));
-            timeViews[i].setTypeface(isNext ? Type.uiMedium(this) : Type.ui(this));
         }
     }
 
-    private static String two(int v) {
-        return Quran.arabicNum(v < 10 ? "0" + v : "" + v);
+    private String statusLine() {
+        if (!Notify.allowed(this)) {
+            return "الإشعارات: مش مسموح — دوس هنا عشان تفتحها";
+        }
+        if (!PrayerAlarm.canExact(this)) {
+            return "الإشعارات: مسموحة بس من غير دقة — دوس هنا";
+        }
+        if (!PrayerAlarm.batteryUnrestricted(this)) {
+            return "الإشعارات: شغالة، بس البطارية ممكن تأخرها — دوس هنا";
+        }
+        return "الإشعارات: مضبوطة ✓";
     }
 
     static String formatTime(double hours) {
@@ -526,7 +469,40 @@ public class MainActivity extends Activity {
         String suffix = h < 12 ? "ص" : "م";
         int h12 = h % 12;
         if (h12 == 0) h12 = 12;
-        return Quran.arabicNum(h12) + ":" + (m < 10 ? "٠" : "") + Quran.arabicNum(m) + " " + suffix;
+        return h12 + ":" + (m < 10 ? "0" : "") + m + " " + suffix;
+    }
+
+    private static String remaining(double hoursLeft) {
+        double minutesLeft = hoursLeft * 60.0;
+        if (minutesLeft < 1) return "أقل من دقيقة";
+        int total = (int) Math.round(minutesLeft);
+        int h = total / 60;
+        int m = total % 60;
+        if (h > 0 && m > 0) return h + " س " + m + " د";
+        if (h > 0) return h + " س";
+        return m + " د";
+    }
+
+    private void choosePlace() {
+        final String[] items = new String[Cities.NAMES.length + 1];
+        items[0] = "موقعي الحالي (تلقائي)";
+        System.arraycopy(Cities.NAMES, 0, items, 1, Cities.NAMES.length);
+
+        new AlertDialog.Builder(this)
+                .setTitle("المكان")
+                .setSingleChoiceItems(items, cityIndex + 1, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        cityIndex = which - 1;
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("city", cityIndex).apply();
+                        dialog.dismiss();
+                        useSavedPlace();
+                        requestLocationIfNeeded();
+                        render();
+                        PrayerAlarm.schedule(MainActivity.this, lat, lng, methodIndex);
+                    }
+                })
+                .show();
     }
 
     private void checkUpdate(final boolean manual) {
@@ -569,6 +545,37 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+
+    private void chooseTheme() {
+        final String[] items = {"زي النظام", "غامق", "فاتح", "أسود"};
+        new AlertDialog.Builder(this)
+                .setTitle("المظهر")
+                .setSingleChoiceItems(items, Ui.mode(this), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        Ui.setMode(MainActivity.this, which);
+                        dialog.dismiss();
+                        recreate();
+                    }
+                })
+                .show();
+    }
+
+    private void chooseMethod() {
+        new AlertDialog.Builder(this)
+                .setTitle("طريقة الحساب")
+                .setSingleChoiceItems(PrayerTimes.METHOD_NAMES, methodIndex, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        methodIndex = which;
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("method", which).apply();
+                        dialog.dismiss();
+                        render();
+                        PrayerAlarm.schedule(MainActivity.this, lat, lng, methodIndex);
+                    }
+                })
+                .show();
     }
 
     private int dp(int value) {
