@@ -34,6 +34,11 @@ jobs:
           ls -la app/build/outputs/apk/debug/app-debug.apk
           cp app/build/outputs/apk/debug/app-debug.apk new.apk
           echo "fonts: $(unzip -l new.apk | grep -c 'assets/fonts/')"
+          V=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
+          Z=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk)
+          echo "built $V $Z"
+          echo "APP_VER=$V" >> "$GITHUB_ENV"
+          echo "APP_SIZE=$Z" >> "$GITHUB_ENV"
 
       - name: Enable KVM
         run: |
@@ -213,11 +218,13 @@ jobs:
             adb shell settings put global airplane_mode_on 0 || true
             adb shell su 0 am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true
             sleep 6
-            VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
-            SZ=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk)
+            VER="$APP_VER"
+            SZ="$APP_SIZE"
+            [ -n "$VER" ] || VER=$(adb shell dumpsys package com.mn3mpea.salah | sed -n 's/.*versionName=\([^ ]*\).*/\1/p' | head -1)
+            [ -n "$SZ" ] || SZ=0
             MEG=$(awk -v s="$SZ" 'BEGIN{printf "%.1f", s/1048576}')
             echo "update demo: $VER $MEG"
-            [ -n "$VER" ] || { echo "no version in build.gradle"; exit 1; }
+            [ -n "$VER" ] || { echo "no version at all"; exit 1; }
             adb shell appops set com.mn3mpea.salah REQUEST_INSTALL_PACKAGES allow || true
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "${MEG} ميجا"
