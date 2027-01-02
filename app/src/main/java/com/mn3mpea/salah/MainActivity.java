@@ -281,12 +281,14 @@ public class MainActivity extends Activity {
         }
 
         Ping.open(this);
-        handler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                checkUpdate(false);
-            }
-        }, 1500);
+        if (!demoUpd) {
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    checkUpdate(false);
+                }
+            }, 1500);
+        }
 
         if (!dedicationShown) {
             dedicationShown = true;
