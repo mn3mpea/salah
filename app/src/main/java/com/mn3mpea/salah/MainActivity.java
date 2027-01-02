@@ -265,7 +265,14 @@ public class MainActivity extends Activity {
                     tvUpdateTitle.setText("فيه نسخة جديدة" + (dv == null || dv.isEmpty() ? "" : ": " + dv));
                     tvUpdateNotes.setText((ds == null || ds.isEmpty() ? "" : "الحجم: " + ds + ". ")
                             + "هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة، وإعداداتك ووردك وسجل الأسئلة هيفضلوا زي ما هما.");
-                    if (auto) installUpdate();
+                    if (auto) {
+                        handler.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                installUpdate();
+                            }
+                        }, 4000);
+                    }
                 }
             }, 1200);
         }

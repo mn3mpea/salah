@@ -214,8 +214,10 @@ jobs:
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "$MEG ميجا" --ez upd_auto true
             sleep 2
+            adb shell input tap 540 1200 || true
+            sleep 2
             adb exec-out screencap -p > 20_update_banner.png
-            sleep 12
+            sleep 14
             adb exec-out screencap -p > 21_update_installer.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask إيه_رأيك_في_الكورة
