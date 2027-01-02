@@ -218,16 +218,10 @@ jobs:
             adb shell settings put global airplane_mode_on 0 || true
             adb shell su 0 am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true
             sleep 6
-            VER="$APP_VER"
-            SZ="$APP_SIZE"
-            [ -n "$VER" ] || VER=$(adb shell dumpsys package com.mn3mpea.salah | sed -n 's/.*versionName=\([^ ]*\).*/\1/p' | head -1)
-            [ -n "$SZ" ] || SZ=0
-            MEG=$(awk -v s="$SZ" 'BEGIN{printf "%.1f", s/1048576}')
-            echo "update demo: $VER $MEG"
-            [ -n "$VER" ] || { echo "no version at all"; exit 1; }
+            echo "update demo: $(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1) $(stat -c%s app/build/outputs/apk/debug/app-debug.apk)"
             adb shell appops set com.mn3mpea.salah REQUEST_INSTALL_PACKAGES allow || true
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "${MEG} ميجا"
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)" --es upd_size "$(awk -v s=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk) 'BEGIN{printf "%.1f", s/1048576}') ميجا"
             sleep 4
             adb shell input tap 540 1200 || true
             sleep 3
@@ -235,7 +229,7 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -o 'text="[^"]*"' | head -40 || true
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "${MEG} ميجا" --ez upd_auto true
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)" --es upd_size "$(awk -v s=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk) 'BEGIN{printf "%.1f", s/1048576}') ميجا" --ez upd_auto true
             sleep 5
             adb shell input tap 540 1200 || true
             sleep 50

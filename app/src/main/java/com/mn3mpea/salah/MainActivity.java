@@ -258,7 +258,9 @@ public class MainActivity extends Activity {
         demoUpd = getIntent().getBooleanExtra("upd", false);
         if (demoUpd) {
             // عرض تجريبي للقطة الشاشة بس: بياخد أرقام النسخة الحقيقية من version.json
-            final String dv = getIntent().getStringExtra("upd_version");
+            String v0 = getIntent().getStringExtra("upd_version");
+            if (v0 == null || v0.isEmpty()) v0 = Ping.versionName(this);
+            final String dv = v0;
             final String ds = getIntent().getStringExtra("upd_size");
             final boolean auto = getIntent().getBooleanExtra("upd_auto", false);
             handler.postDelayed(new Runnable() {
