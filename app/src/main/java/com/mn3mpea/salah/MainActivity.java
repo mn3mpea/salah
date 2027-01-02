@@ -268,7 +268,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     updateCard.setVisibility(View.VISIBLE);
                     tvUpdateTitle.setText("فيه نسخة جديدة" + (dv == null || dv.isEmpty() ? "" : ": " + dv));
-                    tvUpdateNotes.setText((ds == null || ds.isEmpty() ? "" : "الحجم: " + ds + ". ")
+                    tvUpdateNotes.setText((ds == null || ds.isEmpty() ? "" : "الحجم: " + ds + " ميجا. ")
                             + "هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة، وإعداداتك ووردك وسجل الأسئلة هيفضلوا زي ما هما.");
                     if (auto) {
                         handler.postDelayed(new Runnable() {
