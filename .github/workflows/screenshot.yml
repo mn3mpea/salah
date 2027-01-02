@@ -213,19 +213,22 @@ jobs:
             adb shell settings put global airplane_mode_on 0 || true
             adb shell su 0 am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true
             sleep 6
-            VER=$(curl -s --max-time 20 https://apps.mn3m.workers.dev/salah/version.json | sed -n 's/.*"versionName":"\([^"]*\)".*/\1/p')
-            SZ=$(curl -s --max-time 20 https://apps.mn3m.workers.dev/salah/version.json | sed -n 's/.*"size":\([0-9]*\).*/\1/p')
+            VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' app/build.gradle | head -1)
+            SZ=$(stat -c%s app/build/outputs/apk/debug/app-debug.apk)
             MEG=$(awk -v s="$SZ" 'BEGIN{printf "%.1f", s/1048576}')
             echo "update demo: $VER $MEG"
+            [ -n "$VER" ] || { echo "no version in build.gradle"; exit 1; }
             adb shell appops set com.mn3mpea.salah REQUEST_INSTALL_PACKAGES allow || true
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "$MEG ميجا"
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "${MEG} ميجا"
             sleep 4
             adb shell input tap 540 1200 || true
             sleep 3
             adb exec-out screencap -p > 20_update_banner.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -o 'text="[^"]*"' | head -40 || true
             adb shell am force-stop com.mn3mpea.salah
-            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "$MEG ميجا" --ez upd_auto true
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "${MEG} ميجا" --ez upd_auto true
             sleep 5
             adb shell input tap 540 1200 || true
             sleep 50
