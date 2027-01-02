@@ -29,6 +29,23 @@ public final class Installer {
 
     public static void start(final Context c, final Cb cb) {
         final Handler ui = new Handler(Looper.getMainLooper());
+        // لو النظام مش سامح للتطبيق يركّب، بنقولها في سطر واحد ونوديه الشاشة الصح
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !canInstall(c)) {
+            cb.onState("لازم تسمح لسبحة بتركيب تطبيقات");
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                android.net.Uri.parse("package:" + c.getPackageName()));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        c.startActivity(i);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            return;
+        }
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -62,6 +79,14 @@ public final class Installer {
                 }
             }
         }).start();
+    }
+
+    public static boolean canInstall(Context c) {
+        try {
+            return c.getPackageManager().canRequestPackageInstalls();
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     /** بينزّل الملف من رابط واحد. بيرجع true لو نزل كامل وحجمه معقول. */
