@@ -167,7 +167,7 @@
                 android:background="@drawable/bg_button"
                 android:gravity="center"
                 android:padding="12dp"
-                android:text="نزّل النسخة الجديدة"
+                android:text="حدّث"
                 android:textColor="?attr/appOnFg"
                 android:textSize="15sp"
                 android:textStyle="bold" />

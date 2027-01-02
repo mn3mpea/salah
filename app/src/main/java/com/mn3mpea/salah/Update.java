@@ -28,8 +28,8 @@ public final class Update {
     public static final String APK = "https://github.com/mn3mpea/salah/releases/latest/download/app-debug.apk";
     public static final String API = "https://api.github.com/repos/mn3mpea/salah/releases/latest";
 
-    /** مش بيسأل أكتر من مرة كل يوم. */
-    private static final long DAY_MS = 24L * 60L * 60L * 1000L;
+    /** مش بيسأل أكتر من مرة كل ٦ ساعات. */
+    private static final long DAY_MS = 6L * 60L * 60L * 1000L;
 
     public static final class Info {
         public final int code;

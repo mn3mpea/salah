@@ -202,6 +202,25 @@ jobs:
             adb shell input tap 630 228
             sleep 7
             adb exec-out screencap -p > 19_quran_offline.png
+            adb shell svc wifi enable || true
+            adb shell svc data enable || true
+            adb shell settings put global airplane_mode_on 0 || true
+            adb shell su 0 am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true
+            sleep 6
+            VER=$(curl -s --max-time 20 https://apps.mn3m.workers.dev/salah/version.json | sed -n 's/.*"versionName":"\([^"]*\)".*/\1/p')
+            SZ=$(curl -s --max-time 20 https://apps.mn3m.workers.dev/salah/version.json | sed -n 's/.*"size":\([0-9]*\).*/\1/p')
+            MEG=$(awk -v s="$SZ" 'BEGIN{printf "%.1f", s/1048576}')
+            echo "update demo: $VER $MEG"
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "$MEG ميجا" --ez upd_auto true
+            sleep 2
+            adb exec-out screencap -p > 20_update_banner.png
+            sleep 12
+            adb exec-out screencap -p > 21_update_installer.png
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask إيه_رأيك_في_الكورة
+            sleep 12
+            adb exec-out screencap -p > 22_qa_refusal.png
             adb logcat -d | grep -iE "MediaPlayer|NuPlayer|AudioTrack|AwesomePlayer" | tail -12 || true
             adb shell settings put global airplane_mode_on 0
             adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false || true

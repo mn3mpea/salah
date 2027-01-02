@@ -254,15 +254,20 @@ public class MainActivity extends Activity {
         });
 
         if (getIntent().getBooleanExtra("upd", false)) {
+            // عرض تجريبي للقطة الشاشة بس: بياخد أرقام النسخة الحقيقية من version.json
+            final String dv = getIntent().getStringExtra("upd_version");
+            final String ds = getIntent().getStringExtra("upd_size");
+            final boolean auto = getIntent().getBooleanExtra("upd_auto", false);
             handler.postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     updateCard.setVisibility(View.VISIBLE);
-                    tvUpdateTitle.setText("فيه نسخة جديدة: 9.9");
-                    tvUpdateNotes.setText("الحجم: ٣٦٫٨ ميجا. هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة.");
-                    installUpdate();
+                    tvUpdateTitle.setText("فيه نسخة جديدة" + (dv == null || dv.isEmpty() ? "" : ": " + dv));
+                    tvUpdateNotes.setText((ds == null || ds.isEmpty() ? "" : "الحجم: " + ds + ". ")
+                            + "هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة، وإعداداتك ووردك وسجل الأسئلة هيفضلوا زي ما هما.");
+                    if (auto) installUpdate();
                 }
-            }, 2500);
+            }, 1200);
         }
 
         Ping.open(this);
@@ -514,6 +519,7 @@ public class MainActivity extends Activity {
             public void onDone(Update.Info info) {
                 if (info == null) {
                     updateCard.setVisibility(View.GONE);
+                    if (rowUpdate != null) rowUpdate.setText("تحقق من التحديث  ▾");
                     if (manual) {
                         Toast.makeText(MainActivity.this, "إنت على آخر نسخة (" + Ping.versionName(MainActivity.this) + ")",
                                 Toast.LENGTH_SHORT).show();
@@ -521,6 +527,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 tvUpdateTitle.setText("فيه نسخة جديدة: " + info.version);
+                if (rowUpdate != null) rowUpdate.setText("تحقق من التحديث: " + info.version + " جاهزة  ▾");
                 String size = info.size > 0 ? "الحجم: " + Audio.sizeLabel(info.size) + ". " : "";
                 tvUpdateNotes.setText(size + "هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة، وتنزيلاتك والختمة والإعدادات هتفضل زي ما هي.");
                 updateCard.setVisibility(View.VISIBLE);
@@ -611,6 +618,13 @@ public class MainActivity extends Activity {
         render();
         PrayerAlarm.schedule(this, lat, lng, methodIndex);
         handler.post(tick);
+        // بيبص على النسخة كل ما يرجع للتطبيق، والفحص نفسه مش بيتكرر أكتر من كل ٦ ساعات
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                checkUpdate(false);
+            }
+        }, 800);
     }
 
     @Override

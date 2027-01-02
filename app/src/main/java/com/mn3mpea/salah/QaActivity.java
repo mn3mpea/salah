@@ -538,8 +538,8 @@ public class QaActivity extends Activity {
         streamBlock = new LinearLayout(this);
         streamBlock.setOrientation(LinearLayout.VERTICAL);
         streamBody = new TextView(this);
-        streamBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
-        streamBody.setTypeface(Type.display(this));
+        streamBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        streamBody.setTypeface(Type.ui(this));
         streamBody.setTextColor(Ui.col(this, R.attr.appFg));
         streamBody.setLineSpacing(dp(9), 1f);
         streamBody.setGravity(Gravity.RIGHT);
@@ -624,12 +624,14 @@ public class QaActivity extends Activity {
         }
         remember("assistant", answer, o.optJSONArray("citations"));
 
+        final boolean refused = o.optBoolean("refused", false);
+        final JSONArray cits = refused ? null : o.optJSONArray("citations");
+
         LinearLayout block = new LinearLayout(this);
         block.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         bp.topMargin = dp(18);
-        block.setLayoutParams(bp);
 
         String lesson = o.optString("lesson", "");
         if (!TextUtils.isEmpty(lesson)) {
@@ -637,49 +639,73 @@ public class QaActivity extends Activity {
             tag.setText("درس · " + lessonName(lesson));
             tag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             tag.setTypeface(Type.ui(this));
-            tag.setTextColor(Ui.col(this, R.attr.appGoldDim));
-            tag.setPadding(0, 0, 0, dp(8));
+            tag.setTextColor(Ui.col(this, R.attr.appDim));
+            tag.setPadding(0, 0, 0, dp(6));
             block.addView(tag);
         }
 
+        // الكلام هو الرسالة: خط عادي، مساحة تتنفس
         final TextView body = new TextView(this);
         body.setText(answer);
-        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
-        body.setTypeface(Type.display(this));
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        body.setTypeface(Type.ui(this));
         body.setTextColor(Ui.col(this, R.attr.appFg));
         body.setLineSpacing(dp(9), 1f);
         body.setGravity(Gravity.RIGHT);
         block.addView(body);
 
         final StringBuilder copy = new StringBuilder(answer);
+        final boolean hasCits = cits != null && cits.length() > 0;
 
-        JSONArray cits = o.optJSONArray("citations");
-        if (cits != null && cits.length() > 0) {
+        if (hasCits) {
+            // المصادر: سطر رمادي صغير، والقصة كلها وراه
+            final LinearLayout passages = new LinearLayout(this);
+            passages.setOrientation(LinearLayout.VERTICAL);
+            passages.setVisibility(View.GONE);
             for (int i = 0; i < cits.length(); i++) {
                 JSONObject c = cits.optJSONObject(i);
                 if (c == null) continue;
-                block.addView(citation(c));
-                copy.append("\n\n[").append(kindName(c.optString("kind")))
-                        .append("] ").append(c.optString("ref"))
-                        .append("\n").append(c.optString("ar"));
+                passages.addView(citation(c));
+                String ref = arabicDigits(arabicOnly(c.optString("ref", "")));
+                if (!TextUtils.isEmpty(ref)) copy.append("\n").append("المصدر: ").append(ref);
             }
+
+            final TextView src = new TextView(this);
+            src.setText(sourceLabel(cits));
+            src.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            src.setTypeface(Type.ui(this));
+            src.setTextColor(Ui.col(this, R.attr.appDim));
+            src.setPadding(0, dp(10), 0, 0);
+            src.setGravity(Gravity.RIGHT);
+            src.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean open = passages.getVisibility() == View.VISIBLE;
+                    passages.setVisibility(open ? View.GONE : View.VISIBLE);
+                    src.setTextColor(Ui.col(QaActivity.this,
+                            open ? R.attr.appDim : R.attr.appFg));
+                }
+            });
+            block.addView(src);
+            block.addView(passages);
         }
 
-        TextView copyBtn = new TextView(this);
-        copyBtn.setText("نسخ مع المراجع");
-        copyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        copyBtn.setTypeface(Type.ui(this));
-        copyBtn.setTextColor(Ui.col(this, R.attr.appGoldDim));
-        copyBtn.setPadding(0, dp(12), 0, 0);
-        copyBtn.setGravity(Gravity.END);
-        copyBtn.setPadding(dp(2), dp(12), dp(2), 0);
-        copyBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                copyToClipboard(copy.toString());
-            }
-        });
-        block.addView(copyBtn);
+        if (!refused) {
+            TextView copyBtn = new TextView(this);
+            copyBtn.setText("نسخ");
+            copyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            copyBtn.setTypeface(Type.ui(this));
+            copyBtn.setTextColor(Ui.col(this, R.attr.appDim));
+            copyBtn.setPadding(0, dp(10), dp(2), 0);
+            copyBtn.setGravity(Gravity.END);
+            copyBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    copyToClipboard(copy.toString());
+                }
+            });
+            block.addView(copyBtn);
+        }
 
         body.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
@@ -694,7 +720,7 @@ public class QaActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
         lp.topMargin = dp(18);
-        chat.addView(block);
+        chat.addView(block, bp);
         chat.addView(line, lp);
 
         // الشاشة تروح على أول الإجابة، مش على آخر المراجع
@@ -704,6 +730,25 @@ public class QaActivity extends Activity {
                 scroll.smoothScrollTo(0, Math.max(0, block.getTop() - dp(12)));
             }
         });
+    }
+
+    /** «المصدر: صحيح البخاري ١٩٨٥» أو «المصادر: … · …» */
+    private String sourceLabel(JSONArray cits) {
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (int i = 0; i < cits.length(); i++) {
+            JSONObject c = cits.optJSONObject(i);
+            if (c == null) continue;
+            String ref = arabicDigits(arabicOnly(c.optString("ref", ""))).trim();
+            if (TextUtils.isEmpty(ref)) ref = arabicOnly(c.optString("title", "")).trim();
+            if (TextUtils.isEmpty(ref)) continue;
+            if (n > 0) sb.append("  ·  ");
+            sb.append(ref);
+            n++;
+            if (n == 3) break;
+        }
+        if (n == 0) return "";
+        return (n == 1 ? "المصدر: " : "المصادر: ") + sb;
     }
 
     /** المصدر تحت الإجابة: سطر واحد بيجاوب، وتحته اسم الكتاب والصفحة، وزر للتفصيل. */
