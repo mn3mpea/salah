@@ -693,34 +693,39 @@ public class QaActivity extends Activity {
             for (int i = 0; i < cits.length(); i++) {
                 JSONObject c = cits.optJSONObject(i);
                 if (c == null) continue;
-                passages.addView(citation(c));
                 String ref = arabicDigits(arabicOnly(c.optString("ref", "")));
                 if (!TextUtils.isEmpty(ref)) copy.append("\n").append("المصدر: ").append(ref);
+                // بطاقة فاضية مش بتتعرض: في استشهادات بتبقى اسم الباب بس من غير نص
+                if (!hasContent(c)) continue;
+                passages.addView(citation(c));
             }
 
             // سطر واحد صغير: المصدر الأول بس، والباقي وراه في التفصيل
+            final boolean canOpen = passages.getChildCount() > 0;
             final String srcBase = sourceLabel(cits);
-            final boolean openNow = getIntent().getBooleanExtra("openSources", false);
+            final boolean openNow = canOpen && getIntent().getBooleanExtra("openSources", false);
             passages.setVisibility(openNow ? View.VISIBLE : View.GONE);
             final TextView src = new TextView(this);
-            src.setText(srcBase + (openNow ? "  \u25b4" : "  \u25be"));
+            src.setText(srcBase + (canOpen ? (openNow ? "  \u25b4" : "  \u25be") : ""));
             src.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             src.setTypeface(Type.ui(this));
             src.setTextColor(Ui.col(this, openNow ? R.attr.appFg : R.attr.appDim));
             src.setPadding(0, dp(10), 0, 0);
             src.setGravity(Gravity.RIGHT);
-            src.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    boolean open = passages.getVisibility() == View.VISIBLE;
-                    passages.setVisibility(open ? View.GONE : View.VISIBLE);
-                    src.setText(srcBase + (open ? "  \u25be" : "  \u25b4"));
-                    src.setTextColor(Ui.col(QaActivity.this,
-                            open ? R.attr.appDim : R.attr.appFg));
-                }
-            });
+            if (canOpen) {
+                src.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        boolean open = passages.getVisibility() == View.VISIBLE;
+                        passages.setVisibility(open ? View.GONE : View.VISIBLE);
+                        src.setText(srcBase + (open ? "  \u25be" : "  \u25b4"));
+                        src.setTextColor(Ui.col(QaActivity.this,
+                                open ? R.attr.appDim : R.attr.appFg));
+                    }
+                });
+            }
             block.addView(src);
-            block.addView(passages);
+            if (canOpen) block.addView(passages);
         }
 
         if (!refused) {
@@ -863,10 +868,8 @@ public class QaActivity extends Activity {
         }
 
         // لو للمصدر صفحة منشورة: سطر واحد يفتحها في المتصفح. من غير رابط، مفيش أي سطر زيادة.
-        String link = c.optString("url", "").trim();
-        if (TextUtils.isEmpty(link)) link = c.optString("link", "").trim();
-        if (TextUtils.isEmpty(link)) link = c.optString("source_url", "").trim();
-        if (link.startsWith("http://") || link.startsWith("https://")) {
+        String link = linkOf(c);
+        if (!link.isEmpty()) {
             final String target = link;
             String host = hostOf(target);
             TextView open = new TextView(this);
@@ -1020,6 +1023,20 @@ public class QaActivity extends Activity {
             if (im != null) im.hideSoftInputFromWindow(input.getWindowToken(), 0);
         } catch (Throwable ignored) {
         }
+    }
+
+    /** رابط الصفحة المنشورة لو الاستشهاد فيه واحد، وإلا فاضي. */
+    private static String linkOf(JSONObject c) {
+        String link = c.optString("url", "").trim();
+        if (TextUtils.isEmpty(link)) link = c.optString("link", "").trim();
+        if (TextUtils.isEmpty(link)) link = c.optString("source_url", "").trim();
+        if (link.startsWith("http://") || link.startsWith("https://")) return link;
+        return "";
+    }
+
+    /** هل في البطاقة حاجة تتعرض؟ نص أو رابط. */
+    private static boolean hasContent(JSONObject c) {
+        return !c.optString("ar", "").trim().isEmpty() || !linkOf(c).isEmpty();
     }
 
     /** اسم الموقع من الرابط، عشان السطر يبان مفهوم من غير ما يتقرأ الرابط كله. */
