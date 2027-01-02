@@ -70,6 +70,7 @@ public class QaActivity extends Activity {
         thinking = findViewById(R.id.tvThinking);
         btnSend = findViewById(R.id.btnSend);
         input = findViewById(R.id.etMessage);
+        addTopFade();
 
         btnSend.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -128,6 +129,20 @@ public class QaActivity extends Activity {
                 }
             }, 500);
         }
+    }
+
+    /** حافة فوق: السطر اللي بيتقطع عند الهيدر بيذوب في الخلفية بدل ما يبان مقصوص. */
+    private void addTopFade() {
+        View fade = new View(this);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Ui.col(this, R.attr.appBg), Ui.col(this, R.attr.appBg) & 0x00FFFFFF});
+        fade.setBackground(g);
+        android.widget.FrameLayout parent = (android.widget.FrameLayout) scroll.getParent();
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT, dp(22));
+        lp.gravity = Gravity.TOP;
+        parent.addView(fade, lp);
     }
 
     /** نفتح محادثة قديمة زي ما كانت: أسئلته وردودها. */
