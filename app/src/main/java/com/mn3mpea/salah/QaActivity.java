@@ -834,6 +834,35 @@ public class QaActivity extends Activity {
             col.addView(more);
         }
 
+        // لو للمصدر صفحة منشورة: سطر واحد يفتحها في المتصفح. من غير رابط، مفيش أي سطر زيادة.
+        String link = c.optString("url", "").trim();
+        if (TextUtils.isEmpty(link)) link = c.optString("link", "").trim();
+        if (TextUtils.isEmpty(link)) link = c.optString("source_url", "").trim();
+        if (link.startsWith("http://") || link.startsWith("https://")) {
+            final String target = link;
+            String host = hostOf(target);
+            TextView open = new TextView(this);
+            open.setText(TextUtils.isEmpty(host) ? "افتح المصدر" : "افتح المصدر \u00b7 " + host);
+            open.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            open.setTypeface(Type.ui(this));
+            open.setTextColor(Ui.col(this, R.attr.appGoldDim));
+            open.setPadding(0, dp(8), 0, 0);
+            open.setGravity(Gravity.RIGHT);
+            open.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    try {
+                        android.content.Intent i = new android.content.Intent(
+                                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(target));
+                        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            col.addView(open);
+        }
+
         String grade = arabicGrade(c.optString("grade", ""));
         if (!TextUtils.isEmpty(grade)) {
             TextView g = new TextView(this);
@@ -962,6 +991,18 @@ public class QaActivity extends Activity {
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (im != null) im.hideSoftInputFromWindow(input.getWindowToken(), 0);
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** اسم الموقع من الرابط، عشان السطر يبان مفهوم من غير ما يتقرأ الرابط كله. */
+    private static String hostOf(String url) {
+        try {
+            String host = android.net.Uri.parse(url).getHost();
+            if (host == null) return "";
+            if (host.startsWith("www.")) host = host.substring(4);
+            return host;
+        } catch (Throwable t) {
+            return "";
         }
     }
 
