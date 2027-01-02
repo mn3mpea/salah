@@ -697,7 +697,8 @@ public class QaActivity extends Activity {
 
         if (!refused) {
             TextView copyBtn = new TextView(this);
-            copyBtn.setText("نسخ مع المراجع");
+            // «مع المراجع» بس لما يكون فيه مراجع فعلاً
+            copyBtn.setText(hasCits ? "نسخ مع المراجع" : "نسخ");
             copyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             copyBtn.setTypeface(Type.ui(this));
             copyBtn.setTextColor(Ui.col(this, R.attr.appDim));
