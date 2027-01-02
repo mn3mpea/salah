@@ -31,6 +31,8 @@ public class MainActivity extends Activity {
             PrayerTimes.MAGHRIB, PrayerTimes.ISHA};
 
     private final Handler handler = new Handler();
+    /** شاشة اللقطة بس: بنوقف الفحص التلقائي عشان البانر يفضل ظاهر */
+    private boolean demoUpd;
     private int cityIndex = 0;
     private int methodIndex = 0;
     private double lat = Cities.LAT[0];
@@ -253,7 +255,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (getIntent().getBooleanExtra("upd", false)) {
+        demoUpd = getIntent().getBooleanExtra("upd", false);
+        if (demoUpd) {
             // عرض تجريبي للقطة الشاشة بس: بياخد أرقام النسخة الحقيقية من version.json
             final String dv = getIntent().getStringExtra("upd_version");
             final String ds = getIntent().getStringExtra("upd_size");
@@ -626,12 +629,14 @@ public class MainActivity extends Activity {
         PrayerAlarm.schedule(this, lat, lng, methodIndex);
         handler.post(tick);
         // بيبص على النسخة كل ما يرجع للتطبيق، والفحص نفسه مش بيتكرر أكتر من كل ٦ ساعات
-        handler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                checkUpdate(false);
-            }
-        }, 800);
+        if (!demoUpd) {
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    checkUpdate(false);
+                }
+            }, 800);
+        }
     }
 
     @Override

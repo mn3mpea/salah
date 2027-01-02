@@ -136,6 +136,12 @@ jobs:
             sleep 3
             adb exec-out screencap -p > 13e_qa_detail.png
             adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask إزاي_أتوضى؟ --ez openSources true
+            sleep 14
+            adb shell input swipe 540 1800 540 1150
+            sleep 3
+            adb exec-out screencap -p > 13h_qa_source_open.png
+            adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity
             sleep 4
             adb exec-out screencap -p > 13f_qa_history_restored.png
@@ -211,13 +217,14 @@ jobs:
             SZ=$(curl -s --max-time 20 https://apps.mn3m.workers.dev/salah/version.json | sed -n 's/.*"size":\([0-9]*\).*/\1/p')
             MEG=$(awk -v s="$SZ" 'BEGIN{printf "%.1f", s/1048576}')
             echo "update demo: $VER $MEG"
+            adb shell appops set com.mn3mpea.salah REQUEST_INSTALL_PACKAGES allow || true
+            adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "$MEG ميجا"
+            sleep 4
+            adb exec-out screencap -p > 20_update_banner.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.MainActivity --ez upd true --es upd_version "$VER" --es upd_size "$MEG ميجا" --ez upd_auto true
-            sleep 2
-            adb shell input tap 540 1200 || true
-            sleep 2
-            adb exec-out screencap -p > 20_update_banner.png
-            sleep 14
+            sleep 45
             adb exec-out screencap -p > 21_update_installer.png
             adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity --es ask إيه_رأيك_في_الكورة

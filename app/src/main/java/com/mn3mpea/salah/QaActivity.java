@@ -670,11 +670,15 @@ public class QaActivity extends Activity {
                 if (!TextUtils.isEmpty(ref)) copy.append("\n").append("المصدر: ").append(ref);
             }
 
+            // سطر واحد صغير: المصدر الأول بس، والباقي وراه في التفصيل
+            final String srcBase = sourceLabel(cits);
+            final boolean openNow = getIntent().getBooleanExtra("openSources", false);
+            passages.setVisibility(openNow ? View.VISIBLE : View.GONE);
             final TextView src = new TextView(this);
-            src.setText(sourceLabel(cits));
+            src.setText(srcBase + (openNow ? "  \u25b4" : "  \u25be"));
             src.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             src.setTypeface(Type.ui(this));
-            src.setTextColor(Ui.col(this, R.attr.appDim));
+            src.setTextColor(Ui.col(this, openNow ? R.attr.appFg : R.attr.appDim));
             src.setPadding(0, dp(10), 0, 0);
             src.setGravity(Gravity.RIGHT);
             src.setOnClickListener(new View.OnClickListener() {
@@ -682,6 +686,7 @@ public class QaActivity extends Activity {
                 public void onClick(View v) {
                     boolean open = passages.getVisibility() == View.VISIBLE;
                     passages.setVisibility(open ? View.GONE : View.VISIBLE);
+                    src.setText(srcBase + (open ? "  \u25be" : "  \u25b4"));
                     src.setTextColor(Ui.col(QaActivity.this,
                             open ? R.attr.appDim : R.attr.appFg));
                 }
@@ -734,7 +739,7 @@ public class QaActivity extends Activity {
 
     /** «المصدر: صحيح البخاري ١٩٨٥» أو «المصادر: … · …» */
     private String sourceLabel(JSONArray cits) {
-        StringBuilder sb = new StringBuilder();
+        String first = "";
         int n = 0;
         for (int i = 0; i < cits.length(); i++) {
             JSONObject c = cits.optJSONObject(i);
@@ -742,13 +747,12 @@ public class QaActivity extends Activity {
             String ref = arabicDigits(arabicOnly(c.optString("ref", ""))).trim();
             if (TextUtils.isEmpty(ref)) ref = arabicOnly(c.optString("title", "")).trim();
             if (TextUtils.isEmpty(ref)) continue;
-            if (n > 0) sb.append("  ·  ");
-            sb.append(ref);
+            if (n == 0) first = ref;
             n++;
-            if (n == 3) break;
         }
         if (n == 0) return "";
-        return (n == 1 ? "المصدر: " : "المصادر: ") + sb;
+        return "\u0627\u0644\u0645\u0635\u062f\u0631: " + first
+                + (n > 1 ? "  +" + arabicDigits(String.valueOf(n - 1)) : "");
     }
 
     /** المصدر تحت الإجابة: سطر واحد بيجاوب، وتحته اسم الكتاب والصفحة، وزر للتفصيل. */
