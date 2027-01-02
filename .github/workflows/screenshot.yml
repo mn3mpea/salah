@@ -147,6 +147,10 @@ jobs:
             sleep 3
             adb exec-out screencap -p > 13h_qa_source_open.png
             adb shell am force-stop com.mn3mpea.salah
+            adb shell am start -n com.mn3mpea.salah/.QaActivity --ez demo_cit true --ez openSources true
+            sleep 7
+            adb exec-out screencap -p > 13i_qa_url_open.png
+            adb shell am force-stop com.mn3mpea.salah
             adb shell am start -n com.mn3mpea.salah/.QaActivity
             sleep 4
             adb exec-out screencap -p > 13f_qa_history_restored.png

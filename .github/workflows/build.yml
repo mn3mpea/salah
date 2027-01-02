@@ -3,6 +3,9 @@ name: build
 on:
   push:
     branches: [ main ]
+    # كوميت اللقطات لوحده مش يستاهل يبني نسخة جديدة وينشرها
+    paths-ignore:
+      - 'shots/**'
   workflow_dispatch:
 
 permissions:

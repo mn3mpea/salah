@@ -88,6 +88,15 @@ public class QaActivity extends Activity {
                 }
             }, 600);
         }
+        // لقطة شاشة بس: بطاقة مصدر بفيها رابط، عشان سطر «افتح المصدر» يبان من غير ما نستنى الفتاوى
+        if (getIntent().getBooleanExtra("demo_cit", false)) {
+            input.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    addAnswer(demoAnswer(), "مثال");
+                }
+            }, 600);
+        }
         if (getIntent().getBooleanExtra("teach", false)) {
             input.postDelayed(new Runnable() {
                 @Override
@@ -614,6 +623,25 @@ public class QaActivity extends Activity {
         wp.topMargin = dp(10);
         chat.addView(wrap, wp);
         remember("user", text, null);
+    }
+
+    /** عرض تجريبي للقطة الشاشة: نص محايد وبطاقة فيها رابط. مفيش أي كلام ديني ثابت جوه التطبيق. */
+    private static JSONObject demoAnswer() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("answer", "ده مثال عشان نشوف شكل البطاقة اللي فيها رابط. الكلام الحقيقي بييجي من الخدمة.");
+            JSONArray c = new JSONArray();
+            JSONObject one = new JSONObject();
+            one.put("n", 1);
+            one.put("kind", "f");
+            one.put("ref", "صفحة تجريبية");
+            one.put("ar", "نص تجريبي جوه البطاقة، والرابط تحته.");
+            one.put("url", "https://www.dar-alifta.org");
+            c.put(one);
+            o.put("citations", c);
+        } catch (Throwable ignored) {
+        }
+        return o;
     }
 
     private void addAnswer(JSONObject o, String question) {
