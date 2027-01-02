@@ -93,9 +93,11 @@ public class SettingsActivity extends Activity {
                 Update.check(SettingsActivity.this, true, new Update.Callback() {
                     @Override
                     public void onDone(Update.Info info) {
-                        Toast.makeText(SettingsActivity.this, info == null
-                                ? "إنت على آخر نسخة"
-                                : "فيه نسخة جديدة: " + info.version, Toast.LENGTH_LONG).show();
+                        if (info == null) {
+                            Toast.makeText(SettingsActivity.this, "إنت على آخر نسخة", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        offerUpdate(info);
                     }
                 });
             }
@@ -104,6 +106,38 @@ public class SettingsActivity extends Activity {
             @Override
             public void run() {
                 startActivity(new Intent(SettingsActivity.this, AboutActivity.class));
+            }
+        });
+    }
+
+    /** نفس زرار التحديث اللي في الرئيسية، بس من الإعدادات. */
+    private void offerUpdate(final Update.Info info) {
+        String size = info.size > 0 ? "الحجم: " + Audio.sizeLabel(info.size) + ".\n" : "";
+        final AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle("فيه نسخة جديدة: " + info.version)
+                .setMessage(size + "هيتثبت فوق النسخة القديمة من غير ما تمسح حاجة، وإعداداتك ووردك وسجل الأسئلة هيفضلوا زي ما هما.")
+                .setPositiveButton("حدّث", null)
+                .setNegativeButton("بعدين", null)
+                .create();
+        d.show();
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final android.widget.Button b = d.getButton(AlertDialog.BUTTON_POSITIVE);
+                b.setEnabled(false);
+                b.setText("بينزّل...");
+                Installer.start(SettingsActivity.this, new Installer.Cb() {
+                    @Override
+                    public void onState(String message) {
+                        b.setText(message);
+                        if (message.startsWith("خلص")) {
+                            b.setEnabled(true);
+                        } else if (!message.startsWith("بينزّل")) {
+                            b.setText("جرب تاني");
+                            b.setEnabled(true);
+                        }
+                    }
+                });
             }
         });
     }

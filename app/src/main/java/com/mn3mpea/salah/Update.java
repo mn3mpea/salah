@@ -28,8 +28,8 @@ public final class Update {
     public static final String APK = "https://github.com/mn3mpea/salah/releases/latest/download/app-debug.apk";
     public static final String API = "https://api.github.com/repos/mn3mpea/salah/releases/latest";
 
-    /** مش بيسأل أكتر من مرة كل ٦ ساعات. */
-    private static final long DAY_MS = 6L * 60L * 60L * 1000L;
+    /** مش بيسأل أكتر من مرة كل ساعة. */
+    private static final long THROTTLE_MS = 60L * 60L * 1000L;
 
     public static final class Info {
         public final int code;
@@ -60,7 +60,7 @@ public final class Update {
     public static void check(final Context c, final boolean manual, final Callback cb) {
         final Handler ui = new Handler(Looper.getMainLooper());
         long last = c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).getLong("upd_checked", 0);
-        if (!manual && System.currentTimeMillis() - last < DAY_MS) {
+        if (!manual && System.currentTimeMillis() - last < THROTTLE_MS) {
             ui.post(new Runnable() {
                 @Override
                 public void run() {
@@ -73,14 +73,16 @@ public final class Update {
             @Override
             public void run() {
                 Info found = null;
+                boolean answered = false;
                 try {
-                    // بيجرّب دومينه الأول، وبعدين جيت هَب، وبعدين الـ API،
-                    // وبياخد أعلى رقم نسخة لقاه - عشان لو واحد منهم متأخر ميفوّتش التحديث.
-                    final String[] sources = {META_SITE, META, API};
+                    // مصدرين بس: مانيفست موقعه، ومانيفست الإصدار على جيت هَب كاحتياطي.
+                    // (الـ API مش مصدر: الرد بتاعه مافيهوش versionCode، فكان بيعدّي من غير فايدة.)
+                    final String[] sources = {META_SITE, META};
                     final int have = installedCode(c);
                     for (int i = 0; i < sources.length; i++) {
                         JSONObject o = get(sources[i]);
                         if (o == null) continue;
+                        answered = true;
                         int code = o.optInt("versionCode", 0);
                         if (code > have && (found == null || code > found.code)) {
                             found = new Info(code, o.optString("versionName", ""), o.optLong("size", 0));
@@ -88,8 +90,11 @@ public final class Update {
                     }
                 } catch (Throwable ignored) {
                 }
-                c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).edit()
-                        .putLong("upd_checked", System.currentTimeMillis()).apply();
+                // لو مفيش مصدر ردّ خالص (نت واقع أو ٥٠٢) مش بنسجّل الوقت، عشان المحاولة الجاية تبقى بعد دقيقة
+                if (answered) {
+                    c.getSharedPreferences(Ui.PREFS, Context.MODE_PRIVATE).edit()
+                            .putLong("upd_checked", System.currentTimeMillis()).apply();
+                }
                 final Info result = found;
                 ui.post(new Runnable() {
                     @Override
